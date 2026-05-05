@@ -300,7 +300,7 @@ fun AccountCard(
                 viewModel.deleteAccount(acc)
                 selectedAccount = null
             },
-            navController = navController
+            navController = navController,
         )
     }
 }

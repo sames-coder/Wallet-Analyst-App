@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.navigation.Screen
+import dev.samandar.walletapp.premium.premium_ui.theme.LocalPremiumColors
 import dev.samandar.walletapp.ui.theme.Home
 import dev.samandar.walletapp.ui.theme.Records
 import dev.samandar.walletapp.ui.theme.Settings
@@ -58,6 +59,7 @@ fun DrawerBody(
     currentRoute: String?,
     onDrawerClose: () -> Unit,
     onNavigate: (String) -> Unit,
+    accentColor: Color
 ) {
     val scrollState = rememberScrollState()
     var showCurrencyDialog by remember { mutableStateOf(false) }
@@ -68,43 +70,43 @@ fun DrawerBody(
                 NavItem(
                     R.drawable.home_icon,
                     Strings.drawer_menu_title_home,
-                    Home,
+                    accentColor,
                     Screen.Home.route
                 ),
                 NavItem(
                     R.drawable.account_icon,
                     Strings.title_account,
-                    Records,
+                    accentColor,
                     Screen.Wallet.route
                 ),
                 NavItem(
                     R.drawable.statistic_icon,
                     Strings.title_statistics,
-                    Statistics,
+                    accentColor,
                     Screen.CategoryStatisticsScreen.route
                 )
             ),
             listOf(
-                NavItem(R.drawable.budget_ic, Strings.title_budgets, budjets, Screen.Budgets.route),
+                NavItem(R.drawable.budget_ic, Strings.title_budgets, accentColor, Screen.Budgets.route),
                 NavItem(
                     R.drawable.shopp_list_ic,
                     Strings.title_shopping_lists,
-                    shoppingList,
+                    accentColor,
                     Screen.ShoppingLists.route
                 ),
                 NavItem(
                     R.drawable.splitt_bill_ic,
                     Strings.quick_split_bill,
-                    splitBill,
+                    accentColor,
                     Screen.SplitBillList.route
                 ),
-                NavItem(R.drawable.debt_ic2, Strings.title_debts, debts, Screen.DebtsScreen.route),
+                NavItem(R.drawable.debt_ic2, Strings.title_debts, accentColor, Screen.DebtsScreen.route),
             ),
             listOf(
                 NavItem(
                     R.drawable.setting_icon,
                     Strings.title_settings,
-                    Settings,
+                    accentColor,
                     Screen.SettingScreen.route
                 )
             )
@@ -163,11 +165,14 @@ fun DrawerMenuItem(
     isLocked: Boolean,
     onClick: () -> Unit,
 ) {
+    val premiumTheme = LocalPremiumColors.current // Dark/Light holati uchun
+
+
     Surface(
         onClick = onClick,
         enabled = !isLocked,
         shape = RoundedCornerShape(16.dp),
-        color = if (isSelected) MaterialTheme.colorScheme.primary.copy(0.08f) else Color.Transparent,
+        color = if (isSelected) premiumTheme.onSurface.copy(0.04f) else Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
@@ -180,7 +185,7 @@ fun DrawerMenuItem(
             Icon(
                 painter = painterResource(item.icon),
                 contentDescription = null,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else item.color,
+                tint = item.color,
                 modifier = Modifier
                     .size(26.dp)
                     .alpha(if (isLocked) 0.4f else 1f)
@@ -194,7 +199,7 @@ fun DrawerMenuItem(
                     fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                     fontSize = 15.sp
                 ),
-                color = if (isSelected) MaterialTheme.colorScheme.primary
+                color = if (isSelected) MaterialTheme.colorScheme.onTertiary
                 else MaterialTheme.colorScheme.onTertiary.copy(if (isLocked) 0.3f else 0.8f),
                 modifier = Modifier.weight(1f)
             )

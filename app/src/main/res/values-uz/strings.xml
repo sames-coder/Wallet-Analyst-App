@@ -689,6 +689,76 @@
     <string name="total_label">JAMI</string>
     <string name="all_participants">Hamma uchun</string>
 
+    <string name="weekly_insight">HAFTALIK TAHLIL</string>
+    <string name="mostly_spent_on">ENG KO\'P XARAJAT: %1$s</string>
+
+    <string name="label_net_profit">SOF FOYDA</string>
+    <string name="trend_positive">IJOBIY</string>
+    <string name="trend_negative">SALBIY</string>
+
+    <string name="label_interface_mode">INTERFEYS REJIMI</string>
+    <string name="label_app_accent_color">ILOVA RANGI (ACCENT)</string>
+    <string name="btn_close_dialog">YOPISH</string>
+
+    <string name="label_active_accounts_count">%d ta faol hisob</string>
+
+    <string name="label_spent">SARFLANDI</string>
+    <string name="budget_status_active">Faol limit mavjud</string>
+    <string name="budget_status_danger">DIQQAT: Limit tugamoqda!</string>
+    <string name="budget_status_none">Limit belgilanmagan</string>
+    <string name="btn_add_budget">YANGI BUDJET BELGILASH</string>
+
+    <string name="label_today_prefix">Bugun: </string>
+    <string name="label_spent_suffix"> sarflandi</string>
+    <string name="msg_no_spending_today">Bugun hali xarajat qilmadingiz 🌟</string>
+
+    <string name="label_description">Tavsif</string>
+    <string name="label_comment">Izoh</string>
+
+    <string name="btn_next">Keyingisi</string>
+    <string name="btn_back">Orqaga</string>
+    <string name="title_select_date">Sanani tanlang</string>
+    <string name="title_select_time">Vaqtni tanlang</string>
+
+
+
+
+    <string name="settings_sync_backup_title">Ma\ʼlumotlar xavfsizligi</string>
+    <string name="item_sync_backup">Zaxira nusxa</string>
+
+    <string name="backup_to_cloud_title">Bulutga saqlash</string>
+    <string name="backup_to_cloud_desc">Ma\ʼlumotlarni Google Drive-ga yuborish</string>
+    <string name="restore_from_cloud_title">Zaxiradan tiklash</string>
+    <string name="restore_from_cloud_desc">Bulutdagi ma\ʼlumotlarni qayta tiklash</string>
+    <string name="last_update_format">Oxirgi: %1$s</string>
+    <string name="unknown_date">Noma\ʼlum</string>
+
+    <string name="continue_with_google">Google bilan davom etish</string>
+    <string name="guest_user">Mehmon</string>
+    <string name="sync_inactive">Sinxronizatsiya faol emas</string>
+    <string name="login_required_toast">Avval Google hisobingizga kiring</string>
+
+    <string name="processing">Jarayon bajarilmoqda…</string>
+    <string name="restoring_data">Ma\ʼlumotlar tiklanmoqda…</string>
+    <string name="creating_backup">Zaxira nusxa yaratilmoqda…</string>
+
+    <string name="logout_title">Hisobdan chiqish</string>
+    <string name="logout_message">Haqiqatan ham Google hisobingizdan chiqmoqchimisiz?</string>
+    <string name="btn_logout">Chiqish</string>
+    <string name="btn_later">Keyinroq</string>
+
+    <string name="confirm_backup_title">Nusxa yaratilsinmi?</string>
+    <string name="confirm_backup_desc">Hozirgi barcha tranzaksiya va hisoblaringiz Google Drive-ga xavfsiz yuklanadi.</string>
+    <string name="confirm_restore_title">Ma\ʼlumotlar tiklansinmi?</string>
+    <string name="confirm_restore_desc">Diqqat! Tiklash jarayonida ilovadagi hozirgi ma\ʼlumotlar o\ʻchib, bulutdagisi bilan almashadi.</string>
+    <string name="btn_restore">Tiklash</string>
+
+
+
+
+    <string name="export_accounts">Hisoblarni eksport qilish</string>
+    <string name="all_accounts">Barcha hisoblar</string>
+    <string name="date_range">Sana oralig\‘i</string>
 
 
 </resources>

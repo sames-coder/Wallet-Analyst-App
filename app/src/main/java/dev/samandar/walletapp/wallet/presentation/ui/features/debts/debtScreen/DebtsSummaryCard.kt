@@ -26,7 +26,8 @@ import dev.samandar.walletapp.wallet.presentation.utils.formatAmountWithCurrency
 @Composable
 fun PremiumDebtsSummaryCard(
     totalLent: Double,
-    totalBorrowed: Double
+    totalBorrowed: Double,
+    accentColor: Color
 ) {
     val totalBalance = totalLent - totalBorrowed
     val totalVolume = totalLent + totalBorrowed
@@ -66,7 +67,7 @@ fun PremiumDebtsSummaryCard(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            (if (totalBalance >= 0) MaterialTheme.colorScheme.primary else expenseColor).copy(alpha = 0.1f),
+                            (if (totalBalance >= 0) accentColor else expenseColor).copy(alpha = 0.1f),
                             Color.Transparent
                         ),
                         center = androidx.compose.ui.geometry.Offset(100f, 100f),
@@ -98,11 +99,11 @@ fun PremiumDebtsSummaryCard(
                                 fontSize = 26.sp,
                                 letterSpacing = (-1).sp
                             ),
-                            color = if (totalBalance >= 0) MaterialTheme.colorScheme.primary else expenseColor
+                            color = if (totalBalance >= 0) MaterialTheme.colorScheme.onTertiary.copy(0.8f) else expenseColor
                         )
                     }
 
-                    PremiumStatusBadge(totalBalance >= 0)
+                    PremiumStatusBadge(totalBalance >= 0,accentColor)
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -116,7 +117,7 @@ fun PremiumDebtsSummaryCard(
                         Text(
                             text = stringResource(R.string.debt_lent),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
                         )
                         Text(
                             text = "${(progressByLent * 100).toInt()}% / ${(100 - (progressByLent * 100)).toInt()}%",
@@ -147,7 +148,7 @@ fun PremiumDebtsSummaryCard(
                                 .clip(CircleShape)
                                 .background(
                                     Brush.horizontalGradient(
-                                        colors = listOf(MaterialTheme.colorScheme.primary.copy(0.8f), MaterialTheme.colorScheme.primary)
+                                        colors = listOf(accentColor.copy(0.8f),accentColor)
                                     )
                                 )
                         )
@@ -163,7 +164,7 @@ fun PremiumDebtsSummaryCard(
                     SummaryVerticalStat(
                         label = stringResource(R.string.debt_lent),
                         amount = totalLent,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
                     )
                     VerticalDivider(
                         modifier = Modifier.height(40.dp).width(1.dp),
@@ -181,8 +182,8 @@ fun PremiumDebtsSummaryCard(
 }
 
 @Composable
-fun PremiumStatusBadge(isCreditor: Boolean) {
-    val color = if (isCreditor) MaterialTheme.colorScheme.primary else expenseColor
+fun PremiumStatusBadge(isCreditor: Boolean,accentColor: Color) {
+    val color = if (isCreditor) accentColor else expenseColor
     val infiniteTransition = rememberInfiniteTransition(label = "Pulse")
 
     val alpha by infiniteTransition.animateFloat(

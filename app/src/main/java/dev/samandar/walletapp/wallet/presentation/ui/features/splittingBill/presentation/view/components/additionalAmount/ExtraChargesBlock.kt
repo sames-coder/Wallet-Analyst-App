@@ -33,6 +33,7 @@ fun ExtraChargesBlock(
     onTaxChange: (String) -> Unit,
     discountAmount: String,
     onDiscountChange: (String) -> Unit,
+    accentColor: Color
 ) {
     Column(
         modifier = Modifier
@@ -59,6 +60,7 @@ fun ExtraChargesBlock(
                 onValueChange = onServiceChange,
                 label = stringResource(R.string.service_charge),
                 modifier = Modifier.weight(1f),
+                accentColor = accentColor
             )
 
             // Tax (%)
@@ -67,6 +69,7 @@ fun ExtraChargesBlock(
                 onValueChange = onTaxChange,
                 label = stringResource(R.string.tax_charge),
                 modifier = Modifier.weight(1f),
+                accentColor = accentColor
             )
 
             // Discount (Summa)
@@ -75,6 +78,7 @@ fun ExtraChargesBlock(
                 onValueChange = onDiscountChange,
                 label = stringResource(R.string.discount_label),
                 modifier = Modifier.weight(1.2f),
+                accentColor = accentColor
             )
         }
     }
@@ -89,6 +93,7 @@ fun ChargeSmallInput(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default.copy(
         imeAction = ImeAction.Done, keyboardType = KeyboardType.Decimal
     ),
+    accentColor: Color
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -108,7 +113,8 @@ fun ChargeSmallInput(
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = Color.Gray.copy(0.3f),
             focusedTextColor = MaterialTheme.colorScheme.onTertiary,
-            unfocusedTextColor = MaterialTheme.colorScheme.onTertiary
+            unfocusedTextColor = MaterialTheme.colorScheme.onTertiary,
+            focusedBorderColor = accentColor.copy(0.3f)
         )
     )
 }

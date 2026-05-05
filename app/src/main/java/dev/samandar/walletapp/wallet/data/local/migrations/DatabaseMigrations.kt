@@ -155,8 +155,32 @@ object DatabaseMigrations {
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_item_assignments_participantId` ON `item_assignments` (`participantId`)")
         }
     }
+    val MIGRATION_7_8 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // 1. userId - foydalanuvchini aniqlash uchun (Default 'guest' berib turamiz)
+            db.execSQL("ALTER TABLE transactions ADD COLUMN userId TEXT NOT NULL DEFAULT 'guest'")
+
+            // 2. isSynced - bulutga chiqqanini tekshirish uchun (Boolean SQLite da INTEGER 0 yoki 1)
+            db.execSQL("ALTER TABLE transactions ADD COLUMN isSynced INTEGER NOT NULL DEFAULT 0")
+
+            // 3. lastUpdatedAt - oxirgi tahrir vaqti (Sinxronizatsiya tartibi uchun)
+            db.execSQL("ALTER TABLE transactions ADD COLUMN lastUpdatedAt INTEGER NOT NULL DEFAULT ${System.currentTimeMillis()}")
+
+            // 4. isDeleted - 'Soft delete' uchun (O'chirilganini bulutdan ham o'chirish uchun)
+            db.execSQL("ALTER TABLE transactions ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    val MIGRATION_8_9 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // userId ustunini qo'shish
+            db.execSQL("ALTER TABLE transactions ADD COLUMN userId TEXT NOT NULL DEFAULT 'guest'")
+            // isSynced ustunini qo'shish (INTEGER chunki SQLite'da Boolean yo'q, 0 = false)
+            db.execSQL("ALTER TABLE transactions ADD COLUMN isSynced INTEGER NOT NULL DEFAULT 0")
+        }
+    }
 
     fun getAllMigrations(): Array<Migration> {
-        return arrayOf(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6,MIGRATION_6_7)
+        return arrayOf(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6,MIGRATION_6_7,MIGRATION_7_8,MIGRATION_8_9)
     }
 }

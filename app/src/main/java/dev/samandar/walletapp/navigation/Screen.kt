@@ -58,4 +58,11 @@ sealed class Screen(val route: String) {
         }
     }
     object SplitBillList : Screen("split_bill_list")
+
+    object SyncBackUp : Screen("sync_backup")
+    object BackUpScreen : Screen("backup")
+    object PayWallScreen : Screen("paywall_screen")
+    object ExportDataScreen : Screen("export_data_screen")
+
+
 }

@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.wallet.presentation.ui.budjets.budgetDetail
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +30,7 @@ import dev.samandar.walletapp.ui.theme.expenseColor
 fun ActionButtonsRow(
     onDelete: () -> Unit,
     onEdit: () -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = Modifier
@@ -38,7 +40,12 @@ fun ActionButtonsRow(
     ) {
         FilledIconButton(
             onClick = onEdit,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(44.dp)
+                .border(
+                    width = 0.5.dp,
+                    color = accentColor.copy(0.25f),
+                    shape = RoundedCornerShape(12.dp)
+                ),
             shape = RoundedCornerShape(12.dp),
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),
@@ -49,7 +56,7 @@ fun ActionButtonsRow(
                 painter = painterResource(R.drawable.edit2_icon),
                 contentDescription = "Edit",
                 modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
             )
         }
 
@@ -57,7 +64,12 @@ fun ActionButtonsRow(
 
         FilledIconButton(
             onClick = onDelete,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(44.dp)
+                .border(
+                    width = 0.5.dp,
+                    color = MaterialTheme.colorScheme.error.copy(0.25f),
+                    shape = RoundedCornerShape(12.dp)
+                ),
             shape = RoundedCornerShape(12.dp),
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),

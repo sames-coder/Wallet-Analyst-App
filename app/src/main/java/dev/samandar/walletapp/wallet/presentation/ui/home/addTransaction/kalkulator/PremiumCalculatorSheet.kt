@@ -1,112 +1,111 @@
 package dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.kalkulator
 
-import androidx.compose.animation.animateContentSize
+import android.telephony.PhoneNumberUtils.formatNumber
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.ui.theme.defaultColor
-import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.SoundManager
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PremiumCalculatorSheet(
     initialValue: String,
+    accentColor: Color,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var expression by remember { mutableStateOf(if (initialValue == "0") "" else initialValue) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // Orqa fondagi mantiqiy ifoda (formatlanmagan)
+    var expression by remember { mutableStateOf(if (initialValue == "0" || initialValue.isEmpty()) "" else initialValue) }
     val haptic = LocalHapticFeedback.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .padding(vertical = 12.dp)
+                    .size(40.dp, 4.dp)
+                    .background(MaterialTheme.colorScheme.onTertiary.copy(0.1f), CircleShape)
+            )
+        },
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, bottom = 32.dp, top = 8.dp)
+                .navigationBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp, top = 8.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(110.dp)
-                    .background(
-                        defaultColor.copy(0.05f),
-                        RoundedCornerShape(24.dp)
-                    )
-                    .padding(horizontal = 24.dp),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.Center
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(MaterialTheme.colorScheme.onTertiary.copy(0.05f))
+                    .padding(vertical = 24.dp, horizontal = 24.dp),
+                horizontalAlignment = Alignment.End
             ) {
+                // Formatlangan matnni ko'rsatamiz
                 Text(
-                    text = expression.ifEmpty { "0" },
-                    style = MaterialTheme.typography.headlineMedium.copy(
+                    text = formatExpression(expression),
+                    style = MaterialTheme.typography.displaySmall.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = if (expression.length > 12) 24.sp else 32.sp
+                        fontSize = if (expression.length > 10) 32.sp else 42.sp,
+                        letterSpacing = (-1).sp
                     ),
-                    color = MaterialTheme.colorScheme.onTertiary,
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.End
                 )
 
-                val preview = calculatePreview(expression)
-                if (expression.any { it in "+-×÷" } && preview != expression) {
+                val preview = remember(expression) { calculatePreview(expression) }
+                AnimatedVisibility(
+                    visible = expression.any { it in "+-×÷" } && preview != "0",
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
                     Text(
-                        text = "= $preview",
-                        modifier = Modifier.animateContentSize(),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.primary.copy(0.6f)
+                        text = "= ${formatNumber(preview)}",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Medium,
+                            color = accentColor.copy(0.7f)
+                        ),
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // --- KEYPAD SECTION ---
+            // --- KEYPAD ---
             val buttons = listOf(
                 listOf("C", "÷", "×", "⌫"),
                 listOf("7", "8", "9", "-"),
                 listOf("4", "5", "6", "+"),
-                listOf("1", "2", "3", "="), // "=" tugmasi displayni yangilaydi
-                listOf("0", "000", ".", "DONE_ICON") // "DONE" yakuniy natijani qaytaradi
+                listOf("1", "2", "3", "="),
+                listOf(".", "0", "000", "DONE")
             )
 
             buttons.forEach { row ->
@@ -117,27 +116,22 @@ fun PremiumCalculatorSheet(
                     row.forEach { label ->
                         CalculatorButton(
                             label = label,
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(if (label == "DONE_ICON") 1.2f else 1.3f),
+                            accentColor = accentColor,
+                            modifier = Modifier.weight(1f).aspectRatio(1.2f),
                             onClick = {
-                                /*SoundManager.playClick()*/
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-
                                 when (label) {
+                                    "C" -> expression = ""
+                                    "⌫" -> expression = if (expression.isNotEmpty()) expression.dropLast(1) else ""
                                     "=" -> {
-                                        val result = calculatePreview(expression)
-                                        expression = if (result == "0") "" else result
+                                        val res = calculatePreview(expression)
+                                        expression = if (res == "0") "" else res
                                     }
-
-                                    "DONE_ICON" -> {
+                                    "DONE" -> {
                                         val finalResult = calculatePreview(expression)
                                         onConfirm(finalResult)
                                     }
-
-                                    else -> {
-                                        expression = handleInput(expression, label)
-                                    }
+                                    else -> expression = handleCalculatorInput(expression, label)
                                 }
                             }
                         )
@@ -149,74 +143,66 @@ fun PremiumCalculatorSheet(
     }
 }
 
-
 @Composable
 fun CalculatorButton(
     label: String,
+    accentColor: Color,
     modifier: Modifier,
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
-    // Shartlarni aniqlab olamiz
-    val isOperator = label in listOf("+", "-", "×", "÷", "=")
-    val isDone = label == "DONE_ICON"
+    val isOperator = label in listOf("÷", "×", "-", "+", "=")
+    val isAction = label == "DONE"
     val isClear = label == "C" || label == "⌫"
 
-    // Ranglar palitrasi
     val containerColor = when {
-        isDone -> MaterialTheme.colorScheme.primary
-        isOperator -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        isClear -> MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
-        else -> defaultColor.copy(0.05f)
+        isAction -> accentColor
+        isOperator -> accentColor.copy(0.12f)
+        isClear -> MaterialTheme.colorScheme.error.copy(0.1f)
+        else -> MaterialTheme.colorScheme.onTertiary.copy(0.05f)
     }
 
     val contentColor = when {
-        isDone -> MaterialTheme.colorScheme.onPrimary
-        isOperator -> MaterialTheme.colorScheme.primary
+        isAction -> Color.White
+        isOperator -> accentColor
         isClear -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.8f)
+        else -> MaterialTheme.colorScheme.onTertiary.copy(0.8f)
     }
 
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = containerColor,
-        tonalElevation = if (isDone) 4.dp else 0.dp
+    // Surface xatoligini tuzatish uchun Box + Modifier ishlatamiz
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp)) // Shakli
+            .background(containerColor) // Orqa foni
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(), // Yangi Ripple API shu yerda ishlaydi
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            when (label) {
-                "DONE_ICON" -> {
-                    Icon(
-                        imageVector = Icons.Rounded.Check, // Minimalistik bitta check yaxshi turadi
-                        contentDescription = "Confirm",
-                        tint = contentColor,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
+        when (label) {
+            "DONE" -> Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = contentColor
+            )
 
-                "⌫" -> {
-                    Icon(
-                        painter = painterResource(id = R.drawable.clear_icon), // O'zingdagi backspace icon
-                        contentDescription = "Delete",
-                        tint = contentColor,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+            "⌫" -> Icon(
+                painter = painterResource(R.drawable.clear_icon), // O'zingdagi ikonka nomi
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = contentColor
+            )
 
-                else -> {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = if (label == "000") 18.sp else 22.sp // 000 sig'ishi uchun kichikroq
-                        ),
-                        color = contentColor
-                    )
-                }
-            }
+            else -> Text(
+                text = label,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (label == "000") 18.sp else 22.sp
+                ),
+                color = contentColor
+            )
         }
     }
 }

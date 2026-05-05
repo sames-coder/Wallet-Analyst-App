@@ -31,18 +31,17 @@ interface AccountDao {
     @Delete
     suspend fun deleteAccount(account: AccountEntity)
 
-    @Query("SELECT * FROM accounts")
+    @Query("SELECT * FROM accounts WHERE isDeleted = 0 ORDER BY createdAt DESC")
     fun getAllAccounts(): Flow<List<AccountEntity>>
 
-    @Query("SELECT * FROM accounts WHERE id = :id")
+    @Query("SELECT * FROM accounts WHERE id = :id AND isDeleted = 0")
     suspend fun getAccountEntityById(id: String): AccountEntity?
 
 
     @Query("SELECT * FROM accounts")
     suspend fun getAllAccountsOnce(): List<AccountEntity>
 
-    // 2. Ommaviy yangilash (Batch Update)
-    // Room hamma accountlarni ID-si bo'yicha topib, yangi balanslarni yozib chiqadi
-    @Update
-    suspend fun updateAccounts(accounts: List<AccountEntity>)
+
+    @Query("UPDATE accounts SET balance = :newBalance, isSynced = 0, lastUpdatedAt = :time WHERE id = :id")
+    suspend fun updateBalance(id: String, newBalance: Double, time: Long = System.currentTimeMillis())
 }

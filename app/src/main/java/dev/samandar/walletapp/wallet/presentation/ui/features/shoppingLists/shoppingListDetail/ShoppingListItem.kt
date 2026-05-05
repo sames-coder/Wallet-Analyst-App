@@ -34,12 +34,13 @@ fun ShoppingListItem(
     onToggleChecked: (String) -> Unit,
     onEdit: (ShoppingItem) -> Unit,
     onDelete: (String) -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     val animatedBgColor by animateColorAsState(
-        targetValue = if (item.isChecked) MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.03f)
+        targetValue = if (item.isChecked) MaterialTheme.colorScheme.onTertiary.copy(0.03f)
         else Color.Transparent,
         label = "bgColor"
     )
@@ -68,7 +69,7 @@ fun ShoppingListItem(
                     .size(26.dp)
                     .clip(CircleShape)
                     .background(
-                        if (item.isChecked) MaterialTheme.colorScheme.primary
+                        if (item.isChecked) accentColor
                         else MaterialTheme.colorScheme.onTertiary.copy(0.03f)
                     ),
                 contentAlignment = Alignment.Center
@@ -99,7 +100,7 @@ fun ShoppingListItem(
                     Text(
                         text = formatAmountWithCurrency(item.price),
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.8f)
                     )
                 }
             }

@@ -1,51 +1,72 @@
 package dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.kalkulator
 
-fun handleInput(current: String, input: String): String {
-    val operators = listOf("+", "-", "×", "÷")
-    val safeCurrent = current.ifEmpty { "0" }
 
-    // Faqat bitta sonning (operand) limiti
-    val MAX_OPERAND_LENGTH = 9
 
-    return when {
-        input == "C" -> "0"
-        input == "⌫" -> if (safeCurrent.length <= 1 || safeCurrent == "0") "0" else safeCurrent.dropLast(1)
 
-        else -> {
-            val lastPart = safeCurrent.split(*operators.toTypedArray()).last()
+fun calculatePreview(expression: String): String {
+    if (expression.isEmpty()) return "0"
 
-            when {
-                // 1. Operatorlar: Cheksiz qo'shish mumkin
-                input in operators -> {
-                    if (safeCurrent.last().toString() in operators) {
-                        safeCurrent.dropLast(1) + input
-                    } else {
-                        safeCurrent + input
-                    }
+    val operators = listOf('+', '-', '×', '÷')
+    // Agar operator bilan tugasa, oxirgisini hisobga olmaymiz
+    val cleanExp = if (expression.last() in operators) expression.dropLast(1) else expression
+    if (cleanExp.isEmpty()) return "0"
+
+    return try {
+        val result = SimpleMathParser.evaluate(cleanExp)
+        if (result % 1 == 0.0) result.toLong().toString()
+        else String.format("%.2f", result).replace(",", ".")
+    } catch (e: Exception) {
+        "0"
+    }
+}
+
+object SimpleMathParser {
+    fun evaluate(expression: String): Double {
+        val tokens = tokenize(expression.replace("×", "*").replace("÷", "/"))
+        if (tokens.isEmpty()) return 0.0
+
+        // 1-bosqich: Ko'paytirish va Bo'lish
+        val intermediate = mutableListOf<Any>()
+        var i = 0
+        while (i < tokens.size) {
+            val token = tokens[i]
+            if (token == "*" || token == "/") {
+                val prev = intermediate.removeAt(intermediate.size - 1) as Double
+                val next = tokens[++i] as Double
+                intermediate.add(if (token == "*") prev * next else if (next != 0.0) prev / next else 0.0)
+            } else {
+                intermediate.add(token)
+            }
+            i++
+        }
+
+        // 2-bosqich: Qo'shish va Ayirish
+        var result = intermediate[0] as Double
+        var j = 1
+        while (j < intermediate.size) {
+            val op = intermediate[j] as String
+            val next = intermediate[j + 1] as Double
+            result = if (op == "+") result + next else result - next
+            j += 2
+        }
+        return result
+    }
+
+    private fun tokenize(exp: String): List<Any> {
+        val result = mutableListOf<Any>()
+        var number = StringBuilder()
+        for (char in exp) {
+            if (char in '0'..'9' || char == '.') {
+                number.append(char)
+            } else if (char in "+-*/") {
+                if (number.isNotEmpty()) {
+                    result.add(number.toString().toDouble())
+                    number = StringBuilder()
                 }
-
-                // 2. Nuqta
-                input == "." -> {
-                    if (lastPart.contains(".") || lastPart.length >= MAX_OPERAND_LENGTH) safeCurrent
-                    else safeCurrent + input
-                }
-
-                // 3. Raqamlar (Faqat bitta sonni cheklaymiz)
-                else -> {
-                    val inputLen = if (input == "000") 3 else 1
-
-                    // Agar joriy son (operand) 9 tadan oshsa, bloklaymiz
-                    if (lastPart.length + inputLen > MAX_OPERAND_LENGTH && safeCurrent != "0") {
-                        return safeCurrent
-                    }
-
-                    if (safeCurrent == "0") {
-                        if (input == "000") "0" else input
-                    } else {
-                        safeCurrent + input
-                    }
-                }
+                result.add(char.toString())
             }
         }
+        if (number.isNotEmpty()) result.add(number.toString().toDouble())
+        return result
     }
 }

@@ -9,10 +9,15 @@
       "client_info": {
         "mobilesdk_app_id": "1:353560686142:android:9fad75f916fa1d8707eb6f",
         "android_client_info": {
-          "package_name": "dev.samandar.walletanalyst"
+          "package_name": "dev.samandar.walletapp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "353560686142-bph5egskbeqo8cjdrjtun6eucu1iu41v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDBT63N_z-icbYiIBL3NFpmgeFho0UQaIU"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "353560686142-bph5egskbeqo8cjdrjtun6eucu1iu41v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
@@ -31,7 +41,28 @@
           "package_name": "dev.samandar.walletapp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "353560686142-sbthfmjbl1q19771kk4c6qbgk1chklv7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.samandar.walletapp",
+            "certificate_hash": "1eb7207186c09a0fd944a5b93f37bd8dd0e5efc6"
+          }
+        },
+        {
+          "client_id": "353560686142-t2mrclhjdk44mo1lovs2kgism8jd9sc6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.samandar.walletapp",
+            "certificate_hash": "233411c125e4556cf7d1459c3937646af862922e"
+          }
+        },
+        {
+          "client_id": "353560686142-bph5egskbeqo8cjdrjtun6eucu1iu41v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDBT63N_z-icbYiIBL3NFpmgeFho0UQaIU"
@@ -39,7 +70,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "353560686142-bph5egskbeqo8cjdrjtun6eucu1iu41v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

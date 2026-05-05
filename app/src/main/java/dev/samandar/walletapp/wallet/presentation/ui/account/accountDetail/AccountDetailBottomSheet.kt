@@ -1,7 +1,13 @@
 package dev.samandar.walletapp.wallet.presentation.ui.account.accountDetail
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,17 +42,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.navigation.Screen
+import dev.samandar.walletapp.premium.premium_ui.theme.LocalPremiumColors
+import dev.samandar.walletapp.premium.premium_ui.theme.PremiumGold
 import dev.samandar.walletapp.ui.theme.expenseColor
 import dev.samandar.walletapp.utils.Strings
 import dev.samandar.walletapp.wallet.data.local.entity.account.AccountType
@@ -66,6 +79,8 @@ fun AccountDetailBottomSheet(
     onDelete: (Account) -> Unit,
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val premiumTheme = LocalPremiumColors.current // Dark/Light holati uchun
+
 
     // Account rangini aniqlash
     val accountColor = remember(account.colorHex) {
@@ -80,7 +95,7 @@ fun AccountDetailBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = Color.Gray) },
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onTertiary.copy(0.1f)) },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -95,7 +110,7 @@ fun AccountDetailBottomSheet(
                     text = stringResource(Strings.account_properties),
                     modifier = Modifier.align(Alignment.CenterStart),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.5f)
                 )
                 IconButton(
                     onClick = onDismiss,
@@ -117,41 +132,29 @@ fun AccountDetailBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(0.5f))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(0.4f))
             ) {
-                DetailMenuItem(
+                PremiumMenuItem(
                     icon = Icons.Rounded.Edit,
                     label = stringResource(Strings.action_edit_account),
-                    onClick = { onDismiss(); onUpdate(account) }
+                    onClick = { onDismiss(); onUpdate(account) },
                 )
 
-                Divider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = Color.LightGray.copy(0.3f)
-                )
-
-                DetailMenuItem(
+                PremiumMenuItem(
                     icon = Icons.Rounded.History,
                     label = stringResource(Strings.transaction_history),
                     onClick = {
                         onDismiss()
                         navController.navigate(Screen.ExpenseList.createRoute(account.id))
-                    }
-                )
-
-                Divider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = Color.LightGray.copy(0.3f)
+                    },
                 )
 
                 val isSystem = account.id == "default_cash" || account.id == "default_card"
                 if (!isSystem) {
-                    DetailMenuItem(
+                    PremiumMenuItem(
                         icon = Icons.Rounded.DeleteSweep,
                         label = stringResource(Strings.action_delete_account),
-                        contentColor = MaterialTheme.colorScheme.error,
+                        accentColor = MaterialTheme.colorScheme.error,
                         onClick = { showDeleteDialog = true }
                     )
                 }
@@ -188,7 +191,7 @@ private fun AccountVisualHeader(account: Account, accountColor: Color) {
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(12.dp))
                 .background(accountColor.copy(alpha = 0.08f)),
             contentAlignment = Alignment.Center
         ) {
@@ -255,47 +258,81 @@ private fun AccountVisualHeader(account: Account, accountColor: Color) {
 }
 
 @Composable
-private fun DetailMenuItem(
+private fun PremiumMenuItem(
     icon: ImageVector,
     label: String,
-    contentColor: Color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
+    accentColor: Color = MaterialTheme.colorScheme.onTertiary, // Sening loyihangdagi asosiy accent rang
+    isWarning: Boolean = false,      // O'chirish kabi amallar uchun qizil rang
     onClick: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    // Bosilganda silliq kichrayish effekti
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.96f else 1f,
+        animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow),
+        label = "MenuScale"
+    )
+
+
+    val finalColor = if (isWarning) Color(0xFFFF5252) else MaterialTheme.colorScheme.onTertiary.copy(0.8f)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(16.dp),
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null // Ripple o'rniga o'zimizning scale effekti premiumroq
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onClick()
+            }
+            .padding(vertical = 12.dp, horizontal = 8.dp), // Ichki masofa
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .background(contentColor.copy(alpha = 0.05f), CircleShape),
+                .size(40.dp)
+                .background(
+                    if (isWarning) finalColor.copy(0.1f) else accentColor.copy(0.05f),
+                    CircleShape
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                icon,
+                imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = contentColor
+                modifier = Modifier.size(24.dp),
+                tint = if (isWarning) finalColor else accentColor.copy(0.8f)
             )
         }
 
         Spacer(modifier = Modifier.width(16.dp))
 
+        // --- LABEL ---
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            color = contentColor
+            style = TextStyle(
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = finalColor.copy(alpha = 0.85f),
+                letterSpacing = 0.3.sp
+            )
         )
 
+        // --- RIGHT CHEVRON (MODERN STYLE) ---
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = Color.LightGray
+            modifier = Modifier.size(18.dp),
+            tint = Color.White.copy(0.15f) // Juda xira, diqqatni buzmaydi
         )
     }
 }

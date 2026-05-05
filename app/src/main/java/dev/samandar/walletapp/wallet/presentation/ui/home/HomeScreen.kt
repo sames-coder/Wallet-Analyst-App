@@ -61,7 +61,6 @@ fun HomeScreen(
     listState: LazyListState,
 ) {
     val budgetState by budgetViewModel.budgetCardState.collectAsState()
-    val viewModel: ChartViewModel = hiltViewModel()
 
     val homeItems = remember(budgetState) {
         listOf<@Composable () -> Unit>(

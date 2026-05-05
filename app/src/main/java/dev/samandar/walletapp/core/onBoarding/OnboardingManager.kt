@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
-// Context orqali DataStore yaratish (extension property)
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "onboarding_prefs")
 
 class OnboardingManager(private val context: Context) {

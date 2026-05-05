@@ -25,7 +25,8 @@ import dev.samandar.walletapp.utils.Strings
 fun SectionHeaderWithAction(
     title: String,
     onAdd: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accentColor: Color
 ) {
 
     Row(
@@ -44,10 +45,10 @@ fun SectionHeaderWithAction(
             ),
         )
         TextButton(onClick = onAdd) {
-            Icon(Icons.Default.Add, null, Modifier.size(18.dp),tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Default.Add, null, Modifier.size(18.dp),tint = accentColor)
             Text(stringResource(Strings.button_add), style = MaterialTheme.typography.labelMedium.copy(
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = accentColor,
                 fontSize = 15.sp
             ))
         }

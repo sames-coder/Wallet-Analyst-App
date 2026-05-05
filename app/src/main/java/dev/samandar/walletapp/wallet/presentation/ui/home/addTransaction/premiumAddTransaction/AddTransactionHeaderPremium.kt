@@ -1,47 +1,35 @@
 package dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.ui.theme.defaultColor
-import dev.samandar.walletapp.utils.Strings
 
 @Composable
 fun AddTransactionHeaderPremium(
     onClose: () -> Unit,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit
+    accentColor: Color,
 ) {
-    var isSearchMode by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -50,116 +38,40 @@ fun AddTransactionHeaderPremium(
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 1. Chap tomondagi tugma
-        IconButton(onClick = {
-            if (isSearchMode) {
-                isSearchMode = false
-                onSearchQueryChange("")
-            } else {
-                onClose()
-            }
-        }) {
+        // 1. CHAP TOMONDA: Yopish tugmasi
+        IconButton(
+            onClick = onClose,
+            modifier = Modifier.size(48.dp)
+        ) {
             Icon(
-                painter = painterResource(if (isSearchMode) R.drawable.back_ic else R.drawable.close_ic),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(0.8f),
+                painter = painterResource(id = R.drawable.back_ic),
+                contentDescription = "Close",
+                tint = accentColor.copy(0.8f),
                 modifier = Modifier.size(32.dp)
             )
         }
+
+        // 2. MARKAZDA: Sarlavha
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(64.dp),
+                .fillMaxHeight(),
             contentAlignment = Alignment.Center
         ) {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !isSearchMode,
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = fadeOut() + slideOutVertically { -it / 2 }
-            ) {
-                Text(
-                    text = stringResource(R.string.title_add_transaction),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.5).sp
-                    ),
-                    color = MaterialTheme.colorScheme.onTertiary.copy(0.9f),
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isSearchMode,
-                enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                exit = fadeOut() + scaleOut(targetScale = 0.9f)
-            ) {
-                TextField(
-                    value = searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.search_placeholder),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onTertiary.copy(0.3f),
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = MaterialTheme.colorScheme.primary
-                    ),
-                    textStyle = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onTertiary
-                    ),
-                    singleLine = true
-                )
-                LaunchedEffect(isSearchMode) {
-                    if (isSearchMode) focusRequester.requestFocus()
-                }
-            }
+            Text(
+                text = stringResource(R.string.title_add_transaction),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.5).sp,
+                    fontSize = 20.sp
+                ),
+                color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
+                textAlign = TextAlign.Center
+            )
         }
 
-        IconButton(onClick = {
-            if (isSearchMode) {
-                onSearchQueryChange("") // Faqat tozalash
-            } else {
-                isSearchMode = true // Qidiruvni yoqish
-            }
-        }) {
-            AnimatedContent(
-                targetState = isSearchMode,
-                transitionSpec = {
-                    (fadeIn() + scaleIn()).togetherWith(fadeOut() + scaleOut())
-                },
-                label = "HeaderActionTransition"
-            ) { searching ->
-                if (searching) {
-                    if (searchQuery.isNotEmpty()) {
-                        Icon(
-                            painter = painterResource(R.drawable.clear_icon),
-                            contentDescription = "Clear",
-                            tint = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                } else {
-                    Icon(
-                        painter = painterResource(R.drawable.search_ic),
-                        contentDescription = "Search",
-                        tint = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-        }
+        // 3. O'NG TOMONDA: Vizual muvozanat (Balance) uchun bo'sh joy
+        // Markazdagi matn aniq o'rtada turishi uchun chapdagi tugma o'lchamida bo'sh joy qoldiramiz
+        Spacer(modifier = Modifier.size(48.dp))
     }
 }

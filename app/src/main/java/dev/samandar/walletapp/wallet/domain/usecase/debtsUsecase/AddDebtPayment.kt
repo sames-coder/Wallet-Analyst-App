@@ -79,7 +79,7 @@ class AddDebtPayment @Inject constructor(
                 category = category,
                 account = account,
                 note = "Qarz to'lovi: ${debt.personName}${if (!note.isNullOrBlank()) " ($note)" else ""}",
-                date = System.currentTimeMillis()
+                date = System.currentTimeMillis(),
             )
         )
     }

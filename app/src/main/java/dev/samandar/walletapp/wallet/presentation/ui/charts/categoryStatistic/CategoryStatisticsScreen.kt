@@ -1,13 +1,31 @@
 package dev.samandar.walletapp.wallet.presentation.ui.charts.categoryStatistic
 
-import CommonTabRow
+import PremiumTabRow
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -15,7 +33,9 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.navigation.Screen
@@ -24,21 +44,20 @@ import dev.samandar.walletapp.ui.theme.incomeColor
 import dev.samandar.walletapp.utils.Strings
 import dev.samandar.walletapp.wallet.domain.model.TransactionType
 import dev.samandar.walletapp.wallet.presentation.ui.charts.EmptyChartState
-import dev.samandar.walletapp.wallet.presentation.ui.charts.historyTransactions.TabItem
 import dev.samandar.walletapp.wallet.presentation.ui.charts.categoryStatistic.viewmodel.CategoryStatisticsViewModel
+import dev.samandar.walletapp.wallet.presentation.ui.charts.historyTransactions.TabItem
 import dev.samandar.walletapp.wallet.presentation.ui.home.diogramCharts.PremiumPieChart
 import dev.samandar.walletapp.wallet.presentation.ui.topbars.topbarScreen.CustomTopBar
 import dev.samandar.walletapp.wallet.presentation.utils.formatAmountWithCurrency
-import java.net.URLEncoder
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.samandar.walletapp.wallet.presentation.viewmodel.chartViewmodel.TimeFilter
+import java.net.URLEncoder
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CategoryStatisticsScreen(
     categoryViewModel: CategoryStatisticsViewModel = hiltViewModel(),
-    navController: NavController
+    navController: NavController,
+    accentColor: Color,
 ) {
     val uiState by categoryViewModel.statisticsUiState.collectAsStateWithLifecycle()
     val selectedFilter by categoryViewModel.selectedFilter.collectAsState()
@@ -49,6 +68,12 @@ fun CategoryStatisticsScreen(
 
     val currentTabIndex = if (selectedTabType == TransactionType.EXPENSE) 0 else 1
 
+    val tabAccentColor = if (currentTabIndex == 0) {
+        expenseColor
+    } else {
+        incomeColor
+    }
+
     Scaffold(
         topBar = {
             CustomTopBar(
@@ -57,11 +82,13 @@ fun CategoryStatisticsScreen(
                 actions = {
                     Box(contentAlignment = Alignment.Center) {
                         FilterActionButton(
-                            onClick = {isFilterMenuExpanded = true},
+                            onClick = { isFilterMenuExpanded = true },
                             icon = R.drawable.filter_ic,
-                            modifier = Modifier.padding(end = 12.dp).size(32.dp),
+                            modifier = Modifier
+                                .padding(end = 12.dp)
+                                .size(32.dp),
                             bgColor = Color.Transparent,
-                            icColor = MaterialTheme.colorScheme.onTertiary.copy(0.5f)
+                            icColor = accentColor.copy(0.8f)
 
                         )
 
@@ -74,15 +101,17 @@ fun CategoryStatisticsScreen(
                             onFilterSelected = { categoryViewModel.onFilterChanged(it) }
                         )
                     }
-                }
+                },
+                accentColor = accentColor
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
-            CommonTabRow(
+            PremiumTabRow(
                 selectedTabIndex = currentTabIndex,
                 tabs = tabs,
+                accentColor = tabAccentColor, // Tepada aniqlangan rangni uzatamiz
                 onTabSelected = { index ->
                     val type = if (index == 0) TransactionType.EXPENSE else TransactionType.INCOME
                     categoryViewModel.onTabChanged(type)
@@ -136,9 +165,16 @@ fun CategoryStatisticsScreen(
                             total = uiState.totalAmount,
                             showDivider = index < uiState.categoryData.lastIndex,
                             onClick = {
-                                val typeStr = if (selectedTabType == TransactionType.EXPENSE) "EXPENSE" else "INCOME"
-                                val encodedName = URLEncoder.encode(category.categoryName, "UTF-8").replace("+", "%20")
-                                navController.navigate(Screen.CategoryDetail.passArgs(encodedName, typeStr))
+                                val typeStr =
+                                    if (selectedTabType == TransactionType.EXPENSE) "EXPENSE" else "INCOME"
+                                val encodedName = URLEncoder.encode(category.categoryName, "UTF-8")
+                                    .replace("+", "%20")
+                                navController.navigate(
+                                    Screen.CategoryDetail.passArgs(
+                                        encodedName,
+                                        typeStr
+                                    )
+                                )
                             }
                         )
                     }

@@ -37,6 +37,7 @@ import dev.samandar.walletapp.utils.Strings
 fun AddParticipantBottomSheet(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
+    accentColor: Color
 ) {
     var name by remember { mutableStateOf("") }
 
@@ -52,7 +53,7 @@ fun AddParticipantBottomSheet(
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         dragHandle = {
             BottomSheetDefaults.DragHandle(
-                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.4f),
+                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.1f),
                 width = 40.dp
             )
         }
@@ -92,7 +93,7 @@ fun AddParticipantBottomSheet(
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    focusedBorderColor = accentColor,
                     unfocusedBorderColor = Color.Gray.copy(0.3f),
                     focusedTextColor = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     unfocusedTextColor = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
@@ -113,7 +114,7 @@ fun AddParticipantBottomSheet(
                 enabled = name.isNotBlank(),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = accentColor,
                     disabledContainerColor = Color.Gray.copy(0.2f)
                 )
             ) {

@@ -30,13 +30,17 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.navigation.compose.hiltViewModel
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.dateTime.PremiumDateTimePickerDialog
+import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.dateTimePicker.PremiumDateTimePickerBottomSheet
+import dev.samandar.walletapp.wallet.presentation.viewmodel.AddTransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -45,7 +49,8 @@ fun AddPaymentDialog(
     debt: Debt,
     accounts: List<Account>,
     onDismiss: () -> Unit,
-    onConfirm: (Double, Account, Long, String?) -> Unit
+    onConfirm: (Double, Account, Long, String?) -> Unit,
+    accentColor: Color
 ) {
     var amountText by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
@@ -187,7 +192,8 @@ fun AddPaymentDialog(
                 selectedDate = it
                 showDatePicker = false
             },
-            onDismiss = { showDatePicker = false }
+            onDismiss = { showDatePicker = false },
+            accentColor = accentColor
         )
     }
 }

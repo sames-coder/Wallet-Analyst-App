@@ -9,6 +9,7 @@ import java.util.UUID
 data class AccountEntity(
     @PrimaryKey
     val id: String,
+    val userId: String = "guest",
     val name: String,
     val balance: Double,
 
@@ -34,5 +35,11 @@ data class AccountEntity(
     val isDefault: Boolean,
 
     @ColumnInfo(defaultValue = "0")
-    val createdAt: Long
+    val createdAt: Long,
+
+
+    // 🔥 Sinxronizatsiya flaglari
+    val isSynced: Boolean = false,
+    val lastUpdatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false
 )

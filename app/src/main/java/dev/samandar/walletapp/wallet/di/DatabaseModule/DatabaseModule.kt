@@ -54,6 +54,7 @@ object DatabaseModule {
         AppDatabase.DATABASE_NAME
     )
         .addCallback(callback)
+        .fallbackToDestructiveMigration()
         .addMigrations(*DatabaseMigrations.getAllMigrations())
         .build()
 

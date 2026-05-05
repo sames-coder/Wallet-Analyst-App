@@ -36,7 +36,14 @@ fun NavGraphBuilder.scannerGraph(navController: NavHostController) {
         }
 
         if (cameraPermissionState.status.isGranted) {
-            ReceiptScannerScreen(viewModel = scannerViewModel, onClose = { navController.popBackStack() })
+            ReceiptScannerScreen(
+                viewModel = scannerViewModel,
+                onClose = { navController.popBackStack() },
+                reviewViewModel = reviewViewModel,
+                onNavigateToReview = {
+                    navController.navigate(Screen.REVIEW.route)
+                }
+            )
         } else {
             PermissionRationaleUI(onRequestPermission = { cameraPermissionState.launchPermissionRequest() })
         }

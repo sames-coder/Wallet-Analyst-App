@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.wallet.presentation.ui.budjets.budgetDetail
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContent
@@ -15,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,13 +32,15 @@ import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premium
 import dev.samandar.walletapp.wallet.presentation.ui.topbars.topbarScreen.CustomTopBar
 
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun BudgetDetailScreen(
     budgetStatus: BudgetStatus,
     onBack: () -> Unit,
     onDelete: () -> Unit,
-    viewModel: BudgetViewModel
+    viewModel: BudgetViewModel,
+    accentColor: Color
 ) {
     var budgetToEdit by remember { mutableStateOf<Budget?>(null) }
 
@@ -64,6 +68,7 @@ fun BudgetDetailScreen(
                 CustomTopBar(
                     title = stringResource(Strings.details),
                     onBackClick = onBack,
+                    accentColor = accentColor
                 )
 
             },
@@ -78,11 +83,11 @@ fun BudgetDetailScreen(
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
-                MainBudgetCard(budgetStatus)
+                MainBudgetCard(budgetStatus,accentColor)
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                SecondaryInfoCard(budgetStatus)
+                SecondaryInfoCard(budgetStatus,accentColor)
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -91,7 +96,8 @@ fun BudgetDetailScreen(
                     onEdit = {
                         budgetToEdit = budgetStatus.budget
                         showEditDialog = true
-                    }
+                    },
+                    accentColor = accentColor
                 )
             }
         }
@@ -112,7 +118,7 @@ fun BudgetDetailScreen(
                     },
                     label = "ModernSnackbarAnim"
                 ) { targetData ->
-                    ModernSnackbar(targetData)
+                    ModernSnackbar(targetData,accentColor)
                 }
             }
         }

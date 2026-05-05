@@ -35,7 +35,8 @@ import dev.samandar.walletapp.wallet.presentation.ui.topbars.topbarScreen.Custom
 @Composable
 fun DebtsScreen(
     navController: NavController,
-    viewModel: DebtsViewModel
+    viewModel: DebtsViewModel,
+    accentColor: Color
 ) {
     val uiState by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -83,7 +84,8 @@ fun DebtsScreen(
             topBar = {
                 CustomTopBar(
                     title = stringResource(R.string.title_debts),
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    accentColor = accentColor
                 )
             },
             floatingActionButton = {
@@ -92,20 +94,13 @@ fun DebtsScreen(
                         val type = if (selectedTab == 0) DebtType.LENT else DebtType.BORROWED
                         navController.navigate("add_edit_debt?${DebtArgs.DEBT_TYPE}=${type.name}")
                     },
-                    containerColor = fabColor,
+                    containerColor = accentColor,
                     contentColor = Color.White,
                     shape = CircleShape
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null)
                 }
-                AliveFab(
-                    icon = Icons.Default.Add,
-                    onClick = {
-                        val type = if (selectedTab == 0) DebtType.LENT else DebtType.BORROWED
-                        navController.navigate("add_edit_debt?${DebtArgs.DEBT_TYPE}=${type.name}")
-                    },
-                    color = fabColor
-                )
+
             },
             containerColor = MaterialTheme.colorScheme.background
         ) { paddingValues ->
@@ -116,14 +111,15 @@ fun DebtsScreen(
             ) {
                 PremiumDebtsSummaryCard(
                     totalLent = uiState.totalLent,
-                    totalBorrowed = uiState.totalBorrowed
+                    totalBorrowed = uiState.totalBorrowed,
+                    accentColor
                 )
 
                 DebtTabRow(
                     selectedTab = selectedTab,
                     onTabSelected = { selectedTab = it },
                     tabs = tabs,
-                    activeColor = activeColor
+                    activeColor = accentColor
                 )
 
                 if (uiState.isLoading) {
@@ -133,7 +129,7 @@ fun DebtsScreen(
                 } else if (filteredDebts.isEmpty()) {
                     EmptyDebtsState(
                         message = if (selectedTab == 0) stringResource(Strings.empty_lent_debts) else stringResource(Strings.empty_borrowed_debts),
-                        activeColor = activeColor
+                        activeColor = accentColor
                     )
                 } else {
                     LazyColumn(
@@ -166,7 +162,7 @@ fun DebtsScreen(
                 .fillMaxWidth()
                 .zIndex(2f)
         ) { data ->
-            ModernSnackbar(snackbarData = data)
+            ModernSnackbar(snackbarData = data,accentColor)
         }
     }
 
@@ -191,7 +187,8 @@ fun DebtsScreen(
                     note = note
                 )
                 showPaymentDialog = null
-            }
+            },
+            accentColor = accentColor
         )
     }
 }

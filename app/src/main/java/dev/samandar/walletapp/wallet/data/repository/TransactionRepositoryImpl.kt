@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.wallet.data.repository.impl
 
+import dev.samandar.walletapp.backup_sync.sync.data.dao.SyncDao
 import  dev.samandar.walletapp.wallet.data.local.dao.TransactionDao
 import dev.samandar.walletapp.wallet.data.local.entity.TransactionEntity
 import dev.samandar.walletapp.wallet.data.mapper.toDomain
@@ -19,6 +20,7 @@ import javax.inject.Inject
 
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
+    private val transactionDaoSync: SyncDao,
     private val categoryRepository: CategoryRepository,
     private val accountRepository: AccountRepository,
 ) : TransactionRepository {
@@ -59,16 +61,16 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun deleteTransaction(id: String): Result<Unit> = runCatching {
         val transaction = getTransactionById(id).getOrThrow()
 
+        // Balansni qaytarish logikasi (To'g'ri)
         val amountReverseChange = if (transaction.type == TransactionType.INCOME) {
             -transaction.amount
         } else {
             transaction.amount
         }
+        accountRepository.updateAccountBalance(transaction.account.id, amountReverseChange).getOrThrow()
 
-        accountRepository.updateAccountBalance(transaction.account.id, amountReverseChange)
-            .getOrThrow()
-
-        transactionDao.deleteTransactionById(id)
+        // 🔥 FAQAT SHUNI QOLDIRAMIZ:
+        transactionDaoSync.markAsDeleted(id, System.currentTimeMillis())
     }
 
     override suspend fun updateTransaction(transaction: Transaction): Result<Unit> = runCatching {

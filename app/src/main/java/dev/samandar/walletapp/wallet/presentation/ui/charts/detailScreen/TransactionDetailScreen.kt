@@ -2,6 +2,7 @@ package dev.samandar.walletapp.wallet.presentation.ui.charts.detailScreen
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +38,7 @@ fun TransactionDetailScreen(
     onBack: () -> Unit,
     onEdit: (Transaction) -> Unit,
     onDelete: (Transaction) -> Unit,
+    accentColor: Color
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -57,6 +59,7 @@ fun TransactionDetailScreen(
             CustomTopBar(
                 title = stringResource(Strings.details),
                 onBackClick = {onBack()},
+                accentColor = accentColor
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer
@@ -75,7 +78,8 @@ fun TransactionDetailScreen(
                 transaction = transaction,
                 categories = filteredCategories,
                 accounts = accounts,
-                onEdit = onEdit
+                onEdit = onEdit,
+                accentColor = accentColor
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -84,6 +88,7 @@ fun TransactionDetailScreen(
                 onDelete = { showDeleteDialog = true },
                 transaction =transaction,
                 amountText = formattedAmountWithSign,
+                accentColor = accentColor
             )
         }
     }
@@ -106,7 +111,8 @@ fun TransactionDetailScreen(
 fun ActionButtonsRow(
     onDelete: () -> Unit,
     transaction: Transaction,
-    amountText: String
+    amountText: String,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val context = LocalContext.current
 
@@ -124,7 +130,12 @@ fun ActionButtonsRow(
                     } catch (e: Exception) {
                     }
                 },
-                modifier = Modifier.height(44.dp),
+                modifier = Modifier.height(44.dp)
+                    .border(
+                        width = 0.5.dp,
+                        color = accentColor.copy(0.25f),
+                        shape = RoundedCornerShape(12.dp)
+                    ),
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -136,13 +147,13 @@ fun ActionButtonsRow(
                     painter = painterResource(R.drawable.qr_code_icon),
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = "Check",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
                 )
             }
 
@@ -152,7 +163,12 @@ fun ActionButtonsRow(
         // 2. ULASHISH TUGMASI
         FilledTonalButton(
             onClick = { shareTransaction(context, transaction, amountText) },
-            modifier = Modifier.height(44.dp),
+            modifier = Modifier.height(44.dp)
+                .border(
+                    width = 0.5.dp,
+                    color = accentColor.copy(0.25f),
+                    shape = RoundedCornerShape(12.dp)
+                ),
             shape = RoundedCornerShape(12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
             colors = ButtonDefaults.filledTonalButtonColors(
@@ -164,13 +180,13 @@ fun ActionButtonsRow(
                 painter = painterResource(R.drawable.share_icon),
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(Strings.list_row_share_button),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
             )
         }
 
@@ -179,7 +195,12 @@ fun ActionButtonsRow(
         // 3. O'CHIRISH TUGMASI
         FilledIconButton(
             onClick = onDelete,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(44.dp)
+                .border(
+                    width = 0.5.dp,
+                    color = MaterialTheme.colorScheme.error.copy(0.25f),
+                    shape = RoundedCornerShape(12.dp)
+                ),
             shape = RoundedCornerShape(12.dp),
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),

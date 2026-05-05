@@ -22,7 +22,9 @@ fun Transaction.toEntity(): TransactionEntity {
         originalAmount = originalAmount,
         originalCurrency = originalCurrency,
         exchangeRate = exchangeRate,
-        amountInBase = amountInBase
+        amountInBase = amountInBase,
+        userId = userId,
+        isSynced = isSynced,
     )
 }
 fun TransactionEntity.toDomain(
@@ -41,7 +43,9 @@ fun TransactionEntity.toDomain(
         originalAmount = originalAmount,
         originalCurrency = originalCurrency,
         exchangeRate = exchangeRate,
-        amountInBase = amountInBase
+        amountInBase = amountInBase,
+        isSynced = isSynced,
+        userId = userId,
     )
 }
 fun Category.toCategoryEntity(): CategoryEntity {

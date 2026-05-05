@@ -43,6 +43,7 @@ fun CategoryDetailScreen(
     transactionType: TransactionType,
     viewModel: CategoryDetailViewModel = hiltViewModel(),
     navController: NavController,
+    accentColor: Color
 ) {
     LaunchedEffect(categoryName, transactionType) {
         viewModel.setCategoryParams(categoryName, transactionType)
@@ -50,9 +51,10 @@ fun CategoryDetailScreen(
     val uiState by viewModel.detailUiState.collectAsStateWithLifecycle()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     var isFilterMenuExpanded by remember { mutableStateOf(false) }
-    val accentColor = if (transactionType == TransactionType.EXPENSE) expenseColor else incomeColor
-
     val transactions = uiState.transactions
+
+    val expenceIncomeColor = if (transactionType == TransactionType.EXPENSE) expenseColor else incomeColor
+
 
     val groupedTransactions = remember(transactions) {
         transactions.groupBy { tx ->
@@ -74,7 +76,7 @@ fun CategoryDetailScreen(
                             icon = R.drawable.filter_ic,
                             modifier = Modifier.padding(end = 12.dp).size(32.dp),
                             bgColor = Color.Transparent,
-                            icColor = MaterialTheme.colorScheme.onTertiary.copy(0.6f)
+                            icColor = accentColor.copy(0.8f)
                         )
                         UniversalFilterMenu(
                             isExpanded = isFilterMenuExpanded,
@@ -85,7 +87,8 @@ fun CategoryDetailScreen(
                             onFilterSelected = { viewModel.onFilterChanged(it) }
                         )
                     }
-                }
+                },
+                accentColor = accentColor
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer
@@ -124,7 +127,7 @@ fun CategoryDetailScreen(
 
                     PremiumNativeChart(
                         transactions = transactions,
-                        lineColor = accentColor,
+                        lineColor = expenceIncomeColor,
                         modifier = Modifier.fillMaxWidth().height(180.dp).padding(horizontal = 16.dp)
                     )
                 }

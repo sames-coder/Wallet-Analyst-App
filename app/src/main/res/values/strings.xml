@@ -1,7 +1,6 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Wallet Analyst</string>
-    <string name="default_web_client_id">244487532885-o5gflknt481n4q037f24t4pql83te3hh.apps.googleusercontent.com</string>
-
+    <string name="default_web_client_id">353560686142-bph5egskbeqo8cjdrjtun6eucu1iu41v.apps.googleusercontent.com</string>
 
     // title (topbar title)
     <string name="title_home" translatable="false">Home</string>
@@ -689,5 +688,75 @@
     <string name="unit_quantity">pcs</string>
     <string name="total_label">TOTAL</string>
     <string name="all_participants">For everyone</string>
+
+    <string name="weekly_insight">WEEKLY INSIGHT</string>
+    <string name="mostly_spent_on">MOSTLY SPENT ON: %1$s</string>
+
+    <string name="label_net_profit">NET PROFIT</string>
+    <string name="trend_positive">POSITIVE</string>
+    <string name="trend_negative">NEGATIVE</string>
+
+    <string name="label_interface_mode">INTERFACE MODE</string>
+    <string name="label_app_accent_color">ACCENT COLOR</string>
+    <string name="btn_close_dialog">CLOSE</string>
+
+    <string name="label_active_accounts_count">%d active accounts</string>
+
+
+    <string name="label_spent">SPENT</string>
+    <string name="budget_status_active">Active limit exists</string>
+    <string name="budget_status_danger">ATTENTION: Limit is running out!</string>
+    <string name="budget_status_none">No limit set</string>
+    <string name="btn_add_budget">SET NEW BUDGET</string>
+
+    <string name="label_today_prefix">Today: </string>
+    <string name="label_spent_suffix"> spent</string>
+    <string name="msg_no_spending_today">No spending yet today 🌟</string>
+
+    <string name="label_description">Description</string>
+    <string name="label_comment">Comment</string>
+
+    <string name="btn_next">Next</string>
+    <string name="btn_back">Back</string>
+    <string name="title_select_date">Select date</string>
+    <string name="title_select_time">Select time</string>
+
+
+
+    <string name="settings_sync_backup_title">Data Security</string>
+    <string name="item_sync_backup">Backup &amp; Sync</string>
+
+    <string name="backup_to_cloud_title">Back Up to Cloud</string>
+    <string name="backup_to_cloud_desc">Upload data to Google Drive</string>
+    <string name="restore_from_cloud_title">Restore from Backup</string>
+    <string name="restore_from_cloud_desc">Restore data from the cloud</string>
+    <string name="last_update_format">Last: %1$s</string>
+    <string name="unknown_date">Unknown</string>
+
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="guest_user">Guest User</string>
+    <string name="sync_inactive">Sync is inactive</string>
+    <string name="login_required_toast">Please sign in to your Google account first</string>
+
+    <string name="processing">Processing…</string>
+    <string name="restoring_data">Restoring data…</string>
+    <string name="creating_backup">Creating backup…</string>
+
+    <string name="logout_title">Sign Out</string>
+    <string name="logout_message">Are you sure you want to sign out of your Google account?</string>
+    <string name="btn_logout">Sign Out</string>
+    <string name="btn_later">Later</string>
+
+    <string name="confirm_backup_title">Create Backup?</string>
+    <string name="confirm_backup_desc">All your current transactions and accounts will be securely saved to Google Drive.</string>
+    <string name="confirm_restore_title">Restore Data?</string>
+    <string name="confirm_restore_desc">Attention! Current data will be overwritten by the cloud backup.</string>
+    <string name="btn_restore">Restore</string>
+
+
+
+    <string name="export_accounts">Export accounts</string>
+    <string name="all_accounts">All accounts</string>
+    <string name="date_range">Date range</string>
 
 </resources>

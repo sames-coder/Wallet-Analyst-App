@@ -1,13 +1,13 @@
 package dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.numFormat
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,133 +19,129 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.utils.Strings
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingBottomSheet
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.numFormat.NumberFormatManager.FormatStyle
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NumberFormatSelectionDialog(
-    onDismiss: () -> Unit
+fun NumberFormatBottomSheet(
+    onDismiss: () -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val context = LocalContext.current
-
     val currentStyle by NumberFormatManager.currentStyle
     var tempSelectedStyle by remember { mutableStateOf(currentStyle) }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val titleColor = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
-    val strongTextColor = MaterialTheme.colorScheme.onTertiary.copy(0.7f)
-    val secondaryTextColor = MaterialTheme.colorScheme.onTertiary.copy(0.4f)
-    val borderColor = MaterialTheme.colorScheme.onTertiary.copy(0.1f)
-
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            shadowElevation = 12.dp
+    SettingBottomSheet(
+        onDismiss = onDismiss,
+        title = stringResource(Strings.setting_numFormat_title),
+        accentColor = accentColor
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(Strings.setting_numFormat_title),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = titleColor,
-                    modifier = Modifier.padding(bottom = 20.dp)
+            FormatStyle.entries.forEach { style ->
+                val isSelected = tempSelectedStyle == style
+
+                // Ranglar animatsiyasi
+                val animatedBg by animateColorAsState(
+                    if (isSelected) accentColor.copy(alpha = 0.08f) else Color.Transparent,
+                    label = "bg"
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FormatStyle.values().forEach { style ->
-                        val isChecked = tempSelectedStyle == style
+                val animatedBorder by animateColorAsState(
+                    if (isSelected) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onTertiary.copy(0.05f),
+                    label = "border"
+                )
 
-                        Row(
+                Surface(
+                    onClick = { tempSelectedStyle = style },
+                    shape = RoundedCornerShape(20.dp),
+                    color = animatedBg,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, animatedBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(id = style.titleResId),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(0.8f)
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            // Namuna (Example) qismi
+                            Text(
+                                text = "${stringResource(Strings.setting_numFormat_example)}: ${style.example}",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = MaterialTheme.colorScheme.onTertiary.copy(0.4f),
+                                    letterSpacing = 0.5.sp
+                                )
+                            )
+                        }
+
+                        // Premium Radio Indicator
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { tempSelectedStyle = style }
-                                .background(if (isChecked) primaryColor.copy(alpha = 0.1f) else Color.Transparent)
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(if (isSelected) accentColor else Color.Transparent)
+                                .border(
+                                    width = 2.dp,
+                                    color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(0.15f),
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(id = style.titleResId),
-                                    fontSize = 16.sp,
-                                    fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = strongTextColor,
+                            if (isSelected) {
+                                Icon(
+                                    Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
                                 )
-                                Text(
-                                    text = "${stringResource(Strings.setting_numFormat_example)}: ${style.example}",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = secondaryTextColor,
-                                    modifier = Modifier.padding(top = 2.dp)
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier.size(24.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isChecked) {
-                                    Icon(
-                                        Icons.Filled.Check,
-                                        contentDescription = "Selected",
-                                        tint = Color.White,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .clip(CircleShape)
-                                            .background(primaryColor)
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .clip(CircleShape)
-                                            .border(
-                                                width = 2.dp,
-                                                color = borderColor,
-                                                shape = CircleShape
-                                            )
-                                    )
-                                }
                             }
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Button(
-                    enabled = tempSelectedStyle != currentStyle,
-                    onClick = {
-                        NumberFormatManager.saveStyle(context, tempSelectedStyle)
-                        onDismiss()
-                    },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryColor,
-                        disabledContentColor = MaterialTheme.colorScheme.onTertiary.copy(0.2f),
-                        disabledContainerColor = MaterialTheme.colorScheme.onTertiary.copy(0.1f)
-                    )
-                ) {
-                    val styleTitle = stringResource(id = tempSelectedStyle.titleResId)
-
-                    Text(
-                        text = "${stringResource(R.string.btn_save)} ($styleTitle)",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
             }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Save Button
+        Button(
+            enabled = tempSelectedStyle != currentStyle,
+            onClick = {
+                NumberFormatManager.saveStyle(context, tempSelectedStyle)
+                onDismiss()
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = accentColor,
+                disabledContainerColor = MaterialTheme.colorScheme.onTertiary.copy(0.08f),
+                disabledContentColor = MaterialTheme.colorScheme.onTertiary.copy(0.3f)
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.btn_save).uppercase(),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 1.2.sp
+                )
+            )
         }
     }
 }

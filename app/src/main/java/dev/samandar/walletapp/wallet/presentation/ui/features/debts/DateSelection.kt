@@ -67,6 +67,7 @@ fun DebtDateRangeSelection(
                 activePicker = null
             },
             onDismiss = { activePicker = null },
+            accentColor = accentColor
         )
     }
 }

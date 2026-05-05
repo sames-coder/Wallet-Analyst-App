@@ -62,6 +62,7 @@ import kotlinx.coroutines.launch
 fun CurrencySelectionBottomSheet(
     onDismiss: () -> Unit,
     apiViewModel: AddTransactionCurrencyViewModel = hiltViewModel(),
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -88,7 +89,7 @@ fun CurrencySelectionBottomSheet(
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = defaultColor.copy(0.5f)) },
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onTertiary.copy(0.1f)) },
     ) {
         Box(
             modifier = Modifier
@@ -103,7 +104,8 @@ fun CurrencySelectionBottomSheet(
                 AccountCurrencyHeader(
                     isSyncing = uiState.isSyncing,
                     isOffline = uiState.isOffline,
-                    onRefresh = { apiViewModel.refreshRates() }
+                    onRefresh = { apiViewModel.refreshRates() },
+                    accentColor = accentColor
                 )
 
                 // List
@@ -133,7 +135,8 @@ fun CurrencySelectionBottomSheet(
                                 } else {
                                     onDismiss()
                                 }
-                            }
+                            },
+                            accentColor = accentColor
                         )
                     }
                 }
@@ -163,12 +166,13 @@ private fun CurrencyItem(
     code: String,
     rateText: String,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
+        accentColor
     } else {
-        MaterialTheme.colorScheme.primaryContainer.copy(0.8f)
+        MaterialTheme.colorScheme.onTertiary.copy(0.03f)
     }
 
     Surface(

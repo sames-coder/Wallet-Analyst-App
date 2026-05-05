@@ -56,7 +56,8 @@ enum class TabItem(val titleResId: Int) {
 fun HistorytransactionScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     navController: NavController,
-    accountId: String? = null
+    accountId: String? = null,
+    accentColor: Color
 ) {
     val transactions by viewModel.transactions.collectAsState()
     var isSortMenuExpanded by remember { mutableStateOf(false) }
@@ -143,7 +144,7 @@ fun HistorytransactionScreen(
                             Icon(
                                 painter = painterResource(R.drawable.search_ic),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
+                                tint = accentColor.copy(0.8f),
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -155,7 +156,7 @@ fun HistorytransactionScreen(
                                 modifier = Modifier.padding(end = 12.dp),
                                 size = 32.dp,
                                 bgColor = Color.Transparent,
-                                icColor = MaterialTheme.colorScheme.onTertiary.copy(0.5f)
+                                icColor = accentColor.copy(0.8f)
                             )
                             PeriodSelectionMenu(
                                 isExpanded = isSortMenuExpanded,
@@ -186,7 +187,8 @@ fun HistorytransactionScreen(
                     EmptyChartState(
                         title = stringResource(Strings.no_transactions_title),
                         description = stringResource(Strings.no_transactions_desc),
-                        icon = painterResource(R.drawable.empty_ic)
+                        icon = painterResource(R.drawable.empty_ic),
+                        accentColor = accentColor
                     )
                 }
             } else {

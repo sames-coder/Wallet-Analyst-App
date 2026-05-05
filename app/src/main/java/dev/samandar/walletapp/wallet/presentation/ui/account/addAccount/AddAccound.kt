@@ -54,14 +54,6 @@ import dev.samandar.walletapp.wallet.presentation.ui.topbars.addTopbar.AddTopBar
 import java.util.UUID
 
 
-fun isLightColor(color: Color): Boolean {
-    val r = color.red
-    val g = color.green
-    val b = color.blue
-    val luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b)
-    return luminance > 0.5
-}
-
 
 @Composable
 fun AddAccountScreen(
@@ -69,6 +61,7 @@ fun AddAccountScreen(
     existingAccounts: List<Account>,
     accountType: String?,
     onSave: (Account) -> Unit,
+    accentColor: Color
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -91,7 +84,10 @@ fun AddAccountScreen(
     // 2. BottomSheet mantiqi
     if (showCurrencySheet) {
         if (showCurrencySheet) {
-            AccountCurrencyBottomSheet(onDismiss = { showCurrencySheet = false })
+            AccountCurrencyBottomSheet(
+                onDismiss = { showCurrencySheet = false },
+                accentColor = accentColor
+            )
         }
     }
     if (showTypeSheet) {
@@ -101,7 +97,8 @@ fun AddAccountScreen(
                 selectedType = newType      // 1. Yangi turni saqlaymiz
                 showTypeSheet = false       // 2. Sheetni yopamiz 👈 SHU JOYI ETISHMAYOTGAN EDI
             },
-            onDismiss = { showTypeSheet = false }
+            onDismiss = { showTypeSheet = false },
+            accentColor = accentColor
         )
     }
 
@@ -147,7 +144,8 @@ fun AddAccountScreen(
                 onSave = handleSave,
                 title = if (selectedType == AccountType.CARD) stringResource(Strings.add_card) else stringResource(
                     Strings.add_cash
-                )
+                ),
+                accentColor = accentColor
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer

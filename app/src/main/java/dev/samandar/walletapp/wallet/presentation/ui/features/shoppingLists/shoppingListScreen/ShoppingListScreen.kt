@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,8 @@ val activeCurrency by CurrencyManager.currentCurrency
 @Composable
 fun ShoppingListScreen(
     navController: NavController,
-    shoppingViewModel: ShoppingViewModel = hiltViewModel()
+    shoppingViewModel: ShoppingViewModel = hiltViewModel(),
+    accentColor: Color
 ) {
     val uiState by shoppingViewModel.state.collectAsState()
     val shoppingListsWithStats = uiState.listsWithStats
@@ -54,29 +56,26 @@ fun ShoppingListScreen(
             CustomTopBar(
                 title = stringResource(R.string.title_shopping_lists),
                 onBackClick = { navController.popBackStack() },
+                accentColor = accentColor
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddListDialog = true },
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = accentColor,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = CircleShape,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
             ) {
                 Icon(Icons.Default.Add, null)
             }
-            AliveFab(
-                icon = Icons.Default.Add,
-                onClick =  { showAddListDialog = true },
-            )
         }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             if (uiState.isLoading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter))
             } else if (shoppingListsWithStats.isEmpty()) {
-                EmptyListState(modifier = Modifier.fillMaxSize())
+                EmptyListState(modifier = Modifier.fillMaxSize(),accentColor)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -116,7 +115,8 @@ fun ShoppingListScreen(
                                     dampingRatio = Spring.DampingRatioLowBouncy,
                                     stiffness = Spring.StiffnessLow
                                 )
-                            )
+                            ),
+                            accentColor = accentColor
                         )
                     }
                 }

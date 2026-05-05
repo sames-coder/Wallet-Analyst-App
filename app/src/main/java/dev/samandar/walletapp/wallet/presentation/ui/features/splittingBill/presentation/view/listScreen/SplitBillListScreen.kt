@@ -64,6 +64,7 @@ fun SplitBillListScreen(
     onViewDetail: (String) -> Unit,
     navController: NavController,
     viewModel: SplitBillViewModel = hiltViewModel(),
+    accentColor: Color
 ) {
     val haptic = LocalHapticFeedback.current
 
@@ -90,6 +91,7 @@ fun SplitBillListScreen(
                 title = stringResource(Strings.history_title),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 onBackClick = { navController.popBackStack() },
+                accentColor = accentColor
             )
 
         },
@@ -99,7 +101,7 @@ fun SplitBillListScreen(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onAddNewSplit()
                 },
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = accentColor,
                 contentColor = Color.White,
                 shape = CircleShape
             ) {
@@ -109,7 +111,7 @@ fun SplitBillListScreen(
         containerColor = MaterialTheme.colorScheme.primaryContainer
     ) { padding ->
         if (bills.isEmpty()) {
-            EmptyBillsState(modifier = Modifier.padding(padding))
+            EmptyBillsState(modifier = Modifier.padding(padding),accentColor)
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -123,7 +125,8 @@ fun SplitBillListScreen(
                         bill = bill, onClick = { onViewDetail(bill.id) },
                         onDelete = {
                             billToDelete = bill
-                        }
+                        },
+                        accentColor
                     )
                 }
             }
@@ -132,7 +135,7 @@ fun SplitBillListScreen(
 }
 
 @Composable
-fun BillHistoryCard(bill: SplitBill, onClick: () -> Unit, onDelete: () -> Unit) {
+fun BillHistoryCard(bill: SplitBill, onClick: () -> Unit, onDelete: () -> Unit,accentColor: Color) {
     val haptic = LocalHapticFeedback.current
 
     val dateString = remember(bill.date) {
@@ -158,13 +161,13 @@ fun BillHistoryCard(bill: SplitBill, onClick: () -> Unit, onDelete: () -> Unit) 
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+                    .background(accentColor.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.ReceiptLong,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = accentColor
                 )
             }
 
@@ -204,7 +207,7 @@ fun BillHistoryCard(bill: SplitBill, onClick: () -> Unit, onDelete: () -> Unit) 
 }
 
 @Composable
-fun EmptyBillsState(modifier: Modifier = Modifier) {
+fun EmptyBillsState(modifier: Modifier = Modifier,accentColor: Color) {
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
@@ -214,7 +217,7 @@ fun EmptyBillsState(modifier: Modifier = Modifier) {
             imageVector = Icons.Default.ReceiptLong,
             contentDescription = null,
             modifier = Modifier.size(80.dp),
-            tint = Color.Gray.copy(alpha = 0.3f)
+            tint = accentColor.copy(alpha = 0.5f)
         )
         Spacer(Modifier.height(16.dp))
         Text(

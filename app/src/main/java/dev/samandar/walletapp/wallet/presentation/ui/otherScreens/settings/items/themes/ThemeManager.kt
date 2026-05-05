@@ -23,8 +23,8 @@ object ThemeManager {
 
     fun applyTheme(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val savedThemeName = prefs.getString(KEY_THEME, ThemeOption.SYSTEM.name) ?: ThemeOption.SYSTEM.name
-        val theme = ThemeOption.entries.find { it.name == savedThemeName } ?: ThemeOption.SYSTEM
+        val savedThemeName = prefs.getString(KEY_THEME, ThemeOption.DARK.name) ?: ThemeOption.DARK.name
+        val theme = ThemeOption.entries.find { it.name == savedThemeName } ?: ThemeOption.DARK
 
         AppCompatDelegate.setDefaultNightMode(theme.nightMode)
     }
@@ -41,7 +41,7 @@ object ThemeManager {
 
     fun getCurrentThemeOption(context: Context): ThemeOption {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val savedThemeName = prefs.getString(KEY_THEME, ThemeOption.SYSTEM.name) ?: ThemeOption.SYSTEM.name
-        return ThemeOption.entries.find { it.name == savedThemeName } ?: ThemeOption.SYSTEM
+        val savedThemeName = prefs.getString(KEY_THEME, ThemeOption.DARK.name) ?: ThemeOption.DARK.name
+        return ThemeOption.entries.find { it.name == savedThemeName } ?: ThemeOption.DARK
     }
 }

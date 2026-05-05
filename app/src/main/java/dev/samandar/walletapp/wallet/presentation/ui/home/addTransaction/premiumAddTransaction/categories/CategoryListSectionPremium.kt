@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -20,7 +21,8 @@ fun CategoryListSectionPremium(
     categories: List<Category>,
     selected: Category?,
     onSelect: (Category) -> Unit,
-    playCustomSound: () -> Unit
+    playCustomSound: () -> Unit,
+    accentColor: Color
 ) {
     val haptic = LocalHapticFeedback.current
 
@@ -47,7 +49,8 @@ fun CategoryListSectionPremium(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     playCustomSound()
                     onSelect(cat)
-                }
+                },
+                accentColor = accentColor
             )
         }
     }

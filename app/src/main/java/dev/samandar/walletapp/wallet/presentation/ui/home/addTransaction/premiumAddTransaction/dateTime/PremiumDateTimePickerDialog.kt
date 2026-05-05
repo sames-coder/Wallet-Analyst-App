@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -28,7 +29,8 @@ import kotlin.math.abs
 fun PremiumDateTimePickerDialog(
     initialDateTime: Long,
     onConfirm: (Long) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    accentColor: Color
 ) {
     val calendar = remember { Calendar.getInstance().apply { timeInMillis = initialDateTime } }
 
@@ -68,7 +70,7 @@ fun PremiumDateTimePickerDialog(
                                 Calendar.getInstance().apply { set(selectedYear, selectedMonth, selectedDay) }.time
                             ),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = MaterialTheme.colorScheme.primary
+                            color = accentColor
                         )
                         Text(
                             text = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(
@@ -86,7 +88,7 @@ fun PremiumDateTimePickerDialog(
                             text = String.format("%02d:%02d", selectedHour, selectedMinute),
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
-                            color = MaterialTheme.colorScheme.primary
+                            color =accentColor
                         )
                     }
                 }
@@ -103,7 +105,7 @@ fun PremiumDateTimePickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(0.1f),
+                        color = accentColor.copy(0.1f),
                         shape = RoundedCornerShape(12.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onTertiary.copy(0.05f))
                     ) {}
@@ -116,19 +118,22 @@ fun PremiumDateTimePickerDialog(
                         WheelPicker(
                             items = (1..daysInMonth).map { String.format("%02d", it) },
                             initialIndex = selectedDay - 1,
-                            onValueChange = { selectedDay = it + 1 }
+                            onValueChange = { selectedDay = it + 1 },
+                            accentColor = accentColor
                         )
                         // OY
                         WheelPicker(
                             items = months.map { SimpleDateFormat("MMM", Locale.getDefault()).format(Calendar.getInstance().apply { set(Calendar.MONTH, it) }.time) },
                             initialIndex = selectedMonth,
-                            onValueChange = { selectedMonth = it }
+                            onValueChange = { selectedMonth = it },
+                            accentColor = accentColor
                         )
                         // YIL
                         WheelPicker(
                             items = years.map { it.toString() },
                             initialIndex = years.indexOf(selectedYear).coerceAtLeast(0),
-                            onValueChange = { selectedYear = years[it] }
+                            onValueChange = { selectedYear = years[it] },
+                            accentColor = accentColor
                         )
 
                         // Ajratuvchi chiziq (O'ta mayin)
@@ -138,13 +143,15 @@ fun PremiumDateTimePickerDialog(
                         WheelPicker(
                             items = (0..23).map { String.format("%02d", it) },
                             initialIndex = selectedHour,
-                            onValueChange = { selectedHour = it }
+                            onValueChange = { selectedHour = it },
+                            accentColor = accentColor
                         )
                         // MINUT
                         WheelPicker(
                             items = (0..59).map { String.format("%02d", it) },
                             initialIndex = selectedMinute,
-                            onValueChange = { selectedMinute = it }
+                            onValueChange = { selectedMinute = it },
+                            accentColor = accentColor
                         )
                     }
                 }
@@ -174,7 +181,7 @@ fun PremiumDateTimePickerDialog(
                         },
                         modifier = Modifier.weight(1.5f).height(54.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        colors = ButtonDefaults.buttonColors(containerColor =accentColor),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
                     ) {
                         Text(stringResource(Strings.dialog_button_save), fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -189,7 +196,8 @@ fun PremiumDateTimePickerDialog(
 private fun WheelPicker(
     items: List<String>,
     initialIndex: Int,
-    onValueChange: (Int) -> Unit
+    onValueChange: (Int) -> Unit,
+    accentColor: Color
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
@@ -249,7 +257,7 @@ private fun WheelPicker(
                     text = items[index],
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = if (isSelected) FontWeight.Black else FontWeight.Medium,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onTertiary.copy(0.5f),
+                    color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(0.5f),
                     fontSize = 12.sp
                 )
             }

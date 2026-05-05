@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.wallet.presentation.ui.charts.detailScreen
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,7 +57,8 @@ fun TransactionMainCard(
     transaction: Transaction,
     categories: List<Category>,
     accounts: List<Account>,
-    onEdit: (Transaction) -> Unit
+    onEdit: (Transaction) -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
     ) {
 
     val categoryName = getTranslatedName(transaction.category.name)
@@ -79,9 +84,54 @@ fun TransactionMainCard(
     var activeEditType by remember { mutableStateOf(EditType.NONE) }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .drawBehind {
+                val shadowBlur = 8.dp.toPx() // Soya kengligi
+                val shadowOffset = 4.dp.toPx() // Pastga siljishi (Y-offset)
+                val cornerRadius = 16.dp.toPx() // Surface burchagi bilan bir xil bo'lishi shart
+
+                drawIntoCanvas { canvas ->
+                    val paint = Paint().apply {
+                        color = accentColor.copy(alpha = 0.08f) // Bir oz yorqinroq, chunki yarmi qirqiladi
+                        asFrameworkPaint().maskFilter = android.graphics.BlurMaskFilter(
+                            shadowBlur,
+                            android.graphics.BlurMaskFilter.Blur.NORMAL
+                        )
+                    }
+                    val outerPath = androidx.compose.ui.graphics.Path().apply {
+                        addRoundRect(
+                            androidx.compose.ui.geometry.RoundRect(
+                                rect = androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius)
+                            )
+                        )
+                    }
+                    canvas.save()
+
+                    canvas.clipPath(outerPath, androidx.compose.ui.graphics.ClipOp.Difference)
+
+                    // 3. Soyani chizamiz
+                    canvas.drawRoundRect(
+                        left = -2.dp.toPx(), // Yonlarga biroz kengaytiramiz (ixtiyoriy)
+                        top = shadowOffset,
+                        right = size.width + 2.dp.toPx(),
+                        bottom = size.height + shadowOffset,
+                        radiusX = cornerRadius,
+                        radiusY = cornerRadius,
+                        paint = paint
+                    )
+
+                    canvas.restore()
+                }
+            }
+            .border(
+                width = 0.5.dp,
+                color = accentColor.copy(0.25f),
+                shape = RoundedCornerShape(16.dp)
+            ),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f)
+        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),
+        tonalElevation = 2.dp
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -179,7 +229,8 @@ fun TransactionMainCard(
                         onEdit(transaction.copy(date = newTimestamp))
                         activeEditType = EditType.NONE
                     },
-                    onDismiss = { activeEditType = EditType.NONE }
+                    onDismiss = { activeEditType = EditType.NONE },
+                    accentColor = accentColor
                 )
             }else{
                 EditWrapperDialog(

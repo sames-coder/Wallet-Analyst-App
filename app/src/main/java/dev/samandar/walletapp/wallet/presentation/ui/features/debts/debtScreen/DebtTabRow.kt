@@ -29,7 +29,7 @@ fun DebtTabRow(
     selectedTab: Int,
     tabs: List<String>,
     onTabSelected: (Int) -> Unit,
-    activeColor: Color = MaterialTheme.colorScheme.primary
+    activeColor: Color
 ) {
     val animatedColor by animateColorAsState(
         targetValue = activeColor,

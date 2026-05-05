@@ -33,7 +33,8 @@ fun TopInputBar(
     newItemPrice: String,
     onPriceChange: (String) -> Unit,
     onAddItem: () -> Unit,
-    focusRequester: FocusRequester
+    focusRequester: FocusRequester,
+    accentColor: Color
 ) {
     val priceValue = newItemPrice.toDoubleOrNull() ?: 0.0
     val isEnabled = newItemName.isNotBlank() && priceValue > 0
@@ -64,7 +65,7 @@ fun TopInputBar(
                         unfocusedIndicatorColor = Color.Transparent,
                         focusedTextColor = MaterialTheme.colorScheme.onTertiary,
                         unfocusedTextColor = MaterialTheme.colorScheme.onTertiary,
-                        cursorColor = MaterialTheme.colorScheme.primary,
+                        cursorColor = accentColor,
 
                         ),
                     singleLine = true,
@@ -88,7 +89,7 @@ fun TopInputBar(
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold
                                 ),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                color = accentColor.copy(alpha = 0.8f),
                                 modifier = Modifier.padding(start = 4.dp)
                             )
                         }
@@ -101,7 +102,7 @@ fun TopInputBar(
                         unfocusedIndicatorColor = Color.Transparent,
                         focusedTextColor = MaterialTheme.colorScheme.onTertiary,
                         unfocusedTextColor = MaterialTheme.colorScheme.onTertiary,
-                        cursorColor = MaterialTheme.colorScheme.primary,
+                        cursorColor =accentColor,
                     ),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -111,7 +112,7 @@ fun TopInputBar(
 
             FloatingActionButton(
                 onClick = { if (isEnabled) onAddItem() },
-                containerColor = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                containerColor = if (isEnabled) accentColor else MaterialTheme.colorScheme.primaryContainer,
                 contentColor = if (isEnabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.3f),
                 shape = CircleShape,
                 elevation = FloatingActionButtonDefaults.elevation(

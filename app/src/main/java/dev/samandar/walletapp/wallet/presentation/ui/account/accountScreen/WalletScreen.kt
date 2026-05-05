@@ -31,7 +31,8 @@ const val MAX_ACCOUNTS = 6
 fun WalletScreen(
     accounts: List<Account>,
     navController: NavController,
-    accountViewModel: AccountViewModel
+    accountViewModel: AccountViewModel,
+    accentColor: Color
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -74,7 +75,8 @@ fun WalletScreen(
                             onDismiss = { showTypeSelectionSheet = false }
                         )
                     }
-                }
+                },
+                accentColor = accentColor
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -117,7 +119,7 @@ fun WalletScreen(
                     accountViewModel.deleteAccount(acc)
                     selectedAccount = null
                 },
-                navController = navController
+                navController = navController,
             )
         }
     }

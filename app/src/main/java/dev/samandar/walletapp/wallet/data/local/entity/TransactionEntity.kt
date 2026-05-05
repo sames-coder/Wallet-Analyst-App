@@ -23,6 +23,7 @@ import dev.samandar.walletapp.wallet.data.local.entity.account.AccountEntity
 data class TransactionEntity(
     @PrimaryKey
     val id: String,
+    val userId: String = "guest",
     val amount: Double, // UZS ga aylantirib saqlanadiga amount
     val originalAmount: Double,   // Foydalanuvchi kiritgan (masalan: 15.0) $
     val originalCurrency: String, // Valyuta kodi (masalan: "USD")
@@ -33,7 +34,12 @@ data class TransactionEntity(
     val accountId: String,
     val note: String? = null,
     val date: Long,
-    val originalUrl: String? = null
+    val originalUrl: String? = null,
+
+    // 🔥 Sinxronizatsiya uchun yangi flaglar
+    val isSynced: Boolean = false,                 // Bulutga yuklandimi?
+    val lastUpdatedAt: Long = System.currentTimeMillis(), // Oxirgi o'zgarish vaqti
+    val isDeleted: Boolean = false                 // O'chirilgan (lekin bulutdan ham o'chirish uchun vaqtinchalik saqlanadi)
 )
 
 @Entity(tableName = "categories")

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.wallet.smartScannQR.ReceiptAnalyzer
+import dev.samandar.walletapp.wallet.smartScannQR.ReviewViewModel
 import dev.samandar.walletapp.wallet.smartScannQR.ScannerViewModel
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -30,13 +31,29 @@ import java.util.concurrent.Executors
 @Composable
 fun ReceiptScannerScreen(
     viewModel: ScannerViewModel,
-    onClose: () -> Unit
+    reviewViewModel: ReviewViewModel,
+    onClose: () -> Unit,
+    onNavigateToReview: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
 
     // Flash boshqaruvi uchun state
     var cameraControl by remember { mutableStateOf<CameraControl?>(null) }
+
+
+
+    // 🔥 MUHIM QISM: Skanerlash natijasini kuzatish
+    LaunchedEffect(uiState.scanResult) {
+        uiState.scanResult?.let { receipt ->
+            // 1. Ma'lumotni ReviewViewModelga beramiz
+            reviewViewModel.setScannedReceipt(receipt)
+            // 2. Navigatsiyani chaqiramiz (masalan: NavController.navigate("review"))
+            onNavigateToReview()
+        }
+    }
+
+
 
     // Ekran yopilganda flashni o'chirish va executorni tozalash
     DisposableEffect(Unit) {
@@ -86,18 +103,6 @@ fun ReceiptScannerScreen(
                 cameraControl?.enableTorch(isEnabled)
             }
         )
-/*
-        // 6. Pastki Premium OCR qismi
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-        ) {
-            PremiumOcrAction(
-                viewModel = viewModel,
-                isProcessing = uiState.isProcessing
-            )
-        }*/
     }
 }
 

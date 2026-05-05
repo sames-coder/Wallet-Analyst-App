@@ -181,6 +181,16 @@ class ScannerViewModel @Inject constructor(
     )
 
 
+    fun resetScanner() {
+        isScanned = false
+        _uiState.update { it.copy(
+            scanResult = null,
+            isProcessing = false,
+            isScanning = true
+        )}
+    }
+
+
 
 }
 

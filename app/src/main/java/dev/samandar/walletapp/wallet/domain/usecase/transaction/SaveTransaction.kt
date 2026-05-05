@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.wallet.domain.usecase.transaction
 
+import com.google.firebase.auth.FirebaseAuth
 import dev.samandar.walletapp.wallet.data.currencyManagerApi.repository.CurrencyRepository
 import dev.samandar.walletapp.wallet.domain.model.Transaction
 import dev.samandar.walletapp.wallet.domain.model.TransactionType
@@ -12,13 +13,16 @@ import javax.inject.Inject
 class SaveTransaction @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val auth: FirebaseAuth
 ) {
     suspend operator fun invoke(transaction: Transaction): Result<Unit> {
         return runCatching {
             if (transaction.originalAmount <= 0) {
                 throw IllegalArgumentException("Summa musbat bo'lishi kerak.")
             }
+
+            val currentUserId = auth.currentUser?.uid ?: "guest"
 
             val account = transaction.account
             val rates = currencyRepository.getLatestRatesOnce()
@@ -59,7 +63,9 @@ class SaveTransaction @Inject constructor(
             val transactionId = transaction.id.ifBlank { UUID.randomUUID().toString() }
             val transactionToSave = transaction.copy(
                 id = transactionId,
-                account = updatedAccount
+                account = updatedAccount,
+                userId = currentUserId, // Avtomatik to'ldiriladi
+                isSynced = false
             )
 
             accountRepository.updateAccountBalances(

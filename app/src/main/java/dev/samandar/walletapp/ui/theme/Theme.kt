@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.ui.theme
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
@@ -14,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import dev.samandar.walletapp.premium.premium_ui.theme.LocalPremiumColors
+import dev.samandar.walletapp.premium.premium_ui.theme.WalletTheme
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF4759C1),
@@ -46,6 +49,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 
+@SuppressLint("LocalContextConfigurationRead")
 @Composable
 fun isNightModeActive(): Boolean {
     val configuration = LocalContext.current.resources.configuration
@@ -61,40 +65,50 @@ fun isNightModeActive(): Boolean {
 }
 
 
+
+
+
 @Composable
 fun WalletAppTheme(
+    accentColor: Color = Color.Unspecified,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = isNightModeActive()
 
+    // Standart Material3 ranglari (Tizim elementlari uchun)
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
-    val systemUiController = rememberSystemUiController()
-    val statusAndNavBarColor = colorScheme.primaryContainer
+    WalletTheme(
+        selectedAccent = accentColor,
+        isDark = darkTheme
+    ) {
+        val premiumColors = LocalPremiumColors.current
+        val systemUiController = rememberSystemUiController()
 
-    SideEffect {
-        systemUiController.setStatusBarColor(
-            color = statusAndNavBarColor,
-            darkIcons = !darkTheme
-        )
-        systemUiController.setNavigationBarColor(
-            color = statusAndNavBarColor,
-            darkIcons = !darkTheme
+        SideEffect {
+            // Har doim premium background rangini ishlatadi
+            systemUiController.setStatusBarColor(
+                color = colorScheme.background,
+                darkIcons = !darkTheme
+            )
+            systemUiController.setNavigationBarColor(
+                color = colorScheme.background,
+                darkIcons = !darkTheme
+            )
+        }
+
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
         )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }

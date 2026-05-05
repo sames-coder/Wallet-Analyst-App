@@ -1,5 +1,6 @@
 package dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,15 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -43,38 +42,46 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.ui.theme.CurrencyRates
-import dev.samandar.walletapp.ui.theme.Export
-import dev.samandar.walletapp.ui.theme.followUs
-import dev.samandar.walletapp.ui.theme.language
-import dev.samandar.walletapp.ui.theme.numberFormat
-import dev.samandar.walletapp.ui.theme.theme
+import dev.samandar.walletapp.navigation.Screen
+import dev.samandar.walletapp.premium.billing.data.isPremium
+import dev.samandar.walletapp.premium.billing.manager.SubscriptionManager
+import dev.samandar.walletapp.premium.billing.presentation.PaywallViewModel
+import dev.samandar.walletapp.premium.billing.presentation.PremiumTopBarButton
+import dev.samandar.walletapp.premium.billing.uicomponents.PremiumProBadge
+import dev.samandar.walletapp.premium.billing.uicomponents.PremiumTrailingIcon
 import dev.samandar.walletapp.utils.Strings
-import dev.samandar.walletapp.wallet.presentation.ui.drawableMenu.FollowUsDialog
-import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.view.ExportBottomSheet
+import dev.samandar.walletapp.wallet.presentation.ui.drawableMenu.FollowUsBottomSheet
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.shareFile.shareFile
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.viewmodel.ExportResult
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.viewmodel.ExportViewModel
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.currency.CurrencySelectionBottomSheet
-import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.language.LanguageSelectionDialog
-import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.numFormat.NumberFormatSelectionDialog
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.language.LanguageSelectionBottomSheet
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.numFormat.NumberFormatBottomSheet
 import dev.samandar.walletapp.wallet.presentation.ui.topbars.topbarScreen.CustomTopBar
 import java.io.File
-
 
 data class SettingItem(
     val title: String,
     val icon: Int,
     val iconTint: Color,
+    val showBadge: Boolean = false, // 👈 Yangi maydon
     val isLocked: Boolean = false,
     val route: String? = null,
     val action: (() -> Unit)? = null,
 )
 
 @Composable
-fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
+fun SettingsScreen(
+    navController: NavController,
+    viewModel: ExportViewModel,
+    settingsViewModel: SettingsViewModel,
+    paywallViewModel: PaywallViewModel,
+    accentColor: Color,
+    subscriptionManager: SubscriptionManager,
+    onNavigateToPaywall: () -> Unit,
+) {
     val scrollState = rememberScrollState()
-    val context = androidx.compose.ui.platform.LocalContext.current // Contextni oldik
+    val context = LocalContext.current // Contextni oldik
 
     var showThemeDialog by remember { mutableStateOf(false) }
     var showCurrencySheet by remember { mutableStateOf(false) }
@@ -82,6 +89,11 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showFollowUseDialog by remember { mutableStateOf(false) }
     var showExportSheet by remember { mutableStateOf(false) }
+
+
+    // SettingsScreen boshida
+    val uiState by paywallViewModel.uiState.collectAsStateWithLifecycle()
+    val isPremium = uiState.subscriptionStatus.isPremium
 
     val exportState by viewModel.exportState.collectAsStateWithLifecycle()
     LaunchedEffect(exportState) {
@@ -98,7 +110,7 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
 
             is ExportResult.Error -> {
                 // Foydalanuvchiga xatoni ko'rsatamiz
-                android.widget.Toast.makeText(context, result.message, android.widget.Toast.LENGTH_LONG).show()
+                Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
                 viewModel.resetExportState()
             }
 
@@ -116,6 +128,13 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
             CustomTopBar(
                 title = stringResource(Strings.title_settings),
                 onBackClick = { navController.popBackStack() },
+                accentColor = accentColor,
+                actions = {
+                    PremiumTopBarButton(
+                        isPremium = isPremium,
+                        onClick = { navController.navigate(Screen.PayWallScreen.route) }
+                    )
+                }
             )
 
         },
@@ -130,34 +149,58 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            SettingsSection(title = stringResource(Strings.settings_sync_backup_title)) {
+                SettingCard(
+                    items = listOf(
+                        SettingItem(
+                            title = stringResource(Strings.item_sync_backup),
+                            icon = R.drawable.syncbackup,
+                            action = {
+                                navController.navigate(Screen.BackUpScreen.route)
+                            },
+                            iconTint = accentColor,
+                        ),
+                    ),
+                    navController = navController
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+
             SettingsSection(title = stringResource(Strings.setting_Card_title1)) {
                 SettingCard(
                     items = listOf(
                         SettingItem(
                             stringResource(Strings.setting_choose_theme_title),
                             R.drawable.setting_theme,
-                            theme,
+                            accentColor,
                             action = { showThemeDialog = true }
                         ),
                         SettingItem(
                             stringResource(Strings.setting_numFormat_title),
                             R.drawable.setting_nubers,
-                            numberFormat,
+                            accentColor,
                             action = { showformatNumberDialog = true }
                         ),
                         SettingItem(
                             stringResource(Strings.setting_language_title),
                             R.drawable.setting_language,
-                            language,
+                            accentColor,
                             action = { showLanguageDialog = true }
                         ),
+
                         SettingItem(
-                            stringResource(Strings.export_title),
-                            R.drawable.export_ic,
-                            Export,
-                            isLocked = false,
-                            action = { showExportSheet = true }
-                        ),
+                            title = stringResource(Strings.export_title),
+                            icon = R.drawable.export_ic,
+                            iconTint = accentColor,
+                            isLocked = false, // Tekshiruv olib tashlandi
+                            action = {
+                                navController.navigate(Screen.ExportDataScreen.route)
+                            }
+                        )
+
                         /*SettingItem(
                             stringResource(Strings.setting_currency_title),
                             R.drawable.currency_rates_icon,
@@ -171,7 +214,9 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
                 )
             }
 
+
             Spacer(Modifier.height(24.dp))
+
 
             SettingsSection(title = stringResource(Strings.setting_Card_title2)) {
                 SettingCard(
@@ -179,7 +224,7 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
                         SettingItem(
                             stringResource(Strings.title_follow_us),
                             R.drawable.setting_follow_us,
-                            followUs,
+                            accentColor,
                             action = { showFollowUseDialog = true }
                         ),
                     ),
@@ -193,43 +238,40 @@ fun SettingsScreen(navController: NavController, viewModel: ExportViewModel) {
 
 
         if (showThemeDialog) {
-            ThemeSelectionDialog(
-                onDismiss = { showThemeDialog = false }
+            ThemeSelectionBottomSheet(
+                onDismiss = { showThemeDialog = false },
+                viewModel = settingsViewModel,
+                accentColor = accentColor,
+                paywallViewModel = paywallViewModel,
+                onNavigateToPaywall = {
+                    onNavigateToPaywall()
+                }
             )
         }
         if (showCurrencySheet) {
             CurrencySelectionBottomSheet(
-                onDismiss = { showCurrencySheet = false }
+                onDismiss = { showCurrencySheet = false },
             )
         }
         if (showformatNumberDialog) {
-            NumberFormatSelectionDialog(
-                onDismiss = { showformatNumberDialog = false }
+            NumberFormatBottomSheet(
+                onDismiss = { showformatNumberDialog = false },
+                accentColor = accentColor
             )
         }
         if (showLanguageDialog) {
-            LanguageSelectionDialog(
-                onDismiss = { showLanguageDialog = false }
+            LanguageSelectionBottomSheet(
+                onDismiss = { showLanguageDialog = false },
+                accentColor = accentColor,
             )
         }
         if (showFollowUseDialog) {
-            FollowUsDialog(
-                onDismiss = { showFollowUseDialog = false }
+            FollowUsBottomSheet(
+                onDismiss = { showFollowUseDialog = false },
+                accentColor = accentColor
             )
         }
 
-        if (showExportSheet) {
-            ExportBottomSheet(
-                viewModel = viewModel,
-                onDismiss = { showExportSheet = false },
-                onExportClick = { config ->
-                    // MANA BU JOYDA VIEWMODELNI CHAQIRISH KERAK!
-                    viewModel.startExport(config)
-                    // Sheetni yopish (ixtiyoriy, export tugaguncha kutsa ham bo'ladi)
-                    showExportSheet = false
-                }
-            )
-        }
     }
 }
 
@@ -282,12 +324,11 @@ fun SettingCard(items: List<SettingItem>, navController: NavController) {
 
 @Composable
 fun SettingRow(item: SettingItem, onClick: () -> Unit) {
-    val contentColor = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = !item.isLocked, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -296,51 +337,29 @@ fun SettingRow(item: SettingItem, onClick: () -> Unit) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(item.iconTint.copy(alpha = if (item.isLocked) 0.05f else 0.1f)),
+                .background(item.iconTint.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(item.icon),
                 contentDescription = null,
-                tint = if (item.isLocked) item.iconTint.copy(0.4f) else item.iconTint,
+                tint = item.iconTint,
                 modifier = Modifier.size(22.dp)
             )
         }
 
         Spacer(Modifier.width(16.dp))
 
-        // Title
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = FontWeight.Medium,
-                color = if (item.isLocked) contentColor.copy(0.4f) else contentColor
-            ),
-            modifier = Modifier.weight(1f)
-        )
+        // Title va PRO Badge
+        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = item.title, color = MaterialTheme.colorScheme.onTertiary.copy(0.8f))
 
-        // Right Action (Arrow yoki Coming Soon Badge)
-        if (item.isLocked) {
-            Surface(
-                color = MaterialTheme.colorScheme.primary.copy(0.1f),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text(
-                    text = stringResource(Strings.coming_soon),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
+            if (item.isLocked) {
+                Spacer(Modifier.width(8.dp))
+                // UNIVERSAL BADGE
+                PremiumProBadge()
             }
-        } else {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline.copy(0.5f),
-                modifier = Modifier.size(20.dp)
-            )
         }
+        PremiumTrailingIcon(isLocked = item.isLocked)
     }
 }

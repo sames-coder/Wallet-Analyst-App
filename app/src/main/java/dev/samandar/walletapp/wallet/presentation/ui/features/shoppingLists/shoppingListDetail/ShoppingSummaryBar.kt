@@ -28,7 +28,7 @@ import dev.samandar.walletapp.wallet.presentation.utils.formatAmountWithCurrency
 fun ShoppingSummaryBar(
     checkedCount: Int,
     totalPrice: Double,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
         visible = checkedCount > 0,
@@ -69,7 +69,7 @@ fun ShoppingSummaryBar(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.5).sp
                     ),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     fontSize = 18.sp
                 )
             }

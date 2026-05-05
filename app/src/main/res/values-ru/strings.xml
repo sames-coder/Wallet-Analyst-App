@@ -677,5 +677,74 @@
     <string name="total_label">ИТОГО</string>
     <string name="all_participants">Для всех</string>
 
+    <string name="weekly_insight">АНАЛИТИКА НЕДЕЛИ</string>
+    <string name="mostly_spent_on">БОЛЬШЕ ВСЕГО НА: %1$s</string>
+
+    <string name="label_net_profit">ЧИСТАЯ ПРИБЫЛЬ</string>
+    <string name="trend_positive">ПОЛОЖИТЕЛЬНО</string>
+    <string name="trend_negative">ОТРИЦАТЕЛЬНО</string>
+
+    <string name="label_interface_mode">РЕЖИМ ИНТЕРФЕЙСА</string>
+    <string name="label_app_accent_color">ЦВЕТ ПРИЛОЖЕНИЯ (ACCENT)</string>
+    <string name="btn_close_dialog">ЗАКРЫТЬ</string>
+
+    <string name="label_active_accounts_count">%d активных счетов</string>
+
+    <string name="label_spent">ИЗРАСХОДОВАНО</string>
+    <string name="budget_status_active">Есть активный лимит</string>
+    <string name="budget_status_danger">ВНИМАНИЕ: Лимит исчерпан!</string>
+    <string name="budget_status_none">Лимит не установлен</string>
+    <string name="btn_add_budget">УСТАНОВИТЬ БЮДЖЕТ</string>
+
+    <string name="label_today_prefix">Сегодня: </string>
+    <string name="label_spent_suffix"> израсходовано</string>
+    <string name="msg_no_spending_today">Сегодня вы ещё ничего не тратили 🌟</string>
+
+
+    <string name="label_description">Описание</string>
+    <string name="label_comment">Комментарий</string>
+
+    <string name="btn_next">Далее</string>
+    <string name="btn_back">Назад</string>
+    <string name="title_select_date">Выберите дату</string>
+    <string name="title_select_time">Выберите время</string>
+
+
+
+    <string name="settings_sync_backup_title">Безопасность данных</string>
+    <string name="item_sync_backup">Резервное копирование</string>
+
+    <string name="backup_to_cloud_title">Сохранить в облако</string>
+    <string name="backup_to_cloud_desc">Отправить данные на Google Drive</string>
+    <string name="restore_from_cloud_title">Восстановление</string>
+    <string name="restore_from_cloud_desc">Восстановить данные из облака</string>
+    <string name="last_update_format">Последнее:  %1$s</string>
+    <string name="unknown_date">Неизвестно</string>
+
+    <string name="continue_with_google">Продолжить через Google</string>
+    <string name="guest_user">Гость</string>
+    <string name="sync_inactive">Синхронизация отключена</string>
+    <string name="login_required_toast">Сначала войдите в аккаунт Google</string>
+
+    <string name="processing">Выполнение процесса…</string>
+    <string name="restoring_data">Восстановление данных…</string>
+    <string name="creating_backup">Создание резервной копии…</string>
+
+    <string name="logout_title">Выход из аккаунта</string>
+    <string name="logout_message">Вы действительно хотите выйти из аккаунта Google?</string>
+    <string name="btn_logout">Выйти</string>
+    <string name="btn_later">Позже</string>
+
+    <string name="confirm_backup_title">Создать копию?</string>
+    <string name="confirm_backup_desc">Все ваши транзакции и счета будут надежно сохранены на Google Drive.</string>
+    <string name="confirm_restore_title">Восстановить данные?</string>
+    <string name="confirm_restore_desc">Внимание! Текущие данные в приложении будут заменены данными из облака.</string>
+    <string name="btn_restore">Восстановить</string>
+
+
+
+    <string name="export_accounts">Экспорт счетов</string>
+    <string name="all_accounts">Все счета</string>
+    <string name="date_range">Диапазон дат</string>
 
 </resources>

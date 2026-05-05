@@ -43,7 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -80,6 +83,7 @@ fun BudgetRowItem(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    accentColor: Color
 ) {
     val categoryName = getTranslatedName(status.budget.category.name)
     val iconTxtColor =  MaterialTheme.colorScheme.onTertiary.copy(0.8f)
@@ -132,16 +136,63 @@ fun BudgetRowItem(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .graphicsLayer {
                 this.alpha = alpha
                 this.translationY = translateY
             }
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .drawBehind {
+                val shadowBlur = 8.dp.toPx() // Soya kengligi
+                val shadowOffset = 4.dp.toPx() // Pastga siljishi (Y-offset)
+                val cornerRadius = 16.dp.toPx() // Surface burchagi bilan bir xil bo'lishi shart
+
+                drawIntoCanvas { canvas ->
+                    val paint = Paint().apply {
+                        color = accentColor.copy(alpha = 0.08f) // Bir oz yorqinroq, chunki yarmi qirqiladi
+                        asFrameworkPaint().maskFilter = android.graphics.BlurMaskFilter(
+                            shadowBlur,
+                            android.graphics.BlurMaskFilter.Blur.NORMAL
+                        )
+                    }
+
+                    // 1. Surface shaklini (Path) yaratib olamiz
+                    val outerPath = androidx.compose.ui.graphics.Path().apply {
+                        addRoundRect(
+                            androidx.compose.ui.geometry.RoundRect(
+                                rect = androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius)
+                            )
+                        )
+                    }
+
+                    canvas.save()
+
+                    canvas.clipPath(outerPath, androidx.compose.ui.graphics.ClipOp.Difference)
+
+                    // 3. Soyani chizamiz
+                    canvas.drawRoundRect(
+                        left = -2.dp.toPx(), // Yonlarga biroz kengaytiramiz (ixtiyoriy)
+                        top = shadowOffset,
+                        right = size.width + 2.dp.toPx(),
+                        bottom = size.height + shadowOffset,
+                        radiusX = cornerRadius,
+                        radiusY = cornerRadius,
+                        paint = paint
+                    )
+
+                    canvas.restore()
+                }
+            }
+            .border(
+                width = 0.5.dp,
+                color = accentColor.copy(0.2f), // Border biroz ochroq bo'lsa yaxshi
+                shape = RoundedCornerShape(16.dp)
+            )
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),
-        tonalElevation = 12.dp
+        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f), // Ichki rang endi toza ko'rinadi
+        tonalElevation = 0.dp // Soya o'zimizniki bo'lgani uchun buni 0 qilgan ma'qul
     ){
         Column(
             modifier = Modifier.padding(16.dp)
@@ -309,7 +360,7 @@ fun BudgetRowItem(
                             fontStyle = FontStyle.Italic,
                             textAlign = TextAlign.End
                         ),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.5f),
                         fontSize = 9.sp,
                         modifier = Modifier
                             .fillMaxWidth()

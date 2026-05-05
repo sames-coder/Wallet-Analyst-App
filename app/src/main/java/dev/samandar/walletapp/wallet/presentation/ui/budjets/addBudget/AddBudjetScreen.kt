@@ -36,7 +36,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun AddBudgetScreen(
     navController: NavController,
-    viewModel: BudgetViewModel = hiltViewModel()
+    viewModel: BudgetViewModel = hiltViewModel(),
+    accentColor: Color
 ) {
 
     val budgetState by viewModel.budgetCardState.collectAsStateWithLifecycle()
@@ -97,7 +98,8 @@ fun AddBudgetScreen(
                     startDateMillis = startDateMillis,
                     viewModel = viewModel,
                     snackbarHostState = snackbarHostState,
-                    scope = scope
+                    scope = scope,
+                    accentColor = accentColor
                 )
             }
         ) { paddingValues ->
@@ -169,7 +171,7 @@ fun AddBudgetScreen(
                     },
                     label = "ModernSnackbarAnim"
                 ) { targetData ->
-                    ModernSnackbar(targetData)
+                    ModernSnackbar(targetData,accentColor)
                 }
             }
         }

@@ -38,7 +38,8 @@ fun AddTopBar(
     navController: NavController,
     canSave: Boolean,
     onSave: () -> Unit,
-    title:String
+    title:String,
+    accentColor: Color
 ) {
     CenterAlignedTopAppBar(
         title = { Text(title, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)) },
@@ -46,14 +47,14 @@ fun AddTopBar(
             PremiumButton(
                 onClick = {navController.popBackStack()},
                 icon = R.drawable.close_ic,
-                color = MaterialTheme.colorScheme.primary.copy(0.8f),
+                color = accentColor.copy(0.8f),
                 modifier = Modifier
             )
         },
         actions = {
             ActionButton(
                 icon = R.drawable.check_icon,
-                color = MaterialTheme.colorScheme.primary,
+                color = accentColor.copy(0.8f),
                 canSave = canSave,
                 onSave = onSave
             )

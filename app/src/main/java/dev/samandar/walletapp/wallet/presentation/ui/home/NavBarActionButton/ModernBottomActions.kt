@@ -59,6 +59,7 @@ import dev.samandar.walletapp.ui.theme.defaultColor
 @Composable
 fun ModernBottomActions(
     currentRoute: String?,
+    accentColor: Color,
     listState: LazyListState,
     onNavigate: (String) -> Unit,
     onFabClick: () -> Unit,
@@ -158,7 +159,7 @@ fun ModernBottomActions(
                     modifier = Modifier.fillMaxSize(),
                     shape = RoundedCornerShape(30.dp),
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.95f),
-                    border = BorderStroke(0.5.dp, defaultColor.copy(0.15f))
+                    border = BorderStroke(0.5.dp, accentColor.copy(0.3f))
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         val navItems = listOf(
@@ -184,11 +185,11 @@ fun ModernBottomActions(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(40.dp)
+                                        .size(50.dp)
                                         .background(
                                             Brush.radialGradient(
                                                 listOf(
-                                                    MaterialTheme.colorScheme.primary.copy(0.4f),
+                                                    accentColor.copy(0.3f),
                                                     Color.Transparent
                                                 )
                                             ), CircleShape
@@ -218,7 +219,7 @@ fun ModernBottomActions(
                                     Icon(
                                         painter = painterResource(id = icon),
                                         contentDescription = label,
-                                        tint = if (isSelected) MaterialTheme.colorScheme.primary else Color(
+                                        tint = if (isSelected) accentColor else Color(
                                             0xFF757A8B
                                         ),
                                         modifier = Modifier.size(26.dp)
@@ -239,7 +240,8 @@ fun ModernBottomActions(
                     onClick = {
                         triggerVibration()
                         onFabClick()
-                    }
+                    },
+                    color = accentColor
                 )
             }
         }

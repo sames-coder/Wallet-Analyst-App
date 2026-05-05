@@ -34,9 +34,19 @@ class CategoryRepositoryImpl @Inject constructor(
 
     override suspend fun getCategoryById(categoryId: String): Result<Category> = runCatching {
         val entity = categoryDao.getCategoryEntityById(categoryId)
-            ?: throw IOException("Kategoriya topilmadi: ID = $categoryId")
 
-        entity.toCategory()
+        if (entity != null) {
+            entity.toCategory()
+        } else {
+            // Agar kategoriya topilmasa, crash o'rniga "Other" qaytaramiz
+            Category(
+                id = "cat_other", // Biz Callback'da bergan statik ID
+                name = "Other",
+                type = TransactionType.EXPENSE,
+                iconResId = dev.samandar.walletapp.R.drawable.other_ic2,
+                colorArgb = 0xFF566E7D
+            )
+        }
     }
 
     override fun getCategoryByNameAndType(name: String, type: TransactionType): Flow<Category?> {

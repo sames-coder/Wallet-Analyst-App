@@ -10,20 +10,27 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(transactions: List<TransactionEntity>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTransaction(transaction: TransactionEntity)
 
     @Update
     suspend fun updateTransaction(transaction: TransactionEntity)
 
-    @Query("SELECT * FROM transactions ORDER BY date DESC")
+    @Query("SELECT * FROM transactions WHERE isDeleted = 0 ORDER BY date DESC")
     fun getAllTransactions(): Flow<List<TransactionEntity>>
 
-    @Query("SELECT * FROM transactions WHERE type = :type ORDER BY date DESC")
+    @Query("SELECT * FROM transactions WHERE type = :type AND isDeleted = 0 ORDER BY date DESC")
     fun getTransactionsByType(type: String): Flow<List<TransactionEntity>>
 
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getTransactionEntityById(id: String): TransactionEntity?
+
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
 
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteTransactionById(id: String)
@@ -60,6 +67,22 @@ interface TransactionDao {
 
     @Update
     suspend fun updateTransactions(transactions: List<TransactionEntity>)
+
+
+
+    @Query("""
+    SELECT SUM(amount) 
+    FROM transactions 
+    WHERE accountId = :accountId 
+    AND UPPER(type) = UPPER(:type) 
+    AND isDeleted = 0
+""")
+    suspend fun getSumByType(accountId: String, type: String): Double?
+
+
+    @Query("SELECT * FROM transactions ORDER BY date DESC")
+    suspend fun getAllTransactionsSync(): List<TransactionEntity>
+
 
 
 }

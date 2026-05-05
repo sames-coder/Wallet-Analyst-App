@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.zIndex
@@ -41,7 +42,8 @@ fun AddEditDebtScreen(
     navController: NavController,
     viewModel: DebtsViewModel,
     initialDebt: Debt?,
-    initialType: DebtType?
+    initialType: DebtType?,
+    accentColor: Color
 ) {
     var selectedType by remember {
         mutableStateOf(initialDebt?.type ?: initialType ?: DebtType.LENT)
@@ -51,8 +53,6 @@ fun AddEditDebtScreen(
 
     var personName by remember { mutableStateOf(initialDebt?.personName ?: "") }
     var amountText by remember { mutableStateOf(initialDebt?.totalAmount?.toString()?.replace(".0", "") ?: "") }
-
-    val accentColor = if (selectedType == DebtType.LENT) MaterialTheme.colorScheme.primary else expenseColor
 
     val context = LocalContext.current
 
@@ -96,7 +96,8 @@ fun AddEditDebtScreen(
                             description = "",
                             inputCurrency = activeCurrency
                         )
-                    }
+                    },
+                    accentColor = accentColor
                 )
             },
             containerColor = MaterialTheme.colorScheme.background
@@ -111,7 +112,8 @@ fun AddEditDebtScreen(
             ) {
                 DebtTypeSelector(
                     selectedType = selectedType,
-                    onTypeSelect = { selectedType = it }
+                    onTypeSelect = { selectedType = it },
+                    accentColor
                 )
 
                 Surface(
@@ -154,7 +156,7 @@ fun AddEditDebtScreen(
                 .padding(top = 4.dp)
                 .zIndex(1f),
             snackbar = { data ->
-                ModernSnackbar(snackbarData = data)
+                ModernSnackbar(snackbarData = data,accentColor)
             }
         )
     }

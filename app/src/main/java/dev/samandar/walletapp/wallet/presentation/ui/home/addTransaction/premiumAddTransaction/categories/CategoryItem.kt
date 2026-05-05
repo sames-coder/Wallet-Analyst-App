@@ -1,6 +1,5 @@
 package dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.categories
 
-import android.R.attr.category
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -49,7 +48,8 @@ import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premium
 fun CategoryItem(
     cat: Category,
     isSelected: Boolean,
-    onSelect: () -> Unit
+    onSelect: () -> Unit,
+    accentColor: Color,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -105,7 +105,7 @@ fun CategoryItem(
                         }
                         .background(
                             brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                colors = listOf(primaryColor, Color.Transparent)
+                                colors = listOf(accentColor, Color.Transparent)
                             ),
                             shape = CircleShape
                         )
@@ -119,10 +119,12 @@ fun CategoryItem(
                         translationY = if (isSelected) (-4).dp.toPx() else 0f
                     },
                 shape = CircleShape,
-                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.03f),
+                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onTertiary.copy(
+                    alpha = 0.03f
+                ),
                 border = androidx.compose.foundation.BorderStroke(
                     width = (1).dp,
-                    color = if (isSelected) primaryColor else Color.Transparent
+                    color = if (isSelected) accentColor else Color.Transparent
                 ),
                 shadowElevation = if (isSelected) 12.dp else 0.dp
             ) {
@@ -141,7 +143,7 @@ fun CategoryItem(
                     Icon(
                         painter = painterResource(id = safeIconId),
                         contentDescription = null,
-                        tint = if (isSelected) primaryColor else defaultColor,
+                        tint = if (isSelected) accentColor else defaultColor,
                         modifier = Modifier
                             .size(28.dp)
                             .graphicsLayer {
@@ -163,7 +165,7 @@ fun CategoryItem(
                 fontSize = 11.sp,
                 letterSpacing = 0.6.sp
             ),
-            color = if (isSelected) primaryColor
+            color = if (isSelected) accentColor
             else MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.6f),
             textAlign = TextAlign.Center,
             maxLines = 1,

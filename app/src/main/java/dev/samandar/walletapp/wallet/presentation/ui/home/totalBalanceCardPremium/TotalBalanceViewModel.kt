@@ -29,6 +29,7 @@ data class ChartPoint(
 
 data class TotalBalanceUiStatePremium(
     val netBalance: Double = 0.0,
+    val todaySpending: Double = 0.0, // <-- Yangi maydon
     val periodBalance: Double = 0.0,
     val totalIncome: Double = 0.0,
     val totalExpense: Double = 0.0,
@@ -38,7 +39,10 @@ data class TotalBalanceUiStatePremium(
     val isLoading: Boolean = true,
     val accounts: List<Account> = emptyList(),
     val selectedAccountIds: Set<String> = emptySet(),
-    val isFilterDialogOpen: Boolean = false
+    val isFilterDialogOpen: Boolean = false,
+
+    val topCategoryName: String = "",
+    val topCategoryIconRes: Int? = null, // Ikonka resurs ID si (agar bor bo'lsa)
 )
 
 @HiltViewModel
@@ -123,26 +127,64 @@ class TotalBalanceViewModel @Inject constructor(
         val (allAccounts, selectedAccountIds) = accountPair
         val (startTime, endTime, label) = calculatePeriodBounds(periodStart, filter)
 
-        // Hisoblar bo'yicha filter
+        // 1. Tanlangan hisoblar (accounts) bo'yicha tranzaksiyalarni filterlash
         val accountFilteredTransactions = allTransactions.filter {
             selectedAccountIds.contains(it.account.id)
         }
 
-        // Umumiy statistika (Hamma vaqt uchun)
+        // --- 🟢 BUGUNGI CHIQIMNI HISOBLASH ---
+        val cal = Calendar.getInstance()
+        cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+        val todayStart = cal.timeInMillis
+
+        val todaySpending = accountFilteredTransactions
+            .filter { it.date >= todayStart && it.type == TransactionType.EXPENSE }
+            .sumOf { it.amount }
+
+        // --- 💎 HAFTALIK TOP KATEGORIYANI VA IKONKANI ANIQLASH ---
+        val weekCal = Calendar.getInstance()
+        weekCal.set(Calendar.DAY_OF_WEEK, weekCal.firstDayOfWeek)
+        weekCal.set(Calendar.HOUR_OF_DAY, 0); weekCal.set(Calendar.MINUTE, 0)
+        val weekStart = weekCal.timeInMillis
+
+        // Haftalik xarajatlarni nomi bo'yicha guruhlaymiz
+        val weeklyExpenseGroups = accountFilteredTransactions
+            .filter { it.date >= weekStart && it.type == TransactionType.EXPENSE }
+            .groupBy { it.category.name }
+
+        // Eng ko'p summa sarflangan guruhni (entry) topamiz
+        val topCategoryEntry = weeklyExpenseGroups
+            .mapValues { it.value.sumOf { tx -> tx.amount } }
+            .maxByOrNull { it.value }
+
+        val topCategoryName = topCategoryEntry?.key ?: ""
+
+        // Bazadagi ikonka resursini (iconRes) o'sha guruhdagi birinchi tranzaksiyadan olamiz
+        val topCategoryIconRes = if (topCategoryName.isNotEmpty()) {
+            weeklyExpenseGroups[topCategoryName]?.firstOrNull()?.category?.iconResId
+        } else null
+        // ------------------------------------------------------
+
+        // --- 📊 UMUMIY STATISTIKA (BALANCE) ---
         val totalInc = accountFilteredTransactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
         val totalExp = accountFilteredTransactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
         val netBalance = totalInc - totalExp
 
-        // Tanlangan davrdagi tranzaksiyalar
+        // Tanlangan davrdagi tranzaksiyalar (Chart va FilterLabel uchun)
         val periodTransactions = accountFilteredTransactions.filter { it.date in startTime..endTime }
         val pIncome = periodTransactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
         val pExpense = periodTransactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
 
-        // Professional Grafik: Cumulative Balance (To'planib boruvchi balans)
+        // Grafik uchun nuqtalarni yaratish
         val chartPoints = createCumulativeChartData(accountFilteredTransactions, filter, startTime, endTime)
 
+        // Hammasini bitta UI State'ga yig'amiz
         return TotalBalanceUiStatePremium(
             netBalance = netBalance,
+            todaySpending = todaySpending,
+            topCategoryName = topCategoryName,    // UI Chip'dagi Marquee matni uchun
+            topCategoryIconRes = topCategoryIconRes, // UI Chip'dagi PainterResource uchun
             periodBalance = pIncome - pExpense,
             totalIncome = totalInc,
             totalExpense = totalExp,

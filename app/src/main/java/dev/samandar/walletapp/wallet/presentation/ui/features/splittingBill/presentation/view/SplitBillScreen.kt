@@ -44,7 +44,8 @@ import dev.samandar.walletapp.wallet.presentation.ui.topbars.topbarScreen.Custom
 fun SplitBillScreen(
     viewModel: SplitBillViewModel = hiltViewModel(),
     billId: String?,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    accentColor: Color
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
@@ -64,6 +65,7 @@ fun SplitBillScreen(
                 title = stringResource(Strings.quick_split_bill),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 onBackClick = onBack,
+                accentColor = accentColor
             )
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer
@@ -82,7 +84,8 @@ fun SplitBillScreen(
                 item {
                     SectionHeaderWithAction(
                         title = stringResource(Strings.who_is_there),
-                        onAdd = { showAddParticipantBottomsheet = true }
+                        onAdd = { showAddParticipantBottomsheet = true },
+                        accentColor = accentColor
                     )
                 }
                 if (uiState.participants.isEmpty()) {
@@ -152,7 +155,8 @@ fun SplitBillScreen(
                         },
                         onDeleteItem = { itemId ->
                             viewModel.deleteItem(itemId)
-                        }
+                        },
+                        accentColor = accentColor
                     )
                 }
 
@@ -162,11 +166,11 @@ fun SplitBillScreen(
                         onClick = { showAddItemSheet = true },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                        border = BorderStroke(1.dp, accentColor)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.Add, contentDescription = null, tint = accentColor)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Strings.add_item_button), color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(Strings.add_item_button), color =accentColor)
                     }
                 }
                 item {
@@ -178,12 +182,13 @@ fun SplitBillScreen(
                         onTaxChange = { viewModel.updateTax(it) },
 
                         discountAmount = if (uiState.bill.discountAmount == 0.0) "" else uiState.bill.discountAmount.toString(),
-                        onDiscountChange = { viewModel.updateDiscount(it) }
+                        onDiscountChange = { viewModel.updateDiscount(it) },
+                        accentColor
                     )
                 }
 
                 // 4. Natija
-                item { uiState.billSummary?.let { SummaryBlock(it) } }
+                item { uiState.billSummary?.let { SummaryBlock(it,accentColor) } }
                 item { Spacer(Modifier.height(100.dp)) }
             }
 
@@ -252,7 +257,8 @@ fun SplitBillScreen(
                     } else {
                         Toast.makeText(context, "Ma'lumot topilmadi", Toast.LENGTH_SHORT).show()
                     }
-                }
+                },
+                accentColor = accentColor
             )
         }
 
@@ -263,8 +269,8 @@ fun SplitBillScreen(
                 onConfirm = {
                     viewModel.addParticipant(it)
                     showAddParticipantBottomsheet = false
-                }
-
+                },
+                accentColor = accentColor
             )
         }
 
@@ -274,7 +280,8 @@ fun SplitBillScreen(
                 onAdd = { name, price, qty ->
                     viewModel.addItem(name, price, qty)
                     showAddItemSheet = false
-                }
+                },
+                accentColor = accentColor
             )
         }
     }

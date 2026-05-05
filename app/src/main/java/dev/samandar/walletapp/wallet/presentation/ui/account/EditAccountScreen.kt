@@ -41,6 +41,7 @@ fun EditAccountScreen(
     account: Account,
     onSaveClick: (Account) -> Unit,
     navController: NavController,
+    accentColor: Color
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -97,7 +98,8 @@ fun EditAccountScreen(
                 navController = navController,
                 canSave = canSave,
                 onSave = handleSave,
-                title = stringResource(R.string.title_edit_account)
+                title = stringResource(R.string.title_edit_account),
+                accentColor = accentColor
             )
         }
     ) { padding ->

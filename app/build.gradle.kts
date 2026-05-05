@@ -1,3 +1,5 @@
+import java.util.Properties // Faylning eng tepasiga, importlar qatoriga qo'sh
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -15,14 +17,26 @@ android {
     ndkVersion = "28.0.12433566"
 
 
+    val localProperties = Properties()
+    val localPropertiesFile = project.rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localProperties.load(localPropertiesFile.inputStream())
+    }
+    // local.properties ichidan kalitni olamiz
+    val rcKey = localProperties.getProperty("REVENUECAT_API_KEY") ?: ""
+
     defaultConfig {
         applicationId = "dev.samandar.walletapp"
         minSdk = 24
         targetSdk = 35 // Android 15 qo'llab-quvvatlash
-        versionCode = 33 // Google Console uchun doim oshirib boring
-        versionName = "1.28"
+        versionCode = 37 // Google Console uchun doim oshirib boring
+        versionName = "1.30"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+
+        // ENDI BU YERDA rcKey O'ZGARUVCHISINI ISHLATAMIZ
+        buildConfigField("String", "REVENUECAT_API_KEY", "\"$rcKey\"")
     }
 
     signingConfigs {
@@ -43,6 +57,10 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs.getByName("release")
+            // Mappingni Firebasega avtomatik yuborish uchun:
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
+                mappingFileUploadEnabled = true
+            }
         }
         debug {
             isMinifyEnabled = false
@@ -59,6 +77,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     bundle {
@@ -67,23 +86,19 @@ android {
 
     packaging {
         resources {
-            // Dublikat bo'lishi mumkin bo'lgan barcha litsenziya fayllari
-            excludes += "META-INF/LGPL-2.1.md"
-            excludes += "META-INF/LGPL-2.1.txt"
-            excludes += "META-INF/MPL-2.0.txt"
-            excludes += "META-INF/AL2.0"
-            excludes += "META-INF/LGPL2.1"
-            excludes += "META-INF/LICENSE.md"
-            excludes += "META-INF/LICENSE-notice.md"
-            excludes += "META-INF/NOTICE.md"
+            // slash (/) bilan boshlanishi kerak yoki glob ishlatish kerak
+            excludes += "/META-INF/DEPENDENCIES"
+            excludes += "/META-INF/LICENSE*"
+            excludes += "/META-INF/NOTICE*"
+            excludes += "/META-INF/AL2.0"
+            excludes += "/META-INF/LGPL2.1"
+            excludes += "/META-INF/INDEX.LIST"
+            excludes += "/META-INF/io.netty.versions.properties"
 
-            // Agar yana shunga o'xshash xato chiqsa, barcha litsenziyalarni rad etish:
-            excludes += "META-INF/LICENSE*"
-            excludes += "META-INF/NOTICE*"
-            excludes += "META-INF/ASL2.0"
-        }
-        jniLibs {
-            useLegacyPackaging = false
+            // Agar bir xil fayl bir necha joyda bo'lsa, birinchisini oladi
+            pickFirsts += "META-INF/DEPENDENCIES"
+            pickFirsts += "META-INF/LICENSE*"
+            pickFirsts += "META-INF/NOTICE*"
         }
     }
 }
@@ -118,8 +133,13 @@ dependencies {
 
     // --- Firebase ---
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+
+    // Google Drive API
+    implementation(libs.google.api.client.android)
+    implementation(libs.google.api.services.drive)
+    implementation(libs.google.http.client.gson)
 
     // --- Database & Storage ---
     implementation(libs.androidx.room.runtime)
@@ -179,6 +199,26 @@ dependencies {
     implementation("com.github.librepdf:openpdf:1.3.30")
 
     implementation("net.sourceforge.jexcelapi:jxl:2.6.12")
+
+    implementation("androidx.compose.foundation:foundation:1.7.0")
+
+
+
+
+
+
+    // RevenueCat Purchases SDK - Eng oxirgi stabil versiyani tekshirib ko'ring
+    implementation("com.revenuecat.purchases:purchases:8.1.0")
+
+    // Agar Google Paywall (UI) tayyor komponentlaridan foydalanmoqchi bo'lsangiz (ixtiyoriy)
+    implementation("com.revenuecat.purchases:purchases-ui:8.1.0")
+
+
+
+    implementation("com.android.billingclient:billing-ktx:6.1.0")
+
+
+
 
 
 

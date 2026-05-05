@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,8 @@ fun ShoppingListDetailScreen(
     listId: String,
     navController: NavController,
     shoppingViewModel: ShoppingViewModel = hiltViewModel(),
-    addTransactionViewModel: AddTransactionViewModel = hiltViewModel()
+    addTransactionViewModel: AddTransactionViewModel = hiltViewModel(),
+    accentColor: Color
 ) {
     val uiState by shoppingViewModel.state.collectAsState()
     val shoppingItems = uiState.items
@@ -78,6 +80,7 @@ fun ShoppingListDetailScreen(
             CustomTopBar(
                 title = title,
                 onBackClick = { navController.popBackStack() },
+                accentColor = accentColor
             )
         },
         floatingActionButton = {
@@ -94,7 +97,7 @@ fun ShoppingListDetailScreen(
                         )
                         showAddTransactionDialog = true
                     },
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = accentColor,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.padding(4.dp)
@@ -137,7 +140,8 @@ fun ShoppingListDetailScreen(
                         newItemPrice = ""
                     }
                 },
-                focusRequester = focusRequester
+                focusRequester = focusRequester,
+                accentColor = accentColor
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -175,7 +179,8 @@ fun ShoppingListDetailScreen(
                                     }
                                 },
                                 onEdit = { itemToEdit = it },
-                                onDelete = { id -> shoppingViewModel.deleteItem(id) }
+                                onDelete = { id -> shoppingViewModel.deleteItem(id) },
+                                accentColor = accentColor
                             )
                         }
                         item { Spacer(Modifier.height(80.dp)) }

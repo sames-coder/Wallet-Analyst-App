@@ -14,22 +14,28 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.navigation.Screen
+import dev.samandar.walletapp.premium.premium_ui.dashboard.PremiumHomeScreen
+import dev.samandar.walletapp.premium.premium_ui.theme.PremiumPalettes
 import dev.samandar.walletapp.wallet.presentation.ui.drawableMenu.DrawerBody
 import dev.samandar.walletapp.wallet.presentation.ui.drawableMenu.DrawerHeader
 import dev.samandar.walletapp.wallet.presentation.ui.home.HomeScreen
 import dev.samandar.walletapp.wallet.presentation.ui.home.homeTopBar.HomeTopBar
 import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.snackbar.ModernSnackbar
 import dev.samandar.walletapp.wallet.presentation.ui.home.totalBalanceCard.TotalBalanceCardViewModel
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -38,10 +44,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun Navigation(
     navController: NavController,
+    accentColor: Color,
 ) {
     val context = LocalContext.current
 
     val listState = rememberLazyListState()
+
 
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -107,7 +115,8 @@ fun Navigation(
                 DrawerBody(
                     currentRoute = currentRoute,
                     onDrawerClose = { scope.launch { drawerState.close() } },
-                    onNavigate = onNavigate
+                    onNavigate = onNavigate,
+                    accentColor = accentColor
                 )
             }
         }
@@ -117,12 +126,13 @@ fun Navigation(
                 topBar = {
                     HomeTopBar(
                         onMenuClick = { scope.launch { drawerState.open() } },
-                        navController = navController
+                        navController = navController,
+                        accentColor = accentColor
                     )
                 },
             ) { paddingValues ->
                 Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-                    HomeScreen(
+                    PremiumHomeScreen(
                         onActionClick = { route -> navController.navigate(route) },
                         navController = navController,
                         listState = listState
@@ -145,7 +155,7 @@ fun Navigation(
                         },
                         label = "ModernSnackbarAnim"
                     ) { targetData ->
-                        ModernSnackbar(targetData)
+                        ModernSnackbar(targetData, accentColor = accentColor)
                     }
                 }
             }

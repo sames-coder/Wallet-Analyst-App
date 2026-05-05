@@ -2,6 +2,8 @@ package dev.samandar.walletapp.wallet.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import dev.samandar.walletapp.backup_sync.sync.data.dao.AccountSyncDao
+import dev.samandar.walletapp.backup_sync.sync.data.dao.SyncDao
 import dev.samandar.walletapp.wallet.data.currencyManagerApi.dao.CurrencyDao
 import dev.samandar.walletapp.wallet.data.currencyManagerApi.entities.CurrencyRateEntity
 import dev.samandar.walletapp.wallet.data.local.dao.CategoryDao
@@ -49,7 +51,7 @@ import dev.samandar.walletapp.wallet.presentation.ui.features.splittingBill.data
         BillItemEntity::class,
         ItemAssignmentEntity::class
     ],
-    version = 7,
+    version = 10,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -68,6 +70,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     // --- SplitBill Dao qo'shildi ---
     abstract fun splitBillDao(): SplitBillDao
+
+    abstract fun syncDao(): SyncDao
+    abstract fun accountSyncDao(): AccountSyncDao
 
     companion object {
         const val DATABASE_NAME = "wallet_app_db"

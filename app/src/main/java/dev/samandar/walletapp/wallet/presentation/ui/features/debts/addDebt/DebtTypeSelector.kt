@@ -29,11 +29,12 @@ import dev.samandar.walletapp.R
 @Composable
 fun DebtTypeSelector(
     selectedType: DebtType,
-    onTypeSelect: (DebtType) -> Unit
+    onTypeSelect: (DebtType) -> Unit,
+    accentColor: Color
 ) {
     val isLent = selectedType == DebtType.LENT
 
-    val targetActiveColor = if (isLent) MaterialTheme.colorScheme.primary else expenseColor
+    val targetActiveColor = accentColor
     val animatedColor by animateColorAsState(
         targetValue = targetActiveColor,
         animationSpec = tween(400),

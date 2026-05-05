@@ -1,8 +1,10 @@
 package dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.calculator
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -12,19 +14,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,14 +37,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +62,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 @Composable
 fun CalculatorPadPremiumUI(
     onSaveConfirmed: (Double) -> Unit,
@@ -71,41 +74,20 @@ fun CalculatorPadPremiumUI(
 ) {
     var state by remember { mutableStateOf(CalculatorState(display = currentValue)) }
     val haptic = LocalHapticFeedback.current
-
-    val todayText = stringResource(R.string.label_today)
-    val yesterdayText = stringResource(R.string.label_yesterday)
+    val accentColor = MaterialTheme.colorScheme.primary
 
     val dateTimeLabel = remember(selectedDate) {
         val now = Calendar.getInstance()
         val target = Calendar.getInstance().apply { timeInMillis = selectedDate }
-
-        val isSameDay = now.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
-                now.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
-
-        val yesterday = Calendar.getInstance().apply { add(Calendar.DATE, -1) }
-        val isYesterday = yesterday.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
-                yesterday.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
-
-        when {
-            isSameDay -> todayText
-            isYesterday -> yesterdayText
-            else -> {
-                val pattern = if (now.get(Calendar.YEAR) == target.get(Calendar.YEAR)) {
-                    "dd MMM"
-                } else {
-                    "dd MMM yyyy"
-                }
-                SimpleDateFormat(pattern, Locale.getDefault()).format(Date(selectedDate))
-            }
-        }
+        if (now.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)) "Bugun"
+        else SimpleDateFormat("dd MMM", Locale.getDefault()).format(Date(selectedDate))
     }
+
     var showCurrencySheet by remember { mutableStateOf(false) }
-    val localCurrency by AddTransactionCurrencyManager.localCurrency // Lokalni chaqiramiz
+    val localCurrency by AddTransactionCurrencyManager.localCurrency
 
     LaunchedEffect(currentValue) {
-        if (state.display != currentValue) {
-            state = state.copy(display = currentValue)
-        }
+        if (state.display != currentValue) state = state.copy(display = currentValue)
     }
 
     LaunchedEffect(state.display) { onDisplayChange(state.display) }
@@ -115,32 +97,48 @@ fun CalculatorPadPremiumUI(
         state = evaluateExpression(state, action) { value -> onSaveConfirmed(value) }
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp))
+            .background(Color(0xFF080D18)) // Deep Midnight fon
     ) {
+        // 1. BACKGLOW (Drawer uslubida orqa fondagi nur)
+        Box(
+            modifier = Modifier
+                .size(220.dp)
+                .align(Alignment.BottomEnd)
+                .offset(x = 60.dp, y = 60.dp)
+                .blur(80.dp)
+                .background(
+                    Brush.radialGradient(listOf(accentColor.copy(0.15f), Color.Transparent)),
+                    CircleShape
+                )
+        )
+
         Column(
             modifier = Modifier
                 .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AmountDisplay(
+            // Drag handle
+            Box(modifier = Modifier.size(36.dp, 4.dp).background(Color.White.copy(0.1f), CircleShape))
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // --- AMOUNT & CURRENCY ALL-IN-ONE ---
+            AmountDisplayContainer(
                 amount = state.display,
                 localCurrency = localCurrency,
-                showCurrencySheet = showCurrencySheet,
+                accentColor = accentColor,
                 onCurrencyClick = { showCurrencySheet = true },
-                onCalculatorClick = { onAmountClick() },
-                currencySheetContent = {
-                    CurrencySelectionBottomSheet(
-                        onDismiss = { showCurrencySheet = false }
-                    )
-                }
+                onCalculatorClick = onAmountClick
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
+            // --- KEYPAD GRID ---
             val keys = listOf(
                 listOf("7", "8", "9", "⌫"),
                 listOf("4", "5", "6", "C"),
@@ -148,18 +146,18 @@ fun CalculatorPadPremiumUI(
                 listOf(".", "0", "000", "✓")
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 keys.forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         row.forEach { key ->
-                            RefinedAppleKey(
+                            PremiumKeypadButton(
                                 key = key,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .aspectRatio(1.5f),
+                                modifier = Modifier.weight(1f).aspectRatio(1.4f),
+                                accentColor = accentColor,
+                                dateText = dateTimeLabel,
                                 onClick = {
                                     when (key) {
                                         "C" -> processAction(CalculatorAction.Clear)
@@ -169,8 +167,7 @@ fun CalculatorPadPremiumUI(
                                         "DATE" -> onDateClick()
                                         else -> processAction(CalculatorAction.Number(key))
                                     }
-                                },
-                                dateText = dateTimeLabel
+                                }
                             )
                         }
                     }
@@ -179,101 +176,114 @@ fun CalculatorPadPremiumUI(
         }
     }
 
+    if (showCurrencySheet) {
+        CurrencySelectionBottomSheet(onDismiss = { showCurrencySheet = false })
+    }
 }
 
 @Composable
-fun AmountDisplay(
+fun AmountDisplayContainer(
     amount: String,
     localCurrency: String,
-    showCurrencySheet: Boolean,
+    accentColor: Color,
     onCurrencyClick: () -> Unit,
-    onCalculatorClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    currencySheetContent: @Composable () -> Unit = {},
+    onCalculatorClick: () -> Unit
 ) {
-    if (showCurrencySheet) currencySheetContent()
-
-    Surface(
-        modifier = modifier
+    Box(
+        modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp),
-        shape = RoundedCornerShape(20.dp),
-        color = defaultColor.copy(0.05f),
-        border = BorderStroke(1.dp, defaultColor.copy(0.08f))
+            .height(72.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(Color.White.copy(0.04f))
+            .border(0.5.dp, Color.White.copy(0.1f), RoundedCornerShape(24.dp))
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 8.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Surface(
                 onClick = onCurrencyClick,
-                shape = RoundedCornerShape(12.dp),
-                color = defaultColor.copy(0.1f),
-                modifier = Modifier.height(44.dp)
+                shape = CircleShape,
+                color = Color.White.copy(0.06f),
+                modifier = Modifier.height(40.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(text = getFlagEmoji(localCurrency), fontSize = 18.sp)
-                    Text(
-                        text = localCurrency.uppercase(),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .alpha(0.6f),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+                    Text(getFlagEmoji(localCurrency), fontSize = 16.sp)
+                    Text(localCurrency, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
+                    Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(14.dp), Color.White.copy(0.4f))
                 }
             }
-            val amountDouble = amount.toDoubleOrNull() ?: 0.0
-            val isDecimal = amount.contains(".")
 
+            val amountDouble = amount.toDoubleOrNull() ?: 0.0
             Text(
-                text = AmountFormat(amountDouble, isDecimal),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
+                text = AmountFormat(amountDouble, amount.contains(".")),
+                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                 textAlign = TextAlign.End,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = if (amount.length > 10) 24.sp else 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFeatureSettings = "tnum",
-                    color = MaterialTheme.colorScheme.onTertiary
+                style = TextStyle(
+                    fontSize = if (amount.length > 10) 24.sp else 32.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Color.White,
+                    letterSpacing = (-1.5).sp
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
-            FilledIconButton(
+            IconButton(
                 onClick = onCalculatorClick,
-                modifier = Modifier.size(44.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                    contentColor = MaterialTheme.colorScheme.primary
-                )
+                modifier = Modifier.size(44.dp).background(accentColor.copy(0.12f), CircleShape)
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.calculator_ic),
-                    contentDescription = "Calculator",
-                    modifier = Modifier.size(34.dp)
-                )
+                Icon(painterResource(R.drawable.calculator_ic), null, tint = accentColor, modifier = Modifier.size(20.dp))
             }
         }
     }
 }
+
+@Composable
+fun PremiumKeypadButton(
+    key: String,
+    accentColor: Color,
+    dateText: String,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isAction = key == "✓"
+    val scale by animateFloatAsState(if (isPressed) 0.93f else 1f, spring(Spring.DampingRatioLowBouncy))
+
+    Box(
+        modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(RoundedCornerShape(22.dp))
+            .background(if (isAction) accentColor else Color.White.copy(0.04f))
+            .border(0.5.dp, Color.White.copy(0.08f), RoundedCornerShape(22.dp))
+            .clickable(interactionSource, null, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        when (key) {
+            "⌫" -> Icon(painterResource(R.drawable.clear_icon), null, tint = Color(0xFFF43F5E), modifier = Modifier.size(22.dp))
+            "✓" -> Text("✓", fontSize = 28.sp, fontWeight = FontWeight.Light, color = Color.White)
+            "C" -> Text(key, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF43F5E))
+            "DATE" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(dateText, fontSize = 12.sp, fontWeight = FontWeight.Black, color = accentColor)
+            }
+            else -> Text(
+                text = key,
+                style = TextStyle(
+                    fontSize = if (key == "000") 16.sp else 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(0.9f),
+                    fontFeatureSettings = "tnum"
+                )
+            )
+        }
+    }
+}
+
 
 fun getFlagEmoji(currencyCode: String): String {
     if (currencyCode.length != 3) return "🌐"

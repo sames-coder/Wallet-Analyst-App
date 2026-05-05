@@ -15,13 +15,18 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.samandar.walletapp.premium.premium_ui.theme.PremiumPalettes
 import dev.samandar.walletapp.utils.Strings
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,8 +35,11 @@ fun CustomTopBar(
     title: String,
     containerColor:Color = MaterialTheme.colorScheme.primaryContainer,
     onBackClick: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {}
+    actions: @Composable RowScope.() -> Unit = {},
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
+    accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
+
     CenterAlignedTopAppBar(
         title = {
             Text(
@@ -49,7 +57,7 @@ fun CustomTopBar(
             PremiumButton(
                 onClick = onBackClick,
                 icon = R.drawable.back_ic,
-                color = MaterialTheme.colorScheme.primary.copy(0.8f),
+                color = accentColor.copy(0.8f),
                 modifier = Modifier
             )
         },
@@ -75,8 +83,12 @@ fun HistoryCustomTopBar(
     onSearchQueryChange: (String) -> Unit = {}, // Matn o'zgarganda
     onSearchClose: () -> Unit = {}, // Qidiruvni yopish (X bosilganda)
     onBackClick: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {}
+    actions: @Composable RowScope.() -> Unit = {},
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
 ) {
+
+    val accentColor by settingsViewModel.selectedAccentColor.collectAsStateWithLifecycle(initialValue = PremiumPalettes.Emerald)
+
     CenterAlignedTopAppBar(
         title = {
             if (isSearchMode) {
@@ -137,14 +149,14 @@ fun HistoryCustomTopBar(
                 PremiumButton(
                     onClick = onSearchClose,
                     icon = R.drawable.back_ic,
-                    color = MaterialTheme.colorScheme.primary.copy(0.8f),
+                    color = accentColor,
                     modifier = Modifier
                 )
             } else {
                 PremiumButton(
                     onClick = onBackClick,
                     icon = R.drawable.back_ic,
-                    color = MaterialTheme.colorScheme.primary.copy(0.8f),
+                    color = accentColor,
                     modifier = Modifier
                 )
             }

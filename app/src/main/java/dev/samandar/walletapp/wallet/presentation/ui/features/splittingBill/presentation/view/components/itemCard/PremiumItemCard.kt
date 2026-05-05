@@ -66,6 +66,7 @@ fun PremiumItemCard(
     onSelectAll: () -> Unit,
     onClearAll: () -> Unit,
     onDeleteItem: (String) -> Unit,
+    accentColor: Color
 ) {
     val haptic = LocalHapticFeedback.current
     val selectedCount = assignments.size
@@ -85,7 +86,7 @@ fun PremiumItemCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp, horizontal = 6.dp)
+            .padding(vertical = 10.dp, horizontal = 0.dp)
             .graphicsLayer {
                 scaleX = animatedScale
                 scaleY = animatedScale
@@ -94,7 +95,7 @@ fun PremiumItemCard(
             // 2. Soya Logikasi: Faqat tanlanganda paydo bo'ladi, tanlanmaganda "nol" bo'ladi
             .softShadow(
                 color = if (selectedCount > 0)
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                    accentColor.copy(alpha = 0.08f)
                 else
                     Color.Transparent, // Tanlanmaganda soya ranglar bilan aralashmaydi
                 borderRadius = 30.dp,
@@ -124,11 +125,11 @@ fun PremiumItemCard(
             )
             // 4. Dynamic Border (Professional Touch)
             .border(
-                width = 0.5.dp,
+                width = 0.3.dp,
                 brush = Brush.verticalGradient(
                     colors = if (selectedCount > 0) {
                         listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                            Color.Transparent,
                             Color.Transparent
                         )
                     } else {
@@ -222,7 +223,7 @@ fun PremiumItemCard(
                         PriceDisplay(
                             label = stringResource(Strings.per_person),
                             price = totalPrice / selectedCount,
-                            color = MaterialTheme.colorScheme.primary,
+                            color =accentColor,
                             isBold = true
                         )
                     }
@@ -244,7 +245,7 @@ fun PremiumItemCard(
                         )
                     }",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (selectedCount == 0) MaterialTheme.colorScheme.error.copy(0.7f) else MaterialTheme.colorScheme.primary
+                    color = if (selectedCount == 0) MaterialTheme.colorScheme.error.copy(0.7f) else accentColor
                 )
 
                 // Smart "All" Toggle
@@ -260,7 +261,7 @@ fun PremiumItemCard(
                             if (isAll) onClearAll() else onSelectAll()
                         }
                         .padding(6.dp),
-                    tint = if (isAll) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                    tint = if (isAll) MaterialTheme.colorScheme.error else accentColor
                 )
             }
 
@@ -280,7 +281,8 @@ fun PremiumItemCard(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                             onToggleParticipant(p.id)
-                        }
+                        },
+                        accentColor
                     )
                 }
             }
@@ -312,6 +314,7 @@ private fun CompactParticipantChip(
     name: String,
     isSelected: Boolean,
     onClick: () -> Unit,
+    accentColor: Color
 ) {
     val scale by animateFloatAsState(if (isSelected) 1f else 0.95f, label = "scale")
     val alpha by animateFloatAsState(if (isSelected) 1f else 0.6f, label = "alpha")
@@ -324,7 +327,7 @@ private fun CompactParticipantChip(
             .clickable { onClick() }
             .border(
                 width = 1.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                color = if (isSelected) accentColor else Color.Transparent,
                 shape = RoundedCornerShape(16.dp)
             ),
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(0.4f) else Color.Gray.copy(
@@ -341,7 +344,7 @@ private fun CompactParticipantChip(
                     Icons.Default.CheckCircle,
                     null,
                     Modifier.size(14.dp),
-                    MaterialTheme.colorScheme.primary
+                    accentColor
                 )
             } else {
                 Box(
@@ -355,7 +358,7 @@ private fun CompactParticipantChip(
                 name,
                 fontSize = 12.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onTertiary.copy(
+                color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(
                     0.4f
                 )
             )

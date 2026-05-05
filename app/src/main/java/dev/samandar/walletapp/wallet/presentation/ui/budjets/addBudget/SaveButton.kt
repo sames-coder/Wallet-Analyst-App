@@ -44,7 +44,8 @@ fun SaveButton(
     viewModel: BudgetViewModel,
     navController: NavController,
     snackbarHostState: SnackbarHostState,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    accentColor: Color
 ) {
     val selectCategory = stringResource(Strings.snackbar_error_select_category)
     val maxSum = stringResource(Strings.snackbar_error_max_amount_zero)
@@ -74,7 +75,7 @@ fun SaveButton(
         icon = R.drawable.check_icon,
         enabled = true,
         color = if (isFormValid) {
-            MaterialTheme.colorScheme.primary.copy(0.9f)
+           accentColor.copy(0.9f)
         } else {
             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
         },

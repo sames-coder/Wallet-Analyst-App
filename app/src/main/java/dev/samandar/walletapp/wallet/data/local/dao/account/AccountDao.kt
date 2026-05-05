@@ -12,11 +12,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AccountDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(accounts: List<AccountEntity>)
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAccount(account: AccountEntity)
 
     @Update
     suspend fun updateAccount(account: AccountEntity)
+
+    @Query("SELECT * FROM accounts")
+    suspend fun getAllAccountsSync(): List<AccountEntity>
 
     @Transaction
     suspend fun upsertAccount(account: AccountEntity) {
@@ -27,6 +32,9 @@ interface AccountDao {
             updateAccount(account)
         }
     }
+
+    @Query("DELETE FROM accounts")
+    suspend fun deleteAll()
 
     @Delete
     suspend fun deleteAccount(account: AccountEntity)

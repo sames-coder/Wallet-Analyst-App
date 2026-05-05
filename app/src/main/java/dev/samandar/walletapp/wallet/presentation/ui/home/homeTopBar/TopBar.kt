@@ -1,9 +1,11 @@
 package dev.samandar.walletapp.wallet.presentation.ui.home.homeTopBar
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -19,7 +21,8 @@ import dev.samandar.walletapp.wallet.presentation.ui.topbars.topbarScreen.Premiu
 @Composable
 fun HomeTopBar(
     onMenuClick: () -> Unit,
-    navController: NavController
+    navController: NavController,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
 
     TopAppBar(
@@ -36,13 +39,22 @@ fun HomeTopBar(
             PremiumButton(
                 onClick = onMenuClick,
                 icon = R.drawable.menu_icon2,
-                color = MaterialTheme.colorScheme.primary,
+                color = accentColor,
                 modifier = Modifier
             )
         },
         actions = {
+            // ✅ Yangi Backup tugmasi (Setting'dan chaproqqa joylashdi)
             PremiumButton(
-                onClick = {navController.navigate(Screen.SettingScreen.route)},
+                onClick = { navController.navigate(Screen.BackUpScreen.route) },
+                icon = R.drawable.syncbackup, // O'zingizdagi backup ikonkasini yozing
+                color = Settings.copy(0.7f), // Yoki o'zingizga mos rang
+                modifier = Modifier.padding(end = 12.dp).size(38.dp)
+            )
+
+            // Asosiy Setting tugmasi
+            PremiumButton(
+                onClick = { navController.navigate(Screen.SettingScreen.route) },
                 icon = R.drawable.setting_icon,
                 color = Settings,
                 modifier = Modifier.padding(end = 16.dp)

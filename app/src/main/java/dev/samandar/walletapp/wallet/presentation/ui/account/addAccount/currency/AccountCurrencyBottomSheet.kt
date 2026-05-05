@@ -39,7 +39,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun AccountCurrencyBottomSheet(
     onDismiss: () -> Unit,
-    viewModel: AddAccountCurrencyViewModel = hiltViewModel()
+    viewModel: AddAccountCurrencyViewModel = hiltViewModel(),
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -83,7 +84,8 @@ fun AccountCurrencyBottomSheet(
                 AccountCurrencyHeader(
                     isSyncing = uiState.isSyncing,
                     isOffline = uiState.isOffline,
-                    onRefresh = { viewModel.refreshRates() }
+                    onRefresh = { viewModel.refreshRates() },
+                    accentColor = accentColor
                 )
 
                 // Kurslar ro'yxati
@@ -113,7 +115,8 @@ fun AccountCurrencyBottomSheet(
                                 } else {
                                     onDismiss()
                                 }
-                            }
+                            },
+                            accentColor = accentColor
                         )
                     }
                 }
@@ -141,7 +144,8 @@ fun AccountCurrencyBottomSheet(
  fun AccountCurrencyHeader(
     isSyncing: Boolean,
     isOffline: Boolean,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = Modifier
@@ -189,14 +193,14 @@ fun AccountCurrencyBottomSheet(
             onClick = onRefresh,
             enabled = !isSyncing, // Qayta-qayta bosishni cheklaymiz
             modifier = Modifier.background(
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                accentColor.copy(0.1f),
                 CircleShape
             )
         ) {
             Icon(
                 imageVector = Icons.Default.Sync,
                 contentDescription = "Refresh",
-                tint = if (isOffline) Color.Gray else MaterialTheme.colorScheme.primary,
+                tint = if (isOffline) Color.Gray else accentColor,
                 modifier = Modifier.rotate(rotation)
             )
         }
@@ -208,12 +212,13 @@ private fun CurrencyItem(
     code: String,
     rateText: String,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
+        accentColor
     } else {
-        MaterialTheme.colorScheme.primaryContainer.copy(0.8f)
+        MaterialTheme.colorScheme.onTertiary.copy(0.03f)
     }
 
     Surface(

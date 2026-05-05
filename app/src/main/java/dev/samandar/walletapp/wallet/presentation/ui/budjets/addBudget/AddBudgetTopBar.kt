@@ -33,7 +33,8 @@ fun AddBudgetTopBar(
     startDateMillis: Long,
     viewModel: BudgetViewModel,
     snackbarHostState: SnackbarHostState,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    accentColor: androidx.compose.ui.graphics.Color
 ) {
     CenterAlignedTopAppBar(
         title = { Text(
@@ -46,7 +47,7 @@ fun AddBudgetTopBar(
             PremiumButton(
                 onClick = { navController.popBackStack() },
                 icon = R.drawable.close_ic,
-                color = MaterialTheme.colorScheme.primary.copy(0.8f),
+                color = accentColor.copy(0.8f),
                 modifier = Modifier
             )
 
@@ -66,7 +67,8 @@ fun AddBudgetTopBar(
                 viewModel = viewModel,
                 navController = navController,
                 snackbarHostState = snackbarHostState,
-                scope = scope
+                scope = scope,
+                accentColor = accentColor
             )
         }
     )

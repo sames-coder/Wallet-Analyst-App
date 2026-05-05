@@ -16,11 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.type.Color
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.ui.theme.shoppingList
 
 @Composable
-fun EmptyListState(modifier: Modifier = Modifier) {
+fun EmptyListState(modifier: Modifier = Modifier,accentColor: androidx.compose.ui.graphics.Color) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -59,18 +60,18 @@ fun EmptyListState(modifier: Modifier = Modifier) {
                     .size(100.dp)
                     .scale(pulseScale)
                     .alpha(pulseAlpha)
-                    .background(shoppingList.copy(0.5f), CircleShape)
+                    .background(accentColor.copy(0.4f), CircleShape)
             )
             Surface(
                 shape = CircleShape,
-                color = shoppingList.copy(alpha = 0.1f),
+                color = accentColor.copy(alpha = 0.1f),
                 modifier = Modifier.size(85.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(id = R.drawable.shopp_list_ic),
                         contentDescription = null,
-                        tint = shoppingList,
+                        tint = accentColor,
                         modifier = Modifier.size(50.dp)
                     )
                 }

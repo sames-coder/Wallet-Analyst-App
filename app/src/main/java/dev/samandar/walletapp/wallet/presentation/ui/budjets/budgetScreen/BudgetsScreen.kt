@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,7 @@ import kotlinx.coroutines.launch
 fun BudgetsScreen(
     viewModel: BudgetViewModel = hiltViewModel(),
     navController: NavController,
+    accentColor: Color
 ) {
     val budgetStatuses by viewModel.activeBudgetStatuses.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -101,6 +103,7 @@ fun BudgetsScreen(
                 CustomTopBar(
                     title = stringResource(Strings.title_budgets),
                     onBackClick = { navController.popBackStack() },
+                    accentColor = accentColor,
                 )
             },
             containerColor = MaterialTheme.colorScheme.background
@@ -109,7 +112,8 @@ fun BudgetsScreen(
                 EmptyBudgetsState(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
+                        .padding(paddingValues),
+                    accentColor
                 )
             } else {
                 LazyColumn(
@@ -136,6 +140,7 @@ fun BudgetsScreen(
                                 ),
                                 fadeOutSpec = tween(400)
                             ),
+                            accentColor = accentColor
                         )
                     }
                 }
@@ -157,7 +162,7 @@ fun BudgetsScreen(
                     },
                     label = "ModernSnackbarAnim"
                 ) { targetData ->
-                    ModernSnackbar(targetData)
+                    ModernSnackbar(targetData,accentColor)
                 }
             }
         }

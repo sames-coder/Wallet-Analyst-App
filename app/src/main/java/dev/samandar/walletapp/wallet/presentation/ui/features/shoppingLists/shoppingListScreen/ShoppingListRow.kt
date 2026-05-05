@@ -67,13 +67,13 @@ fun ShoppingListRow(
     onDelete: (String) -> Unit,
     onEdit: (ShoppingList) -> Unit,
     onShare: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accentColor: Color
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val isAllBought = totalItems > 0 && boughtItems == totalItems
     val progress = if (totalItems > 0) boughtItems.toFloat() / totalItems else 0f
 
-    val accentColor = if (isAllBought) incomeColor else MaterialTheme.colorScheme.primary
     val cardBackground = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f)
     val iconTxtColor =  MaterialTheme.colorScheme.onTertiary.copy(0.8f)
 

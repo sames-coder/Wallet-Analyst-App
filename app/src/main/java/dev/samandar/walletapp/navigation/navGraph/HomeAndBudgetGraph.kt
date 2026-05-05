@@ -9,6 +9,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -25,7 +26,8 @@ import dev.samandar.walletapp.wallet.presentation.ui.budjets.budgetDetail.Budget
 @OptIn(ExperimentalAnimationApi::class)
 fun NavGraphBuilder.homeAndBudgetGraph(
     navController: NavHostController,
-    budgetViewModel: BudgetViewModel
+    budgetViewModel: BudgetViewModel,
+    accentColor: Color
 ) {
     val modalRoutes = listOf(
         Screen.Add.route,
@@ -53,7 +55,7 @@ fun NavGraphBuilder.homeAndBudgetGraph(
             }
         }
     ) {
-        Navigation(navController = navController)
+        Navigation(navController = navController,accentColor = accentColor)
     }
 
     // 3. Budgets List Screen (Zoom animatsiyalari bilan)
@@ -66,7 +68,8 @@ fun NavGraphBuilder.homeAndBudgetGraph(
     ) {
         BudgetsScreen(
             viewModel = budgetViewModel,
-            navController = navController
+            navController = navController,
+            accentColor = accentColor
         )
     }
 
@@ -76,7 +79,7 @@ fun NavGraphBuilder.homeAndBudgetGraph(
         enterTransition = { ModalEnterTransition },
         exitTransition = { ModalExitTransition }
     ) {
-        AddBudgetScreen(navController = navController)
+        AddBudgetScreen(navController = navController,accentColor = accentColor)
     }
 
     // 5. Budget Detail Screen (To'liq original mantiq)
@@ -103,6 +106,7 @@ fun NavGraphBuilder.homeAndBudgetGraph(
                     navController.popBackStack()
                 },
                 viewModel = budgetViewModel,
+                accentColor = accentColor
             )
         } ?: Box(
             modifier = Modifier.fillMaxSize(),

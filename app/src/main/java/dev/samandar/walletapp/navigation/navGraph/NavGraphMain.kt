@@ -6,14 +6,19 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.google.accompanist.navigation.animation.AnimatedNavHost
 import com.google.accompanist.navigation.animation.rememberAnimatedNavController
 import dev.samandar.walletapp.core.onBoarding.onboardingScreen.OnboardingScreen
+import dev.samandar.walletapp.premium.billing.presentation.PaywallViewModel
+import dev.samandar.walletapp.premium.premium_ui.theme.PremiumPalettes
 import dev.samandar.walletapp.wallet.presentation.ui.home.NavBarActionButton.ModernBottomActions
 import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.AddTransactionBottomSheet
 import dev.samandar.walletapp.wallet.presentation.viewmodel.AccountViewModel
@@ -21,6 +26,7 @@ import dev.samandar.walletapp.wallet.presentation.viewmodel.HomeViewModel
 import dev.samandar.walletapp.wallet.presentation.ui.budjets.BudgetViewModel
 import dev.samandar.walletapp.wallet.presentation.ui.charts.categoryStatistic.viewmodel.CategoryStatisticsViewModel
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.viewmodel.ExportViewModel
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalAnimationApi::class)
@@ -31,13 +37,16 @@ fun NavGraphMain(
     budgetViewModel: BudgetViewModel,
     categoryViewModel: CategoryStatisticsViewModel,
     startDestination: String,
-    exportViewModel: ExportViewModel
+    exportViewModel: ExportViewModel,
+    settingsViewModel: SettingsViewModel,
+    paywallViewModel: PaywallViewModel,
+    accentColor: Color
 ) {
     val navController = rememberAnimatedNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route?.substringBefore("?")
     val listState = rememberLazyListState()
-    var showAddSheet by remember { mutableStateOf(false) }
+
 
     val mainScreens = listOf(Screen.Home.route, Screen.ExpenseList.route, Screen.Budgets.route)
 
@@ -60,20 +69,15 @@ fun NavGraphMain(
                 )
             }
 
-            homeAndBudgetGraph(navController, budgetViewModel)
+            homeAndBudgetGraph(navController, budgetViewModel,accentColor)
             featuresGraph(
                 navController, viewModel, addAccountViewModel, categoryViewModel,
-                export = exportViewModel
+                export = exportViewModel,
+                settingsViewModel = settingsViewModel,
+                accentColor = accentColor,
+                paywallViewModel = paywallViewModel
             )
             scannerGraph(navController)
-        }
-
-        if (showAddSheet) {
-            AddTransactionBottomSheet(
-                onDismiss = { showAddSheet = false },
-                onManualInput = { navController.navigate(Screen.addTransaction.route) },
-                onQrScan = { navController.navigate(Screen.SCANNER.route) }
-            )
         }
 
         if (currentRoute in mainScreens) {
@@ -93,13 +97,15 @@ fun NavGraphMain(
                     onFabClick = {
                         when (currentRoute) {
                             Screen.Home.route, Screen.ExpenseList.route -> {
-                                showAddSheet = true
+                                navController.navigate(Screen.addTransaction.route)
                             }
+
                             Screen.Budgets.route -> {
                                 navController.navigate(Screen.budjetAdd.route)
                             }
                         }
-                    }
+                    },
+                    accentColor = accentColor
                 )
             }
         }

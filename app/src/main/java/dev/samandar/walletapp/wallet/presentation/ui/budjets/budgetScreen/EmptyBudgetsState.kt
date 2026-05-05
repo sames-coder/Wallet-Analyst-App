@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +42,7 @@ import dev.samandar.walletapp.ui.theme.budjets
 @Composable
 fun EmptyBudgetsState(
     modifier: Modifier = Modifier,
+    accentColor: Color
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val scale by infiniteTransition.animateFloat(
@@ -69,18 +71,18 @@ fun EmptyBudgetsState(
                     .size(100.dp)
                     .scale(scale)
                     .alpha(0.15f)
-                    .background(budjets.copy(0.5f), CircleShape)
+                    .background(accentColor.copy(0.4f), CircleShape)
             )
             Surface(
                 shape = CircleShape,
-                color = budjets.copy(alpha = 0.1f),
+                color = accentColor.copy(alpha = 0.1f),
                 modifier = Modifier.size(80.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(id = R.drawable.budget_ic),
                         contentDescription = null,
-                        tint = budjets,
+                        tint = accentColor,
                         modifier = Modifier.size(50.dp)
                     )
                 }

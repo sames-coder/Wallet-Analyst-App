@@ -23,7 +23,8 @@ fun EmptyChartState(
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.no_data_available),
     description: String = stringResource(R.string.add_transactions_to_see_chart),
-    icon: Painter = painterResource(R.drawable.chart_ic)
+    icon: Painter = painterResource(R.drawable.chart_ic),
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
 
     Column(
@@ -37,7 +38,7 @@ fun EmptyChartState(
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawArc(
-                    color = Color.Gray.copy(alpha = 0.15f),
+                    color = accentColor.copy(0.1f),
                     startAngle = 0f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -50,7 +51,7 @@ fun EmptyChartState(
             Icon(
                 painter = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                tint = accentColor,
                 modifier = Modifier.size(60.dp)
             )
         }

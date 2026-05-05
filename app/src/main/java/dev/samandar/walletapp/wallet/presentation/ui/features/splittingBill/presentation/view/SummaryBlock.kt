@@ -62,7 +62,7 @@ class ReceiptShape(
     }
 }
 @Composable
-fun SummaryBlock(summary: BillSummary) {
+fun SummaryBlock(summary: BillSummary,accentColor: Color) {
 
     val totalService = summary.individualResults.sumOf { it.serviceCharge }
     val totalTax = summary.individualResults.sumOf { it.tax }
@@ -194,7 +194,7 @@ fun SummaryBlock(summary: BillSummary) {
             Text(
                 text = stringResource(Strings.footer_text),
                 style = MaterialTheme.typography.labelSmall.copy(
-                    color = MaterialTheme.colorScheme.primary,
+                    color = accentColor,
                     fontStyle = FontStyle.Italic
                 ),
                 modifier = Modifier.fillMaxWidth(),

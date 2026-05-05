@@ -2,14 +2,21 @@ package dev.samandar.walletapp.navigation
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.*
-import androidx.compose.runtime.*
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import com.google.accompanist.navigation.animation.composable
 import androidx.navigation.navArgument
+import com.google.accompanist.navigation.animation.composable
+import dev.samandar.walletapp.backup_sync.backup.presentation.view.BackupScreen
+import dev.samandar.walletapp.backup_sync.sync.view.SyncBackupScreen
+import dev.samandar.walletapp.premium.billing.presentation.PaywallScreen
+import dev.samandar.walletapp.premium.billing.presentation.PaywallViewModel
 import dev.samandar.walletapp.wallet.domain.model.TransactionType
 import dev.samandar.walletapp.wallet.domain.model.debt.DebtType
 import dev.samandar.walletapp.wallet.presentation.ui.account.EditAccountScreen
@@ -29,8 +36,10 @@ import dev.samandar.walletapp.wallet.presentation.ui.features.shoppingLists.shop
 import dev.samandar.walletapp.wallet.presentation.ui.features.splittingBill.presentation.view.SplitBillScreen
 import dev.samandar.walletapp.wallet.presentation.ui.features.splittingBill.presentation.view.listScreen.SplitBillListScreen
 import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.AddTransactionScreenPremium
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.ExportDataScreen
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.exportData.viewmodel.ExportViewModel
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsScreen
+import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsViewModel
 import dev.samandar.walletapp.wallet.presentation.viewmodel.AccountViewModel
 import dev.samandar.walletapp.wallet.presentation.viewmodel.HomeViewModel
 
@@ -41,7 +50,10 @@ fun NavGraphBuilder.featuresGraph(
     viewModel: HomeViewModel,
     addAccountViewModel: AccountViewModel,
     categoryViewModel: CategoryStatisticsViewModel,
-    export: ExportViewModel
+    export: ExportViewModel,
+    settingsViewModel: SettingsViewModel,
+    paywallViewModel: PaywallViewModel,
+    accentColor: Color,
 ) {
     val zoomScreens = listOf(
         Screen.Charts.route,
@@ -60,9 +72,15 @@ fun NavGraphBuilder.featuresGraph(
                 Screen.Wallet.route -> WalletScreen(
                     accounts = accounts,
                     navController = navController,
-                    accountViewModel = addAccountViewModel
+                    accountViewModel = addAccountViewModel,
+                    accentColor = accentColor
                 )
-                Screen.ShoppingLists.route -> ShoppingListScreen(navController = navController)
+
+                Screen.ShoppingLists.route -> ShoppingListScreen(
+                    navController = navController,
+                    accentColor = accentColor
+                )
+
                 Screen.Goals.route -> GoalsScreen(navController)
                 Screen.SplitBillList.route -> SplitBillListScreen(
                     onAddNewSplit = {
@@ -72,7 +90,9 @@ fun NavGraphBuilder.featuresGraph(
                         navController.navigate(Screen.SplitBill.createRoute(billId))
                     },
                     navController = navController,
+                    accentColor = accentColor
                 )
+
                 else -> {}
             }
         }
@@ -95,7 +115,8 @@ fun NavGraphBuilder.featuresGraph(
 
         SplitBillScreen(
             billId = billId,
-            onBack = { navController.popBackStack() }
+            onBack = { navController.popBackStack() },
+            accentColor = accentColor
         )
     }
 
@@ -112,7 +133,8 @@ fun NavGraphBuilder.featuresGraph(
         val accountId = backStackEntry.arguments?.getString("accountId")
         HistorytransactionScreen(
             navController = navController,
-            accountId = accountId
+            accountId = accountId,
+            accentColor = accentColor
         )
     }
 
@@ -129,7 +151,8 @@ fun NavGraphBuilder.featuresGraph(
             onBack = {
                 navController.popBackStack()
             },
-            navController = navController
+            navController = navController,
+            accentColor = accentColor
         )
     }
 
@@ -151,7 +174,8 @@ fun NavGraphBuilder.featuresGraph(
             onSave = { account ->
                 addAccountViewModel.addAccount(account)
             },
-            existingAccounts = accounts
+            existingAccounts = accounts,
+            accentColor = accentColor
         )
     }
 
@@ -171,6 +195,7 @@ fun NavGraphBuilder.featuresGraph(
                     navController.popBackStack()
                 },
                 navController = navController,
+                accentColor = accentColor
             )
         }
     }
@@ -192,7 +217,8 @@ fun NavGraphBuilder.featuresGraph(
                     // 'it.id' o'rniga butun 'it' obyektini yuboramiz
                     viewModel.deleteTransaction(it)
                     navController.popBackStack()
-                }
+                },
+                accentColor = accentColor
             )
         }
     }
@@ -203,12 +229,20 @@ fun NavGraphBuilder.featuresGraph(
         arguments = listOf(navArgument("listId") { type = NavType.StringType })
     ) { backStackEntry ->
         val listId = backStackEntry.arguments?.getString("listId") ?: ""
-        ShoppingListDetailScreen(listId = listId, navController = navController)
+        ShoppingListDetailScreen(
+            listId = listId,
+            navController = navController,
+            accentColor = accentColor
+        )
     }
 
     // 5. Category & Statistics
     composable(Screen.CategoryStatisticsScreen.route) {
-        CategoryStatisticsScreen(navController = navController, categoryViewModel = categoryViewModel)
+        CategoryStatisticsScreen(
+            navController = navController,
+            categoryViewModel = categoryViewModel,
+            accentColor = accentColor
+        )
     }
 
     composable(
@@ -220,15 +254,24 @@ fun NavGraphBuilder.featuresGraph(
     ) { backStackEntry ->
         val categoryName = backStackEntry.arguments?.getString("categoryName") ?: ""
         val typeStr = backStackEntry.arguments?.getString("transactionType") ?: "EXPENSE"
-        val type = try { TransactionType.valueOf(typeStr) } catch (e: Exception) { TransactionType.EXPENSE }
+        val type = try {
+            TransactionType.valueOf(typeStr)
+        } catch (e: Exception) {
+            TransactionType.EXPENSE
+        }
 
-        CategoryDetailScreen(categoryName = categoryName, transactionType = type, navController = navController)
+        CategoryDetailScreen(
+            categoryName = categoryName,
+            transactionType = type,
+            navController = navController,
+            accentColor = accentColor
+        )
     }
 
     // 6. Debts (Full logic)
     composable(Screen.DebtsScreen.route) { backStackEntry ->
         val debtVM: DebtsViewModel = hiltViewModel(backStackEntry)
-        DebtsScreen(navController = navController, viewModel = debtVM)
+        DebtsScreen(navController = navController, viewModel = debtVM, accentColor = accentColor)
     }
 
     composable(
@@ -236,27 +279,104 @@ fun NavGraphBuilder.featuresGraph(
         enterTransition = { ModalEnterTransition },
         exitTransition = { ModalExitTransition },
         arguments = listOf(
-            navArgument("debtId") { type = NavType.StringType; nullable = true; defaultValue = null },
-            navArgument("debtType") { type = NavType.StringType; nullable = true; defaultValue = null }
+            navArgument("debtId") {
+                type = NavType.StringType; nullable = true; defaultValue = null
+            },
+            navArgument("debtType") {
+                type = NavType.StringType; nullable = true; defaultValue = null
+            }
         )
     ) { backStackEntry ->
         val debtId = backStackEntry.arguments?.getString("debtId")
         val debtTypeStr = backStackEntry.arguments?.getString("debtType")
-        val parentEntry = remember(backStackEntry) { navController.getBackStackEntry(Screen.DebtsScreen.route) }
+        val parentEntry =
+            remember(backStackEntry) { navController.getBackStackEntry(Screen.DebtsScreen.route) }
         val debtVM: DebtsViewModel = hiltViewModel(parentEntry)
         val uiState by debtVM.state.collectAsState()
 
-        val debtToEdit = remember(debtId, uiState.debts) { if (debtId != null) uiState.debts.find { it.id == debtId } else null }
+        val debtToEdit = remember(
+            debtId,
+            uiState.debts
+        ) { if (debtId != null) uiState.debts.find { it.id == debtId } else null }
         val initialType = remember(debtTypeStr, debtToEdit) {
-            debtToEdit?.type ?: debtTypeStr?.let { runCatching { DebtType.valueOf(it) }.getOrNull() } ?: DebtType.LENT
+            debtToEdit?.type
+                ?: debtTypeStr?.let { runCatching { DebtType.valueOf(it) }.getOrNull() }
+                ?: DebtType.LENT
         }
 
-        AddEditDebtScreen(navController = navController, viewModel = debtVM, initialDebt = debtToEdit, initialType = initialType)
+        AddEditDebtScreen(
+            navController = navController,
+            viewModel = debtVM,
+            initialDebt = debtToEdit,
+            initialType = initialType,
+            accentColor = accentColor
+        )
     }
 
     // 7. Settings
-    composable(Screen.SettingScreen.route) { SettingsScreen(
-        navController,
-        viewModel = export
-    ) }
+    composable(Screen.SettingScreen.route) {
+        val subscriptionManager = settingsViewModel.subscriptionManager
+        SettingsScreen(
+            navController,
+            viewModel = export,
+            settingsViewModel = settingsViewModel,
+            accentColor = accentColor,
+            subscriptionManager = subscriptionManager,
+            onNavigateToPaywall = {
+                navController.navigate(Screen.PayWallScreen.route)
+            },
+            paywallViewModel = paywallViewModel
+        )
+    }
+
+    composable(Screen.SyncBackUp.route) {
+        SyncBackupScreen(
+            onBackClick = {
+                // Orqaga qaytish funksiyasi
+                navController.popBackStack()
+            },
+            accentColor = accentColor
+        )
+    }
+    composable(Screen.BackUpScreen.route) {
+        BackupScreen(
+            onBackClick = {
+                navController.popBackStack()
+            },
+            accentColor = accentColor,
+            paywallViewModel = paywallViewModel,
+            onNavigateToPremium = {
+                navController.navigate(Screen.PayWallScreen.route)
+            }
+        )
+    }
+
+
+    composable(Screen.PayWallScreen.route) {
+        PaywallScreen(
+            viewModel = paywallViewModel,
+            onDismiss = {
+                navController.popBackStack()
+            },
+            onSuccess = {
+                navController.popBackStack()
+                println("Tabriklaymiz! Endi siz Premium foydalanuvchisiz. 🚀")
+            }
+        )
+    }
+
+
+    composable(Screen.ExportDataScreen.route) {
+        ExportDataScreen(
+            viewModel = export,
+            onBackClick = { navController.popBackStack() },
+            onNavigateToPremium = {
+                navController.navigate(Screen.PayWallScreen.route)
+            },
+            accentColor = accentColor,
+            paywallViewModel = paywallViewModel
+        )
+    }
+
+
 }

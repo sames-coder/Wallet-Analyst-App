@@ -43,6 +43,7 @@ fun ActionButtons(
     onPdfExport: () -> Unit, // Yangi funksiya
     isSaving: Boolean = false,
     isValid: Boolean = true,
+    accentColor: Color
 ) {
     val context = LocalContext.current
 
@@ -77,7 +78,8 @@ fun ActionButtons(
                 onClick = onPdfExport,
                 enabled = isValid,
                 icon = Icons.Rounded.PictureAsPdf,
-                modifier = Modifier.weight(0.6f)
+                modifier = Modifier.weight(0.6f),
+                accentColor
             )
 
             // 2. Share Tugmasi
@@ -85,7 +87,8 @@ fun ActionButtons(
                 onClick = onShare,
                 enabled = isValid,
                 icon = Icons.Rounded.Share,
-                modifier = Modifier.weight(0.6f)
+                modifier = Modifier.weight(0.6f),
+                accentColor
             )
 
             // 3. Save Tugmasi (Asosiy harakat)
@@ -97,7 +100,7 @@ fun ActionButtons(
                     .weight(1.8f),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = accentColor,
                     contentColor = Color.White,
                     disabledContainerColor = disabledColor,
                     disabledContentColor = disabledContent
@@ -129,7 +132,8 @@ fun IconButtonVariant(
     onClick: () -> Unit,
     enabled: Boolean,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accentColor: Color
 ) {
     Surface(
         onClick = onClick,
@@ -139,14 +143,14 @@ fun IconButtonVariant(
         color = if (enabled) MaterialTheme.colorScheme.primaryContainer.copy(0.7f) else Color.Transparent,
         border = BorderStroke(
             width = 1.dp,
-            color = if (enabled) MaterialTheme.colorScheme.primary.copy(0.3f) else MaterialTheme.colorScheme.onTertiary.copy(0.1f)
+            color = if (enabled) accentColor.copy(0.3f) else MaterialTheme.colorScheme.onTertiary.copy(0.1f)
         )
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onTertiary.copy(0.3f),
+                tint = if (enabled) accentColor else MaterialTheme.colorScheme.onTertiary.copy(0.3f),
                 modifier = Modifier.size(22.dp)
             )
         }
