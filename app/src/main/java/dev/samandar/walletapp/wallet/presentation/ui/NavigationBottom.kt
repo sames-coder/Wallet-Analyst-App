@@ -9,33 +9,39 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
-import dev.samandar.walletapp.R
 import dev.samandar.walletapp.navigation.Screen
 import dev.samandar.walletapp.premium.premium_ui.dashboard.PremiumHomeScreen
-import dev.samandar.walletapp.premium.premium_ui.theme.PremiumPalettes
 import dev.samandar.walletapp.wallet.presentation.ui.drawableMenu.DrawerBody
-import dev.samandar.walletapp.wallet.presentation.ui.drawableMenu.DrawerHeader
-import dev.samandar.walletapp.wallet.presentation.ui.home.HomeScreen
-import dev.samandar.walletapp.wallet.presentation.ui.home.homeTopBar.HomeTopBar
 import dev.samandar.walletapp.wallet.presentation.ui.home.addTransaction.premiumAddTransaction.snackbar.ModernSnackbar
-import dev.samandar.walletapp.wallet.presentation.ui.home.totalBalanceCard.TotalBalanceCardViewModel
-import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsViewModel
+import dev.samandar.walletapp.wallet.presentation.ui.home.homeTopBar.HomeTopBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -45,13 +51,8 @@ import kotlinx.coroutines.launch
 fun Navigation(
     navController: NavController,
     accentColor: Color,
+    onTabChanged: (Int) -> Unit = {},
 ) {
-    val context = LocalContext.current
-
-    val listState = rememberLazyListState()
-
-
-
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -67,7 +68,6 @@ fun Navigation(
 
             var mediaPlayer: MediaPlayer? = null
             try {
-                mediaPlayer = MediaPlayer.create(context, R.raw.add_transaction_sound)
                 mediaPlayer?.setVolume(0.5f, 0.5f)
                 mediaPlayer?.start()
 
@@ -120,9 +120,10 @@ fun Navigation(
                 )
             }
         }
-    ){
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
+                containerColor = Color.Transparent,
                 topBar = {
                     HomeTopBar(
                         onMenuClick = { scope.launch { drawerState.open() } },
@@ -131,11 +132,15 @@ fun Navigation(
                     )
                 },
             ) { paddingValues ->
-                Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                ) {
                     PremiumHomeScreen(
                         onActionClick = { route -> navController.navigate(route) },
                         navController = navController,
-                        listState = listState
+                        onTabChanged = onTabChanged
                     )
                 }
             }

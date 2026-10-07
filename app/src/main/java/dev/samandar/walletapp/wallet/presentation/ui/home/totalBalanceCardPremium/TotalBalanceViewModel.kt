@@ -29,12 +29,12 @@ data class ChartPoint(
 
 data class TotalBalanceUiStatePremium(
     val netBalance: Double = 0.0,
-    val todaySpending: Double = 0.0, // <-- Yangi maydon
+    val todaySpending: Double = 0.0,
     val periodBalance: Double = 0.0,
     val totalIncome: Double = 0.0,
     val totalExpense: Double = 0.0,
     val periodLabel: String = "",
-    val chartPoints: List<ChartPoint> = emptyList(), // BarChartItem emas, ChartPoint bo'lishi kerak
+    val chartPoints: List<ChartPoint> = emptyList(),
     val selectedFilter: String = FilterKeys.MONTH,
     val isLoading: Boolean = true,
     val accounts: List<Account> = emptyList(),
@@ -42,7 +42,7 @@ data class TotalBalanceUiStatePremium(
     val isFilterDialogOpen: Boolean = false,
 
     val topCategoryName: String = "",
-    val topCategoryIconRes: Int? = null, // Ikonka resurs ID si (agar bor bo'lsa)
+    val topCategoryIconRes: Int? = null,
 )
 
 @HiltViewModel

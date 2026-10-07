@@ -1,7 +1,7 @@
 package dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.items.language
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,25 +28,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.os.LocaleListCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.samandar.walletapp.core.MainActivity
 import dev.samandar.walletapp.utils.Strings
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingBottomSheet
 import dev.samandar.walletapp.wallet.presentation.ui.otherScreens.settings.SettingsViewModel
-import kotlinx.coroutines.launch
 
 data class AppLanguage(
     val code: String,
@@ -59,7 +54,6 @@ val availableLanguages = listOf(
     AppLanguage("uz", "O'zbekcha")
 )
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSelectionBottomSheet(
@@ -67,10 +61,8 @@ fun LanguageSelectionBottomSheet(
     viewModel: SettingsViewModel = hiltViewModel(),
     accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val currentLanguageCode by viewModel.currentLanguageCode.collectAsStateWithLifecycle()
-    var selectedLanguageCode by remember { mutableStateOf(currentLanguageCode) }
+    var selectedLanguageCode by remember(currentLanguageCode) { mutableStateOf(currentLanguageCode) }
 
     val isChanged = selectedLanguageCode != currentLanguageCode
 
@@ -83,7 +75,6 @@ fun LanguageSelectionBottomSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            // availableLanguages - bu sizda qayerdadir (masalan Constantda) saqlangan list deb hisobladim
             availableLanguages.forEach { lang ->
                 val isSelected = selectedLanguageCode == lang.code
 
@@ -92,9 +83,7 @@ fun LanguageSelectionBottomSheet(
                     label = "bg"
                 )
                 val animatedBorder by animateColorAsState(
-                    if (isSelected) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onTertiary.copy(
-                        0.05f
-                    ),
+                    if (isSelected) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.05f),
                     label = "border"
                 )
 
@@ -102,7 +91,7 @@ fun LanguageSelectionBottomSheet(
                     onClick = { selectedLanguageCode = lang.code },
                     shape = RoundedCornerShape(20.dp),
                     color = animatedBg,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, animatedBorder),
+                    border = BorderStroke(1.dp, animatedBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -114,14 +103,11 @@ fun LanguageSelectionBottomSheet(
                             text = lang.displayName,
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(
-                                    0.8f
-                                ),
+                                color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.8f),
                                 fontSize = 17.sp
                             )
                         )
 
-                        // Custom Radio Indicator
                         Box(
                             modifier = Modifier
                                 .size(24.dp)
@@ -129,16 +115,14 @@ fun LanguageSelectionBottomSheet(
                                 .background(if (isSelected) accentColor else Color.Transparent)
                                 .border(
                                     width = 2.dp,
-                                    color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(
-                                        0.15f
-                                    ),
+                                    color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.15f),
                                     shape = CircleShape
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
                             if (isSelected) {
                                 Icon(
-                                    Icons.Rounded.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
@@ -152,26 +136,10 @@ fun LanguageSelectionBottomSheet(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Save Button
         Button(
             enabled = isChanged,
             onClick = {
-                scope.launch {
-                    // 1. ViewModel-da tilni saqlash
-                    viewModel.setLanguage(selectedLanguageCode)
-
-                    // 2. Tizim lokalini o'zgartirish
-                    val appLocale = LocaleListCompat.forLanguageTags(selectedLanguageCode)
-                    AppCompatDelegate.setApplicationLocales(appLocale)
-
-                    // 3. Activity-ni miltillashsiz yangilash
-                    (context as? MainActivity)?.let { activity ->
-                        activity.finish()
-                        activity.startActivity(activity.intent)
-                        activity.overridePendingTransition(0, 0)
-                    }
-                    onDismiss()
-                }
+                viewModel.setLanguage(selectedLanguageCode, onSaved = onDismiss)
             },
             modifier = Modifier
                 .fillMaxWidth()

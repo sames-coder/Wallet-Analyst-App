@@ -39,8 +39,12 @@ fun CustomTopBar(
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-
     CenterAlignedTopAppBar(
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = containerColor,
+            titleContentColor = MaterialTheme.colorScheme.onTertiary,
+            navigationIconContentColor = MaterialTheme.colorScheme.onTertiary
+        ),
         title = {
             Text(
                 text = title,
@@ -62,12 +66,7 @@ fun CustomTopBar(
             )
         },
         actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor,
-            titleContentColor = MaterialTheme.colorScheme.onTertiary,
-            navigationIconContentColor = MaterialTheme.colorScheme.onTertiary
-        ),
-        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
     )
 }
 
@@ -78,9 +77,9 @@ fun HistoryCustomTopBar(
     title: String,
     focusRequester: FocusRequester,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    isSearchMode: Boolean = false, // Qidiruv rejimi yoqilganmi?
-    searchQuery: String = "",      // Qidiruv matni
-    onSearchQueryChange: (String) -> Unit = {}, // Matn o'zgarganda
+    isSearchMode: Boolean = false,
+    searchQuery: String = "",
+    onSearchQueryChange: (String) -> Unit = {},
     onSearchClose: () -> Unit = {}, // Qidiruvni yopish (X bosilganda)
     onBackClick: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
@@ -197,7 +196,7 @@ fun PremiumButton(
         tint = color,
         modifier = modifier
             .padding(start = 12.dp)
-            .size(32.dp)
+            .size(28.dp)
             .scale(scale)
             .pointerInput(Unit) {
                 detectTapGestures(

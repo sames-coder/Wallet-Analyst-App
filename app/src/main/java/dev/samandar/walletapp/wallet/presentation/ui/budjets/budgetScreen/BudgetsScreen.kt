@@ -68,7 +68,7 @@ fun BudgetsScreen(
         if (message != null) {
             var mediaPlayer: MediaPlayer? = null
             try {
-                mediaPlayer = MediaPlayer.create(context, R.raw.add_transaction_sound)
+                //mediaPlayer = MediaPlayer.create(context, R.raw.add_transaction_sound)
                 mediaPlayer?.setVolume(0.5f, 0.5f)
                 mediaPlayer?.start()
 

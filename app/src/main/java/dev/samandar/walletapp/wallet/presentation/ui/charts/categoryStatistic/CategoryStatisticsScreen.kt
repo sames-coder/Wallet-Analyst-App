@@ -111,7 +111,7 @@ fun CategoryStatisticsScreen(
             PremiumTabRow(
                 selectedTabIndex = currentTabIndex,
                 tabs = tabs,
-                accentColor = tabAccentColor, // Tepada aniqlangan rangni uzatamiz
+                accentColor = tabAccentColor,
                 onTabSelected = { index ->
                     val type = if (index == 0) TransactionType.EXPENSE else TransactionType.INCOME
                     categoryViewModel.onTabChanged(type)

@@ -5,17 +5,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-/**
- * 1. LocalProvider e'loni.
- * compositionLocalOf ishlatildi (Performance uchun).
- */
 val LocalPremiumColors = compositionLocalOf<PremiumColors> {
     error("No PremiumColors provided! WalletTheme bilan o'rashni unutmang.")
 }
-
-/**
- * 2. Asosiy WalletTheme.
- */
 
 
 @Composable
@@ -25,7 +17,6 @@ fun WalletTheme(
     content: @Composable () -> Unit
 ) {
     val premiumColors = remember(selectedAccent, isDark) {
-        // Rang aniqlanmagan bo'lsa, Emerald default bo'ladi
         val accent = if (selectedAccent != Color.Unspecified) selectedAccent else PremiumPalettes.Indigo
 
         if (isDark) {
@@ -33,7 +24,7 @@ fun WalletTheme(
                 accent = accent,
                 accentLight = accent.copy(alpha = 0.2f),
                 surface = Color(0xFF1A1F2B),
-                background = Color(0xFF161B1F),
+                background = Color(0xFF1B1C1D),
                 onSurface = Color.White,
                 isDark = true,
                 glassGradient = Brush.verticalGradient(listOf(Color.White.copy(0.1f), Color.Transparent))

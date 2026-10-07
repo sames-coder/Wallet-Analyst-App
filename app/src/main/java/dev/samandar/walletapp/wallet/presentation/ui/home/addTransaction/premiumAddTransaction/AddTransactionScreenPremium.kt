@@ -105,7 +105,7 @@ fun AddTransactionScreenPremium(
 
     // O'zgartirish
     val premiumState by paywallViewModel.uiState.collectAsStateWithLifecycle()
-    val isPremium = premiumState.subscriptionStatus is SubscriptionStatus.Premium
+    val isPremium = premiumState.subscriptionStatus is SubscriptionStatus.Free
 
 
     var showCalculatorSheet by remember { mutableStateOf(false) }

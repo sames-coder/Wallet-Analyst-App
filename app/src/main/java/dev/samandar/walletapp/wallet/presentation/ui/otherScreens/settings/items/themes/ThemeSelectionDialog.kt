@@ -79,7 +79,7 @@ fun ThemeSelectionBottomSheet(
 
     // Premium holatini PaywallViewModel orqali kuzatamiz
     val paywallUiState by paywallViewModel.uiState.collectAsState()
-    val isPremium = paywallUiState.subscriptionStatus is SubscriptionStatus.Premium
+    val isPremium = paywallUiState.subscriptionStatus is SubscriptionStatus.Free
 
     val currentAccentColor by viewModel.selectedAccentColor.collectAsState()
     var tempAccentColor by remember { mutableStateOf(currentAccentColor) }

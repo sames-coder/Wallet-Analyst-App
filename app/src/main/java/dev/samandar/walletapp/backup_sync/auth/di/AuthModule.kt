@@ -25,7 +25,6 @@ object AuthModule {
         return GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
             .requestProfile()
-            // ✅ MUHIM: Drive-da fayl yaratish va o'qish uchun DRIVE_FILE scope
             .requestScopes(Scope(DriveScopes.DRIVE_FILE))
             .build()
     }

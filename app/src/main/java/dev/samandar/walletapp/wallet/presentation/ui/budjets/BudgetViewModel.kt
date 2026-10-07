@@ -90,12 +90,8 @@ class BudgetViewModel @Inject constructor(
 
     fun saveBudget(newBudget: Budget) = viewModelScope.launch {
         try {
-            // 1. Hozirgi tanlangan valyuta va kurslarni olamiz
             val currentCurrency = CurrencyManager.getCurrencyFlow().first()
             val rates = currencyRepository.allRates.first()
-
-            // 2. FOYDALANUVCHI KIRITGAN SUMMANI BAZAVIY VALYUTAGA (UZS) O'GIRAMIZ
-            // Agar main USD bo'lsa va 500 kiritilsa, uni bazaga moslab saqlash kerak
             val baseAmount = CurrencyEvaluator.convertToBase(
                 amount = newBudget.maxAmount,
                 currentCurrency = currentCurrency,

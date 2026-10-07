@@ -82,29 +82,29 @@ fun FormatSelector(
         Row(modifier = Modifier.fillMaxSize()) {
             tabs.forEach { format ->
                 val isSelected = selectedFormat == format
-                val isLocked = format.isPremium && !isPremium
+                //val isLocked = format.isPremium && !isPremium
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable { if (isLocked) onPrem() else onSelect(format) },
+                        .clickable {onSelect(format) },
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        if (isLocked) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.premium_ic4),
-                                contentDescription = "Premium",
-                                modifier = Modifier.size(20.dp),
-                                tint = GoldPrimary
-                            )
-                            Spacer(Modifier.width(3.dp))
-
-                        }
+//                        if (isLocked) {
+//                            Icon(
+//                                painter = painterResource(id = R.drawable.premium_ic4),
+//                                contentDescription = "Premium",
+//                                modifier = Modifier.size(20.dp),
+//                                tint = GoldPrimary
+//                            )
+//                            Spacer(Modifier.width(3.dp))
+//
+//                        }
                         Text(
                             text = format.label,
                             style = MaterialTheme.typography.bodyMedium.copy(

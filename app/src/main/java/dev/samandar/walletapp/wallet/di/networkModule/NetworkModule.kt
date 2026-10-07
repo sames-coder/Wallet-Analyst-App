@@ -17,7 +17,7 @@ object NetworkModule {
     @Singleton
     fun provideRetrofit(): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("https://cbu.uz/uz/arkhiv-kursov-valyut/") // Markaziy bank API bazaviy manzili
+            .baseUrl("https://cbu.uz/uz/arkhiv-kursov-valyut/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
@@ -25,7 +25,6 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideBankApiService(retrofit: Retrofit): BankApiService {
-        // Hilt endi BankApiService so'ralganda shu metodni ishlatadi
         return retrofit.create(BankApiService::class.java)
     }
 }

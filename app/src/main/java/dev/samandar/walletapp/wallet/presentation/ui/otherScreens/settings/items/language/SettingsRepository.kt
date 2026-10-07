@@ -21,40 +21,35 @@ class SettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
     private companion object {
-        // Kalitlarni (Keys) e'lon qilamiz
         val LANGUAGE_KEY = stringPreferencesKey("language_code")
         val IS_PREMIUM_KEY = booleanPreferencesKey("is_premium_user")
         val ACCENT_COLOR_KEY = intPreferencesKey("selected_accent_color")
 
         const val DEFAULT_LANGUAGE = "en"
+        val SUPPORTED_LANGUAGE_CODES = setOf("en", "ru", "uz")
     }
 
-    // 1. TIL FLOW
     val languageFlow: Flow<String> = dataStore.data
         .catchError()
         .map { preferences ->
-            preferences[LANGUAGE_KEY] ?: DEFAULT_LANGUAGE
+            preferences[LANGUAGE_KEY].orDefaultLanguage()
         }
 
-    // 2. PREMIUM STATUS FLOW
     val isPremiumFlow: Flow<Boolean> = dataStore.data
         .catchError()
         .map { preferences ->
-            preferences[IS_PREMIUM_KEY] ?: false // Default: premium emas
+            preferences[IS_PREMIUM_KEY] ?: false
         }
 
-    // 3. ACCENT COLOR FLOW
     val accentColorFlow: Flow<Int> = dataStore.data
         .catchError()
         .map { preferences ->
-            // Default: Gold rangining ARGB qiymati
             preferences[ACCENT_COLOR_KEY] ?: PremiumPalettes.Indigo.toArgb()
         }
 
-    // --- SAQLASH FUNKSIYALARI ---
 
     suspend fun saveLanguage(languageCode: String) {
-        dataStore.edit { it[LANGUAGE_KEY] = languageCode }
+        dataStore.edit { it[LANGUAGE_KEY] = languageCode.orDefaultLanguage() }
     }
 
     suspend fun savePremiumStatus(isPremium: Boolean) {
@@ -65,8 +60,10 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[ACCENT_COLOR_KEY] = colorArgb }
     }
 
-    // Xatoliklarni ushlash uchun yordamchi funksiya (Clean Code)
     private fun Flow<Preferences>.catchError(): Flow<Preferences> = this.catch { exception ->
         if (exception is IOException) emit(emptyPreferences()) else throw exception
     }
+
+    private fun String?.orDefaultLanguage(): String =
+        this?.takeIf { it in SUPPORTED_LANGUAGE_CODES } ?: DEFAULT_LANGUAGE
 }

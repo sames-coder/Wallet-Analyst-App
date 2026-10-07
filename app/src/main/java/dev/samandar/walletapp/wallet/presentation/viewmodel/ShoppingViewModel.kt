@@ -38,13 +38,13 @@ data class ShoppingUiState(
     val items: List<ShoppingItem> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val currentCurrency: String = "", // Joriy valyuta belgisi uchun
+    val currentCurrency: String = "",
 )
 
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
     private val useCases: ShoppingUseCases,
-    private val currencyRepository: CurrencyRepository, // Valyuta kurslari uchun
+    private val currencyRepository: CurrencyRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ShoppingUiState(isLoading = true))

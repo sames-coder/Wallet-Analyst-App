@@ -220,7 +220,6 @@ fun BackupScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-// --- RESTORE CARD ---
                 BackupActionBlock(
                     title = stringResource(R.string.restore_from_cloud_title),
                     description = stringResource(R.string.restore_from_cloud_desc),
@@ -236,9 +235,9 @@ fun BackupScreen(
                                 Toast.makeText(context, R.string.login_required_toast, Toast.LENGTH_SHORT).show()
                             }
                             // 2. Agar login qilgan bo'lsa, lekin Premium emas bo'lsa
-                            !isPremium -> {
+                            /*!isPremium -> {
                                 onNavigateToPremium()
-                            }
+                            }*/
                             // 3. Agar hammasi joyida bo'lsa
                             else -> {
                                 showRestoreDialog = true

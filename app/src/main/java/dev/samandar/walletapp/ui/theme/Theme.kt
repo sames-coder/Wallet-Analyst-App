@@ -20,12 +20,12 @@ import dev.samandar.walletapp.premium.premium_ui.theme.WalletTheme
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF4759C1),
-    primaryContainer = Color(0xFF161B1F), // topbarContainer va background color default(0xFF1E262F)
+    primaryContainer = Color(0xFF13171A), // topbarContainer va background color default(0xFF1E262F)
     onPrimaryContainer = Color(0xFF1B2228),// cardContainer  0xFF212A34
     secondary = PurpleGrey80,
     tertiary = Pink80,
-    background = Color(0xFF161B1F),
-    onBackground = Color(0xFF171C23),
+    background = Color(0xFF13171A),
+    onBackground = Color(0xFF1A1A1A),
     surface = Color(0xFF1A1A1A),
     onPrimary = Color.White,
     onSecondary = Color.White,
@@ -35,11 +35,11 @@ private val DarkColorScheme = darkColorScheme(
 
 private val LightColorScheme = lightColorScheme(
     primary = Color(0xFF4759C1),
-    primaryContainer = Color(0xFFF2F2F5),// topbarContainer va background color 0xFFECF3F6, 0xFFE3EDF1
+    primaryContainer = Color(0xFFEBEBEE),// topbarContainer va background color 0xFFECF3F6, 0xFFE3EDF1
     onPrimaryContainer = Color(0xFFFCFCFC),// cardContainer
     secondary = PurpleGrey40,
     tertiary = Pink40,
-    background = Color(0xFFF2F2F5),
+    background = Color(0xFFEBEBEE),
     onBackground = Color(0xFFDBE1E2),
     surface = Color(0xFFFFFFFF),
     onPrimary = Color.White,

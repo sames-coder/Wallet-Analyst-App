@@ -27,7 +27,8 @@ import dev.samandar.walletapp.wallet.presentation.ui.budjets.budgetDetail.Budget
 fun NavGraphBuilder.homeAndBudgetGraph(
     navController: NavHostController,
     budgetViewModel: BudgetViewModel,
-    accentColor: Color
+    accentColor: Color,
+    onTabChanged: (Int) -> Unit = {}
 ) {
     val modalRoutes = listOf(
         Screen.Add.route,
@@ -55,7 +56,7 @@ fun NavGraphBuilder.homeAndBudgetGraph(
             }
         }
     ) {
-        Navigation(navController = navController,accentColor = accentColor)
+        Navigation(navController = navController,accentColor = accentColor,onTabChanged = onTabChanged)
     }
 
     // 3. Budgets List Screen (Zoom animatsiyalari bilan)

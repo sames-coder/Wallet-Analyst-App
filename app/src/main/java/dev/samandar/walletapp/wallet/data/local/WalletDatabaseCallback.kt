@@ -104,7 +104,7 @@ class WalletDatabaseCallback @Inject constructor() : RoomDatabase.Callback() {
 
                 // 5. Education
                 listOf("cat_edu", "Education", "EXPENSE", R.drawable.education_ic2, 0xFFAA813F),
-                listOf("cat_books", "Books", "EXPENSE", R.drawable.books_ic2, 0xFFEA8530),
+                listOf("cat_books", "Books", "EXPENSE", R.drawable.book_ic, 0xFFEA8530),
                 listOf("cat_courses", "Courses", "EXPENSE", R.drawable.courses_ic2, 0xFF20AFAA),
                 listOf("cat_cert", "Certifications", "EXPENSE", R.drawable.certificate_ic2, 0xFFCB5B33),
 
@@ -131,7 +131,7 @@ class WalletDatabaseCallback @Inject constructor() : RoomDatabase.Callback() {
                 listOf("cat_business", "Business", "INCOME", R.drawable.business_ic2, 0xFF53A530),
                 listOf("cat_passive", "Passive Income", "INCOME", R.drawable.passive_income_ic2, 0xFF298E89),
                 listOf("cat_dividends", "Dividends", "INCOME", R.drawable.dividends_ic2, 0xFF1B9CFC),
-                listOf("cat_bonus", "Bonus", "INCOME", R.drawable.bonus_ic2, 0xFFA38B2B),
+                listOf("cat_bonus", "Bonus", "INCOME", R.drawable.bonus_ic, 0xFFA38B2B),
                 listOf("cat_cashback", "Cashback", "INCOME", R.drawable.cashback_ic2, 0xFF3481B1),
                 listOf("cat_grants", "Grants", "INCOME", R.drawable.grants_ic2, 0xFF5E3E74),
                 listOf("cat_other_inc", "Other Income", "INCOME", R.drawable.other_income_ic2, 0xFF496DBF)

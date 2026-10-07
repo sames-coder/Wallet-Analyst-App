@@ -112,20 +112,19 @@ fun BackupActionBlock(
                 }
             }
 
-            if (isPremium) {
-                Icon(
-                    painter = painterResource(id = R.drawable.premium_ic4),
-                    contentDescription = "Premium Feature",
-                    modifier = Modifier.size(24.dp),
-                    tint = GoldPrimary
-                )
-            } else {
+//            if (isPremium) {
+//                Icon(
+//                    painter = painterResource(id = R.drawable.premium_ic4),
+//                    contentDescription = "Premium Feature",
+//                    modifier = Modifier.size(24.dp),
+//                    tint = GoldPrimary
+//                )
+//            } else {
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiary.copy(0.4f)
                 )
-            }
         }
     }
 }

@@ -12,12 +12,11 @@ import dev.samandar.walletapp.wallet.data.currencyManagerApi.currencySyncWorker.
 import javax.inject.Inject
 
 @HiltAndroidApp
-class App : Application(), Configuration.Provider { // 🔥 1. Provider interfeysini qo'shdik
+class App : Application(), Configuration.Provider {
 
     @Inject
-    lateinit var workerFactory: HiltWorkerFactory // 🔥 2. Hilt Worker zavodini chaqirdik
+    lateinit var workerFactory: HiltWorkerFactory
 
-    // 🔥 3. WorkManager'ga Hilt zavodini ulab berdik
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -26,11 +25,7 @@ class App : Application(), Configuration.Provider { // 🔥 1. Provider interfey
 
     override fun onCreate() {
         super.onCreate()
-
         initRevenueCat()
-        // 🔥 Worker setupini shu yerga ko'chiring.
-        // Bu ilova har qanday holatda uyg'onganda (hatto fonda ham)
-        // Worker'ni to'g'ri konfiguratsiya bilan ishga tushiradi.
         setupCurrencySync(this)
     }
 
@@ -39,8 +34,6 @@ class App : Application(), Configuration.Provider { // 🔥 1. Provider interfey
         if (BuildConfig.DEBUG) {
             Purchases.logLevel = LogLevel.DEBUG
         }
-
-        // API Key BuildConfig ichida borligiga ishonch hosil qil
         Purchases.configure(
             PurchasesConfiguration.Builder(
                 context = this,

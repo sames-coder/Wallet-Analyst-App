@@ -66,7 +66,6 @@ fun AccountCardPremium(
     var selectedAccount by remember { mutableStateOf<Account?>(null) }
     val premiumTheme = LocalPremiumColors.current
 
-    // 🚀 MESH ANIMATION (Background uchun)
     val infiniteTransition = rememberInfiniteTransition(label = "AccountsMesh")
     val meshOffset by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -82,7 +81,6 @@ fun AccountCardPremium(
         accentColor = accentColor
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // 🎨 1. DYNAMIC BACKGROUND
             Canvas(modifier = Modifier
                 .matchParentSize()
                 .blur(50.dp)) {
@@ -95,8 +93,6 @@ fun AccountCardPremium(
                     radius = size.maxDimension * 0.8f
                 )
             }
-
-            // 📝 2. CONTENT LAYER
             Column(modifier = Modifier.padding(20.dp)) {
                 // HEADER
                 Row(
@@ -114,7 +110,6 @@ fun AccountCardPremium(
                                 color = MaterialTheme.colorScheme.onTertiary.copy(0.5f)
                             )
                         )
-                        // Kichik indikator (nechta hisob borligi)
                         Text(
                             text = stringResource(R.string.label_active_accounts_count, state.accounts.size),
                             fontSize = 10.sp,

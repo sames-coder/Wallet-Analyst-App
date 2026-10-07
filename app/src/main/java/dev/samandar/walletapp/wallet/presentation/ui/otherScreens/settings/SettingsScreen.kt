@@ -129,12 +129,12 @@ fun SettingsScreen(
                 title = stringResource(Strings.title_settings),
                 onBackClick = { navController.popBackStack() },
                 accentColor = accentColor,
-                actions = {
-                    PremiumTopBarButton(
-                        isPremium = isPremium,
-                        onClick = { navController.navigate(Screen.PayWallScreen.route) }
-                    )
-                }
+//                actions = {
+//                    PremiumTopBarButton(
+//                        isPremium = isPremium,
+//                        onClick = { navController.navigate(Screen.PayWallScreen.route) }
+//                    )
+//                }
             )
 
         },
@@ -262,6 +262,7 @@ fun SettingsScreen(
         if (showLanguageDialog) {
             LanguageSelectionBottomSheet(
                 onDismiss = { showLanguageDialog = false },
+                viewModel = settingsViewModel,
                 accentColor = accentColor,
             )
         }

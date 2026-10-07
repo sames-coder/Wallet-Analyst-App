@@ -46,7 +46,7 @@ fun UserAccountHeader(
     userEmail: String,
     userPhoto: String?,
     onLogoutClick: () -> Unit,
-    viewModel: AuthViewModel, // ✅ Buni o'rniga faqat kerakli lambda-larni uzatish tavsiya etiladi
+    viewModel: AuthViewModel,
     accentColor: Color,
 ) {
     // 1. Google Login uchun Launcher

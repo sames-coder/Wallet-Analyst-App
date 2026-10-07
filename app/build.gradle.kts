@@ -1,4 +1,4 @@
-import java.util.Properties // Faylning eng tepasiga, importlar qatoriga qo'sh
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,7 +12,7 @@ plugins {
 
 android {
     namespace = "dev.samandar.walletapp"
-    compileSdk = 35
+    compileSdk = 36
 
     ndkVersion = "28.0.12433566"
 
@@ -28,12 +28,13 @@ android {
     defaultConfig {
         applicationId = "dev.samandar.walletapp"
         minSdk = 24
-        targetSdk = 35 // Android 15 qo'llab-quvvatlash
-        versionCode = 37 // Google Console uchun doim oshirib boring
-        versionName = "1.30"
+        targetSdk = 36 // Android 15 qo'llab-quvvatlash
+        versionCode = 43 // Google Console uchun doim oshirib boring
+        versionName = "1.33"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        resourceConfigurations +=listOf("uz","en","ru")
 
         // ENDI BU YERDA rcKey O'ZGARUVCHISINI ISHLATAMIZ
         buildConfigField("String", "REVENUECAT_API_KEY", "\"$rcKey\"")
@@ -215,7 +216,7 @@ dependencies {
 
 
 
-    implementation("com.android.billingclient:billing-ktx:6.1.0")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
 
 
 
