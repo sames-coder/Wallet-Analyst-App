@@ -28,9 +28,12 @@ android {
     defaultConfig {
         applicationId = "dev.samandar.walletapp"
         minSdk = 24
-        targetSdk = 36 // Android 15 qo'llab-quvvatlash
-        versionCode = 43 // Google Console uchun doim oshirib boring
-        versionName = "1.33"
+        // Google Play 2026 talabi: Android 16 (API 36) yoki undan yuqori.
+        targetSdk = 36
+        // Production-dagi 44 (1.34) draft AAB qayta yuklanmaydi; yangi bundle
+        // uchun version code doimo kattaroq bo'lishi shart.
+        versionCode = 47
+        versionName = "1.37"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -42,7 +45,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file(providers.gradleProperty("STORE_FILE").get())
+            // STORE_FILE loyiha rootiga nisbatan beriladi (masalan,
+            // publisher/keystore.jks). `file(...)` bu modul ichidan qidirib,
+            // app/publisher/... yo'lini hosil qilardi va release buildni to'xtatardi.
+            storeFile = rootProject.file(providers.gradleProperty("STORE_FILE").get())
             storePassword = providers.gradleProperty("STORE_PASSWORD").get()
             keyAlias = providers.gradleProperty("KEY_ALIAS").get()
             keyPassword = providers.gradleProperty("KEY_PASSWORD").get()
@@ -185,6 +191,7 @@ dependencies {
     // --- Google Services ---
     implementation(libs.play.services.location)
     implementation(libs.play.services.auth)
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 
     // --- Testing ---
     testImplementation(libs.junit)
