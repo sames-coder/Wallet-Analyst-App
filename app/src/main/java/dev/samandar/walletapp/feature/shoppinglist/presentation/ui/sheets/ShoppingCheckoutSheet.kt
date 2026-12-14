@@ -2,7 +2,6 @@ package dev.samandar.walletapp.feature.shoppinglist.presentation.ui.sheets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.transactions.presentation.viewmodel.AddTransactionViewModel
 
@@ -75,7 +75,7 @@ fun ShoppingCheckoutSheet(
                 onExpandedChange = { categoryExpanded = it },
             ) {
                 state.expenseCategories.forEach { category ->
-                    androidx.compose.material3.DropdownMenuItem(
+                    DropdownMenuItem(
                         text = { Text(category.name) },
                         onClick = { viewModel.onCategorySelect(category); categoryExpanded = false },
                     )
@@ -88,7 +88,7 @@ fun ShoppingCheckoutSheet(
                 onExpandedChange = { accountExpanded = it },
             ) {
                 state.accounts.forEach { account ->
-                    androidx.compose.material3.DropdownMenuItem(
+                    DropdownMenuItem(
                         text = { Text(account.name) },
                         onClick = { viewModel.onAccountSelect(account); accountExpanded = false },
                     )

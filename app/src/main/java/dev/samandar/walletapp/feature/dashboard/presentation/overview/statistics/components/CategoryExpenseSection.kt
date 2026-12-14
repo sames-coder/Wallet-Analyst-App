@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.core.designsystem.components.AmountText
+import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.dashboard.presentation.overview.statistics.model.CategoryExpenseUi
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.helper.getSafeIconId
@@ -76,7 +77,7 @@ private fun CategoryExpenseItem(
     currency: String,
     isBalanceHidden: Boolean,
 ) {
-    val categoryColor = remember(category.colorArgb) { Color(category.colorArgb) }
+    val categoryColor = LocalPremiumColors.current.accent
     val share = remember(category.amount, totalExpense) {
         if (totalExpense > 0.0) (category.amount / totalExpense).toFloat().coerceIn(0f, 1f) else 0f
     }
@@ -84,8 +85,7 @@ private fun CategoryExpenseItem(
     Surface(
         modifier = Modifier.width(168.dp),
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f),
     ) {
         Column(
             modifier = Modifier.padding(12.dp),

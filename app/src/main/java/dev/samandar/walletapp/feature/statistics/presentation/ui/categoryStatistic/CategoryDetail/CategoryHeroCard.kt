@@ -29,8 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.theme.expenseColor
-import dev.samandar.walletapp.core.designsystem.theme.incomeColor
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.feature.transactions.domain.model.TransactionType
 import dev.samandar.walletapp.core.common.formatAmountWithCurrency
@@ -44,6 +42,7 @@ fun CategoryHeroCard(
     periodLabel: String = "o'tgan oyga nisbatan",
     peakAmount: Double,
     peakDate: java.time.LocalDate?,
+    accentColor: Color,
 ) {
     val isExpense = transactionType == TransactionType.EXPENSE
     val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("d-MMM", java.util.Locale.ENGLISH)
@@ -78,7 +77,7 @@ fun CategoryHeroCard(
                 contentDescription = null,
                 modifier = Modifier
                     .size(28.dp),
-                tint = if (isExpense) expenseColor.copy(0.8f) else incomeColor.copy(0.8f)
+                tint = accentColor.copy(alpha = 0.8f)
             )
         }
 
@@ -135,7 +134,7 @@ fun CategoryHeroCard(
                     text = formatAmountWithCurrency(peakAmount),
                     style = MaterialTheme.walletTypography.title,
                     fontWeight = FontWeight.Bold,
-                    color = if (isExpense) expenseColor else incomeColor
+                    color = accentColor,
                 )
             }
         }

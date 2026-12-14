@@ -46,7 +46,7 @@ import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.money.MoneyAmount
 import dev.samandar.walletapp.core.designsystem.components.emptystate.EmptyStateScreen
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.feature.shoppinglist.domain.model.ShoppingItem
 import dev.samandar.walletapp.feature.shoppinglist.presentation.ui.sheets.ConfirmShoppingDeletionSheet
 import dev.samandar.walletapp.feature.shoppinglist.presentation.ui.sheets.EditShoppingItemSheet

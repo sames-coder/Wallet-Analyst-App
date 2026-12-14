@@ -31,9 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.core.designsystem.components.AmountText
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
-import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.components.TransactionModalBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 
 private const val MAX_PERCENT = 100.0
 private val commissionPresets = listOf(0.0, 0.5, 1.0, 1.5)

@@ -89,8 +89,7 @@ private fun StatisticsSummaryCard(
     Surface(
         modifier = modifier.height(112.dp),
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

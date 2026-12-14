@@ -62,7 +62,6 @@ fun TransferFormInputs(
         TransferAmountField(
             amount = amount,
             currencyCode = fromCard?.currencyCode.orEmpty(),
-            accentColor = accentColor,
             onClick = onAmountClick,
         )
         TransferCardSelector(
@@ -129,10 +128,8 @@ fun TransferFormInputs(
 private fun TransferAmountField(
     amount: String,
     currencyCode: String,
-    accentColor: Color,
     onClick: () -> Unit,
 ) {
-    val hasAmount = amount.toDoubleOrNull()?.let { it > 0.0 } == true
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = FormFieldShape,
@@ -140,13 +137,13 @@ private fun TransferAmountField(
     ) {
         PressableArea(onClick = onClick) {
             Column(
-                modifier = Modifier.height(68.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.height(56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
                     text = stringResource(Strings.transfer_amount),
                     style = MaterialTheme.walletTypography.label,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AmountText(
@@ -154,15 +151,15 @@ private fun TransferAmountField(
                         currencyCode = currencyCode.ifBlank { "UZS" },
                         showFraction = false,
                         showCurrency = false,
-                        style = MaterialTheme.walletTypography.display,
-                        color = if (hasAmount) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.walletTypography.heading,
+                        color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     )
                     if (currencyCode.isNotBlank()) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = currencyCode,
                             style = MaterialTheme.walletTypography.label,
-                            color = accentColor,
+                            color = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
                         )
                     }
                 }

@@ -21,6 +21,7 @@ import dev.samandar.walletapp.feature.budgets.data.local.dao.BudjetTransactionDa
 import dev.samandar.walletapp.feature.debts.data.local.dao.DebtDao
 import dev.samandar.walletapp.feature.scanner.data.local.dao.ReceiptDao
 import dev.samandar.walletapp.feature.notifications.data.local.dao.NotificationDao
+import dev.samandar.walletapp.feature.autopay.data.local.dao.AutoPayDao
 import dev.samandar.walletapp.core.database.migrations.DatabaseMigrations
 import dev.samandar.walletapp.feature.shoppinglist.domain.repository.ShoppingRepository
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.AddItemUseCase
@@ -35,6 +36,7 @@ import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.Updat
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.UpdateListUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import javax.inject.Singleton
 
 @Module
@@ -43,7 +45,8 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideApplicationScope(): CoroutineScope = CoroutineScope(Dispatchers.IO)
+    fun provideApplicationScope(): CoroutineScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Provides
     @Singleton
@@ -129,5 +132,8 @@ object DatabaseModule {
 
     @Provides
     fun provideNotificationDao(db: AppDatabase): NotificationDao = db.notificationDao()
+
+    @Provides
+    fun provideAutoPayDao(db: AppDatabase): AutoPayDao = db.autoPayDao()
 
 }

@@ -5,11 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,11 +18,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.google.accompanist.navigation.animation.AnimatedNavHost
-import com.google.accompanist.navigation.animation.rememberAnimatedNavController
+import androidx.navigation.compose.NavHost
+import dev.samandar.walletapp.app.navigation.motion.NavigationMotion
 import dev.samandar.walletapp.feature.onboarding.presentation.screen.OnboardingScreen
 import dev.samandar.walletapp.feature.subscription.presentation.PaywallViewModel
 import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.ModernBottomActions
+import dev.samandar.walletapp.core.designsystem.components.rememberWinterSeasonState
 import dev.samandar.walletapp.feature.accounts.presentation.AccountViewModel
 import dev.samandar.walletapp.feature.dashboard.presentation.viewmodel.HomeViewModel
 import dev.samandar.walletapp.feature.budgets.presentation.ui.BudgetViewModel
@@ -33,9 +32,10 @@ import dev.samandar.walletapp.feature.export.viewmodel.ExportViewModel
 import dev.samandar.walletapp.feature.settings.presentation.viewmodel.SettingsViewModel
 import dev.samandar.walletapp.core.walletapp_about.presentation.components.WalletAboutPromptSheet
 import dev.samandar.walletapp.core.walletapp_about.presentation.viewmodel.WalletAboutViewModel
+import dev.samandar.walletapp.feature.dashboard.presentation.components.winter.SnowfallConfig
+import dev.samandar.walletapp.feature.dashboard.presentation.components.winter.SnowfallLayer
 
 @RequiresApi(Build.VERSION_CODES.Q)
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun NavGraphMain(
     viewModel: HomeViewModel,
@@ -70,8 +70,6 @@ fun NavGraphMain(
                 android.graphics.Color.TRANSPARENT
             )
         )
-        // This call can reset the Android 10+ navigation-bar contrast setting.
-        // Keep it disabled after every route change to avoid a separate white/grey bar.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             activity?.window?.isNavigationBarContrastEnforced = false
         }
@@ -82,16 +80,23 @@ fun NavGraphMain(
     val shouldShowWalletAboutPrompt by walletAboutViewModel.shouldShowPrompt
         .collectAsStateWithLifecycle()
 
-    val mainScreens = listOf(Screen.Home.route, Screen.ExpenseList.route, Screen.Budgets.route)
+    // 1-dekabr 00:00 dan 1-fevral 00:00 gacha avtomatik faol bo'ladi
+    val isWinterSeason by rememberWinterSeasonState()
+
+    val mainScreens = listOf(Screen.Home.route, Screen.Budgets.route)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedNavHost(
+        NavHost(
             navController = navController,
             startDestination = startDestination,
-            enterTransition = { ZoomInForward },
-            exitTransition = { ZoomOutForward },
-            popEnterTransition = { ZoomInBackward },
-            popExitTransition = { ZoomOutBackward }
+            enterTransition = { NavigationMotion.screenEnter },
+            exitTransition = {
+                NavigationMotion.exitFor(targetState.destination.route)
+            },
+            popEnterTransition = {
+                NavigationMotion.popEnterFor(initialState.destination.route)
+            },
+            popExitTransition = { NavigationMotion.screenPopExit },
         ) {
             composable(Screen.Onboarding.route) {
                 OnboardingScreen(
@@ -109,7 +114,8 @@ fun NavGraphMain(
                 accentColor = accentColor,
                 onTabChanged = { newIndex ->
                     selectedTabIndex = newIndex
-                }
+                },
+                onOpenSettings = {navController.navigate(Screen.SettingScreen.route)}
             )
 
             featuresGraph(
@@ -151,7 +157,7 @@ fun NavGraphMain(
                     },
                     onFabClick = {
                         when (currentRoute) {
-                            Screen.Home.route, Screen.ExpenseList.route -> {
+                            Screen.Home.route -> {
                                 navController.navigate(Screen.addTransaction.route)
                             }
 
@@ -160,11 +166,21 @@ fun NavGraphMain(
                             }
                         }
                     },
-                    onHistoryClick = {
-                        navController.navigate(Screen.ExpenseList.route)
-                    }
+                    showContextAction = currentRoute != Screen.Budgets.route,
                 )
             }
         }
+
+        SnowfallLayer(
+            enabled = isWinterSeason,
+            modifier = Modifier.fillMaxSize(),
+            config = SnowfallConfig(
+                flakeCount = 45,
+                minSize = 4f,
+                maxSize = 12f,
+                wind = 25f,
+                meltStart = 0.6f,
+            ),
+        )
     }
 }

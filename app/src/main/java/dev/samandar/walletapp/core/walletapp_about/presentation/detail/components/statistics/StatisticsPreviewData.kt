@@ -17,13 +17,13 @@ internal fun categoryStatisticsPreviewData(
         CategoryData(
             categoryName = "Dining out",
             amount = 390_000.0,
-            color = accentColor.copy(alpha = 0.72f),
+            color = accentColor,
             iconResId = R.drawable.dining_out_ic2,
         ),
         CategoryData(
             categoryName = "Transport",
             amount = 320_000.0,
-            color = accentColor.copy(alpha = 0.46f),
+            color = accentColor,
             iconResId = R.drawable.transport_ic2,
         ),
     )

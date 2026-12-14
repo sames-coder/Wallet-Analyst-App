@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 @Composable
 internal fun DashboardWalletBackdrop(
     accentColor: Color,
-    backgroundColor: Color,
     gradientEndY: Float,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -24,8 +23,8 @@ internal fun DashboardWalletBackdrop(
                 Brush.verticalGradient(
                     colorStops = arrayOf(
                         0f to accentColor,
-                        0.55f to accentColor.copy(alpha = 0.34f),
-                        1f to backgroundColor,
+                        0.55f to accentColor.copy(alpha = 0.5f),
+                        1f to accentColor.copy(alpha = 0.12f),
                     ),
                     endY = gradientEndY,
                 ),

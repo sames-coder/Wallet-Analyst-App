@@ -13,5 +13,7 @@ data class TransactionDto(
     val note: String? = null,
     val date: Long = 0L,
     val originalUrl: String? = null,
+    val autoPayId: String? = null,
+    val autoPayOccurrenceKey: String? = null,
     val lastUpdatedAt: Long = 0L
 )

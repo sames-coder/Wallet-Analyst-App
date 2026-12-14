@@ -2,19 +2,13 @@ package dev.samandar.walletapp.feature.settings.presentation.components.currency
 
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,13 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
+import dev.samandar.walletapp.feature.settings.presentation.components.selection.SettingsSelectionRow
 import dev.samandar.walletapp.feature.settings.data.preferences.currency.CurrencyManager
 import dev.samandar.walletapp.core.currency.presentation.CurrencyViewModel
 import kotlinx.coroutines.delay
@@ -39,6 +35,9 @@ import kotlinx.coroutines.launch
 fun CurrencySelectionBottomSheet(
     onDismiss: () -> Unit,
     apiViewModel: CurrencyViewModel = hiltViewModel(),
+    selectedCurrency: String? = null,
+    onCurrencySelected: ((String) -> Unit)? = null,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -46,11 +45,14 @@ fun CurrencySelectionBottomSheet(
     val currentMainCurrency by CurrencyManager.currentCurrency
     val bankRates by apiViewModel.rates.collectAsState()
     val isSyncing by apiViewModel.isSyncing.collectAsState()
+    val isPrimaryCurrencyPicker = selectedCurrency == null && onCurrencySelected == null
+    val currentSelection = selectedCurrency ?: currentMainCurrency
 
     BaseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        title = if (isPrimaryCurrencyPicker) null else stringResource(Strings.select_currency),
     ) {
         Column(
             modifier = Modifier
@@ -58,17 +60,18 @@ fun CurrencySelectionBottomSheet(
                 .navigationBarsPadding()
                 .padding(bottom = 20.dp)
         ) {
-            CurrencyHeader(
-                isSyncing = isSyncing,
-                onRefresh = { apiViewModel.refreshRates() },
-                onClose = onDismiss
-            )
+            if (isPrimaryCurrencyPicker) {
+                CurrencyHeader(
+                    isSyncing = isSyncing,
+                    onRefresh = apiViewModel::refreshRates,
+                )
 
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            )
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                )
+            }
 
             LazyColumn(
                 modifier = Modifier
@@ -81,25 +84,29 @@ fun CurrencySelectionBottomSheet(
                     items = CurrencyManager.supportedCurrencies,
                     key = { it }
                 ) { currencyCode ->
-                    val isSelected = currentMainCurrency == currencyCode
+                    val isSelected = currentSelection == currencyCode
 
-                    CurrencyItem(
-                        code = currencyCode,
-                        rateText = getRateSubtitle(currencyCode, currentMainCurrency, bankRates),
-                        isSelected = isSelected,
+                    SettingsSelectionRow(
+                        title = currencyCode,
+                        subtitle = getRateSubtitle(currencyCode, currentSelection, bankRates),
+                        selected = isSelected,
+                        accentColor = accentColor,
                         onClick = {
-                            if (!isSelected) {
-                                // Faqat yangi tanlangan valyuta kodini yuboramiz
-                                apiViewModel.changeCurrency(currencyCode)
-
-                                scope.launch {
-                                    delay(200)
+                            when {
+                                isSelected -> onDismiss()
+                                onCurrencySelected != null -> {
+                                    onCurrencySelected(currencyCode)
                                     onDismiss()
                                 }
-                            } else {
-                                onDismiss()
+                                else -> {
+                                    apiViewModel.changeCurrency(currencyCode)
+                                    scope.launch {
+                                        delay(200)
+                                        onDismiss()
+                                    }
+                                }
                             }
-                        }
+                        },
                     )
                 }
             }
@@ -111,7 +118,6 @@ fun CurrencySelectionBottomSheet(
 private fun CurrencyHeader(
     isSyncing: Boolean,
     onRefresh: () -> Unit,
-    onClose: () -> Unit
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isSyncing) 360f else 0f,
@@ -159,124 +165,7 @@ private fun CurrencyHeader(
 }
 
 @Composable
-private fun CurrencyItem(
-    code: String,
-    rateText: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.primaryContainer.copy(0.8f)
-    }
-
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.Transparent,
-    ) {
-        Box(
-            modifier = Modifier
-                .background(backgroundColor)
-                .padding(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                CurrencyFlagBox(code = code, isSelected = isSelected)
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = code,
-                        style = MaterialTheme.walletTypography.title,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary
-                                else MaterialTheme.colorScheme.onTertiary.copy(0.8f)
-
-                    )
-                    Text(
-                        text = rateText,
-                        style = MaterialTheme.walletTypography.label,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(0.6f)
-                        else MaterialTheme.colorScheme.onTertiary.copy(0.5f)
-                    )
-                }
-
-                AnimatedVisibility(
-                    visible = isSelected,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-
-
-@Composable
-fun CurrencyFlagBox(code: String, isSelected: Boolean) {
-    val flagEmoji = when (code) {
-        "UZS" -> "🇺🇿"
-        "USD" -> "🇺🇸"
-        "EUR" -> "🇪🇺"
-        "RUB" -> "🇷🇺"
-        else -> "🏳️"
-    }
-    val glowColor = if (isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f)
-    } else {
-        Color.Transparent
-    }
-
-    Box(
-        modifier = Modifier
-            .size(56.dp)
-            .clip(CircleShape)
-            .background(
-                brush = Brush.radialGradient(
-                    colors = listOf(glowColor, Color.Transparent)
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f)
-                )
-                .border(
-                    width = if (isSelected) 0.dp else 1.dp,
-                    color = MaterialTheme.colorScheme.onTertiary.copy(0.05f),
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = flagEmoji,
-                fontSize = 26.sp,
-                style = MaterialTheme.walletTypography.display
-            )
-        }
-    }
-}
-
-
- fun getRateSubtitle(
+fun getRateSubtitle(
     itemCode: String,
     currentMainCurrency: String,
     bankRates: List<dev.samandar.walletapp.core.currency.data.entity.CurrencyRateEntity>

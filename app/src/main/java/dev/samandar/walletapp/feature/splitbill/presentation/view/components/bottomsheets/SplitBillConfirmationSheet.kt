@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 
 @Composable

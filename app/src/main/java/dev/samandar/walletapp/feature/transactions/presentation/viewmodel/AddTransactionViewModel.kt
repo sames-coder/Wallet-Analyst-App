@@ -10,6 +10,9 @@ import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.core.common.money.MoneyAmount
 import dev.samandar.walletapp.feature.accounts.domain.usecase.GetAllAccounts
 import dev.samandar.walletapp.feature.notifications.domain.usecase.EvaluateFinancialHealthNotifications
+import dev.samandar.walletapp.feature.autopay.domain.model.AutoPayDraft
+import dev.samandar.walletapp.feature.autopay.domain.model.AutoPaySchedule
+import dev.samandar.walletapp.feature.autopay.domain.usecase.CreateAutoPay
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
 import dev.samandar.walletapp.feature.transactions.domain.model.QuickAmount
 import dev.samandar.walletapp.feature.transactions.domain.model.QuickTransactionPreset
@@ -43,6 +46,7 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.util.Date
 import java.util.UUID
+import java.util.TimeZone
 import javax.inject.Inject
 
 sealed interface TransactionEvent {
@@ -71,6 +75,8 @@ data class AddTransactionUiState(
     val transferToAccount: Account.Card? = null,
     val transferFeePercentInput: String = "0",
     val transferPreview: TransferAmountPreview? = null,
+    val createAutoPay: Boolean = false,
+    val autoPaySchedule: AutoPaySchedule = AutoPaySchedule.MONTHLY,
 ) {
     val selectedCategories: List<Category>
         get() = if (selectedType == TransactionType.EXPENSE) expenseCategories else incomeCategories
@@ -102,6 +108,7 @@ class AddTransactionViewModel @Inject constructor(
     private val getQuickAmounts: GetQuickAmounts,
     private val getQuickTransactionPresets: GetQuickTransactionPresets,
     private val evaluateFinancialHealthNotifications: EvaluateFinancialHealthNotifications,
+    private val createAutoPay: CreateAutoPay,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(AddTransactionUiState(isLoading = true))
@@ -193,6 +200,9 @@ class AddTransactionViewModel @Inject constructor(
 
             saveTransaction(transaction)
                 .onSuccess {
+                    if (form.createAutoPay && transaction.type == TransactionType.EXPENSE) {
+                        createRecurringExpense(form, amount)
+                    }
                     if (transaction.type == TransactionType.EXPENSE) {
                         evaluateFinancialHealthNotifications.forExpenseCategory(transaction.category.id)
                     }
@@ -205,6 +215,40 @@ class AddTransactionViewModel @Inject constructor(
                     uiState = uiState.copy(isSaving = false, errorMessage = message)
                     _events.tryEmit(TransactionEvent.ShowSnackbar(message, isError = true))
                 }
+        }
+    }
+
+    fun setCreateAutoPay(enabled: Boolean) {
+        uiState = uiState.copy(createAutoPay = enabled)
+    }
+
+    fun setAutoPaySchedule(schedule: AutoPaySchedule) {
+        uiState = uiState.copy(autoPaySchedule = schedule)
+    }
+
+    private suspend fun createRecurringExpense(form: AddTransactionUiState, amount: MoneyAmount) {
+        val category = form.selectedCategory ?: return
+        val account = form.selectedAccount ?: return
+        val title = category.name
+        createAutoPay(
+            AutoPayDraft(
+                title = title,
+                amount = amount,
+                categoryId = category.id,
+                accountId = account.id,
+                note = form.note.trim().ifBlank { null },
+                schedule = form.autoPaySchedule,
+                startAt = form.selectedDate,
+                timeZoneId = TimeZone.getDefault().id,
+                skipInitialOccurrence = true,
+            ),
+        ).onFailure { error ->
+            _events.tryEmit(
+                TransactionEvent.ShowSnackbar(
+                    error.message ?: "Transaction was saved, but the auto-payment was not created.",
+                    isError = true,
+                ),
+            )
         }
     }
 

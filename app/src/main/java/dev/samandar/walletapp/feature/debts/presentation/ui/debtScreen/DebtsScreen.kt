@@ -30,7 +30,7 @@ import dev.samandar.walletapp.feature.debts.presentation.ui.DebtArgs
 import dev.samandar.walletapp.feature.debts.presentation.ui.addDebt.AddPaymentDialog
 import dev.samandar.walletapp.feature.debts.presentation.ui.DebtEvent
 import dev.samandar.walletapp.feature.debts.presentation.ui.DebtsViewModel
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)

@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,8 +68,7 @@ internal fun StatisticsChartCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -161,9 +158,6 @@ private fun StatisticsPeriodFilter(
     val periods = StatisticsPeriod.entries
     val selectedIndex = periods.indexOf(selectedPeriod).coerceAtLeast(0)
     val containerShape = RoundedCornerShape(15.dp)
-    val selectedTextColor = remember(accentColor) {
-        if (accentColor.luminance() > 0.55f) Color(0xFF151515) else Color.White
-    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -190,13 +184,13 @@ private fun StatisticsPeriodFilter(
                 .width(itemWidth)
                 .height(26.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(accentColor),
+                .background(accentColor.copy(0.12f)),
         )
         Row(Modifier.fillMaxWidth()) {
             periods.forEachIndexed { index, period ->
                 val selected = index == selectedIndex
                 val textColor by animateColorAsState(
-                    targetValue = if (selected) selectedTextColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    targetValue = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     animationSpec = tween(140, easing = FastOutSlowInEasing),
                     label = "statistics_period_text",
                 )

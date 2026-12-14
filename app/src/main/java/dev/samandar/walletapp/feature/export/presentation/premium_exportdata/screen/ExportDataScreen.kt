@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.samandar.walletapp.feature.subscription.data.isPremium
 import dev.samandar.walletapp.feature.subscription.presentation.PaywallViewModel
 import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.components.actions.tabrow.SlidingSelectionTabRow
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.snackbar.ModernSnackbar
 import dev.samandar.walletapp.feature.export.data.ExportConfig
 import dev.samandar.walletapp.feature.export.view.premium_exportdata.AccountSelectionBottomSheet
@@ -68,7 +69,7 @@ import dev.samandar.walletapp.feature.export.view.premium_exportdata.FormatSelec
 import dev.samandar.walletapp.feature.export.view.reportButton.ExportFormat
 import dev.samandar.walletapp.feature.export.viewmodel.ExportResult
 import dev.samandar.walletapp.feature.export.viewmodel.ExportViewModel
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -138,24 +139,27 @@ fun ExportDataScreen(
                 .padding(20.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            // 1. Format Selection
-            FormatSelector(
-                selectedFormat = selectedFormat,
-                isPremium = isPremium,
-                onSelect = {
-                    // Oddiy tanlash funksiyasi
-                    selectedFormat = it
+            val formats = remember { ExportFormat.entries }
+            val selectedIndex = formats.indexOf(selectedFormat).coerceAtLeast(0)
+
+            SlidingSelectionTabRow(
+                labels = formats.map { it.name },
+                selectedIndex = selectedIndex,
+                onSelected = { index ->
+                    val format = formats[index]
+//                    if (format.isPremium && !isPremium) {
+//                        onNavigateToPremium()
+//                    } else {
+//                        selectedFormat = format
+//                    }
+                    selectedFormat = format
                 },
-                onPrem = {
-                    // Agar format premium bo'lsa va isPremium false bo'lsa, bu blok ishlaydi
-                    onNavigateToPremium()
-                },
-                accentColor = accentColor
+                accentColor = accentColor,
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(Modifier.height(28.dp))
 
-            // 2. Account Filter
             // Account uchun
             FilterField(
                 label = accounts.find { it.id == filterState.accountId }?.name ?: "All accounts",

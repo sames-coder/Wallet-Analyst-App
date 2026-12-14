@@ -14,14 +14,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.feature.splitbill.domain.model.SplitBill
 import dev.samandar.walletapp.feature.splitbill.presentation.view.components.bottomsheets.SplitBillConfirmationSheet
 import dev.samandar.walletapp.feature.splitbill.presentation.viewmodel.SplitBillViewModel

@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,17 +16,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import androidx.compose.material3.Text
@@ -42,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -56,14 +48,15 @@ import dev.samandar.walletapp.R
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.designsystem.theme.expenseColor
 import dev.samandar.walletapp.core.designsystem.components.AmountText
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.components.actions.DeleteSheet
 import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountType
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.accounts.domain.model.CardCatalog
-import dev.samandar.walletapp.feature.accounts.presentation.ui.accountScreen.getCurrencySymbol
 import dev.samandar.walletapp.feature.statistics.presentation.ui.expenseListComponents.DeleteConfirmationDialog
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
+import androidx.core.graphics.toColorInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,7 +71,7 @@ fun AccountDetailBottomSheet(
 
     val accountColor = remember(account.colorHex) {
         try {
-            Color(android.graphics.Color.parseColor(account.colorHex))
+            Color(account.colorHex.toColorInt())
         } catch (e: Exception) {
             Color(0xFF1976D2)
         }
@@ -133,7 +126,7 @@ fun AccountDetailBottomSheet(
     }
 
     if (showDeleteDialog) {
-        DeleteConfirmationDialog(
+        DeleteSheet(
             onDismiss = { showDeleteDialog = false },
             onConfirmDelete = { onDelete(account); showDeleteDialog = false; onDismiss() },
             title = stringResource(R.string.account_delete_dialog_title),

@@ -25,15 +25,15 @@ import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.core.currency.data.entity.CurrencyRateEntity
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.addTopbar.AddTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.AddTopBar
 import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountType
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.core.common.money.MoneyAmount
 import dev.samandar.walletapp.feature.accounts.domain.model.CardCatalog
-import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.currency.AccountCurrencyBottomSheet
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.currency.AddAccountCurrencyManager
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.currency.AddAccountCurrencyViewModel
 import dev.samandar.walletapp.feature.settings.domain.currency.CurrencyEvaluator
+import dev.samandar.walletapp.feature.settings.presentation.components.currency.CurrencySelectionBottomSheet
 import java.util.UUID
 
 private enum class AddAccountSheet { TYPE, CURRENCY, NETWORK, BANK }
@@ -71,8 +71,12 @@ fun AddAccountScreen(
         selectedType = form.type,
         selectedNetworkId = form.paymentNetworkId,
         selectedBankId = form.bankId,
+        selectedCurrency = currency,
         accentColor = accentColor,
         onDismiss = { activeSheet = null },
+        onCurrencySelected = { selectedCurrency ->
+            AddAccountCurrencyManager.saveLocalCurrency(context, selectedCurrency)
+        },
         onTypeSelected = { type ->
             form = form.copy(
                 type = type,
@@ -164,8 +168,10 @@ private fun AddAccountSelectionSheets(
     selectedType: AccountType,
     selectedNetworkId: String,
     selectedBankId: String,
+    selectedCurrency: String,
     accentColor: Color,
     onDismiss: () -> Unit,
+    onCurrencySelected: (String) -> Unit,
     onTypeSelected: (AccountType) -> Unit,
     onNetworkSelected: (String) -> Unit,
     onBankSelected: (String) -> Unit,
@@ -177,9 +183,11 @@ private fun AddAccountSelectionSheets(
             onDismiss = onDismiss,
             accentColor = accentColor,
         )
-        AddAccountSheet.CURRENCY -> AccountCurrencyBottomSheet(
+        AddAccountSheet.CURRENCY -> CurrencySelectionBottomSheet(
             onDismiss = onDismiss,
             accentColor = accentColor,
+            selectedCurrency = selectedCurrency,
+            onCurrencySelected = onCurrencySelected,
         )
         AddAccountSheet.NETWORK -> CatalogSelectionBottomSheet(
             title = stringResource(R.string.add_account_select_network),

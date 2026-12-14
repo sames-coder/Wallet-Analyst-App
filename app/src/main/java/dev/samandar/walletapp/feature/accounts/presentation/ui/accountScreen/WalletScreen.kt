@@ -1,7 +1,6 @@
 package dev.samandar.walletapp.feature.accounts.presentation.ui.accountScreen
 
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
-
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
@@ -23,11 +22,11 @@ import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.accounts.presentation.ui.accountDetail.AccountDetailBottomSheet
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.SelectAccountTypeBottomSheet
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.feature.accounts.presentation.AccountViewModel
 import kotlinx.coroutines.launch
 
-const val MAX_ACCOUNTS = 2
+const val MAX_ACCOUNTS = 3
 
 @Composable
 fun WalletScreen(

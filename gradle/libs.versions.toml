@@ -48,6 +48,10 @@ composeMaterial = "1.6.0" # Oxirgi barqaror versiya
 # --- Google Drive API ---
 googleApiClient = "2.2.0"
 googleApiServicesDrive = "v3-rev20230822-2.0.0"
+material = "1.14.0"
+
+# ai model uchun kutubxona
+mediapipeTasksGenai = "0.10.35"
 
 [libraries]
 # Kotlin Coroutines
@@ -109,7 +113,6 @@ play-services-auth = { group = "com.google.android.gms", name = "play-services-a
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 accompanist-systemuicontroller = { group = "com.google.accompanist", name = "accompanist-systemuicontroller", version.ref = "accompanist" }
-accompanist-navigation-animation = { group = "com.google.accompanist", name = "accompanist-navigation-animation", version.ref = "accompanist" }
 
 # Test
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -117,7 +120,9 @@ androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "j
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics", version.ref = "firebaseCrashlyticsSdk" }
 androidx-compose-ui-text = { group = "androidx.compose.ui", name = "ui-text", version.ref = "uiText" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
+mediapipe-tasks-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeTasksGenai" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -125,3 +130,4 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 google-firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "googleFirebaseCrashlyticsPlugin" }
+android-library = { id = "com.android.library", version.ref = "agp" }

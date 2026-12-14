@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,15 +35,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.designsystem.components.AmountText
+import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.transactions.domain.model.QuickTransactionPreset
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.form.FormFieldShape
 
 /** Lightweight one-tap templates based only on the user's own transaction history. */
 @Composable
 fun QuickTransactionSection(
     presets: List<QuickTransactionPreset>,
+    accentColor: Color,
     onPresetClick: (QuickTransactionPreset) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,6 +58,7 @@ fun QuickTransactionSection(
             items(items = presets, key = { it.transaction.id }) { preset ->
                 QuickTransactionCard(
                     preset = preset,
+                    accentColor = accentColor,
                     onClick = { onPresetClick(preset) },
                 )
             }
@@ -68,18 +69,19 @@ fun QuickTransactionSection(
 @Composable
 private fun QuickTransactionCard(
     preset: QuickTransactionPreset,
+    accentColor: Color,
     onClick: () -> Unit,
 ) {
     val transaction = preset.transaction
-    val categoryColor = Color(transaction.category.colorArgb)
+    val categoryColor = accentColor
     Surface(
         modifier = Modifier
-            .width(148.dp)
-            .height(56.dp)
+            .width(144.dp)
+            .height(48.dp)
             .clip(FormFieldShape)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.05f),
+                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.08f),
                 shape = FormFieldShape,
             )
             .clickable(
@@ -95,19 +97,21 @@ private fun QuickTransactionCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                    modifier = Modifier.size(32.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    color = categoryColor.copy(alpha = 0.1f),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painter = painterResource(transaction.category.iconResId ?: R.drawable.default_category),
-                            contentDescription = null,
-                            tint = categoryColor,
-                            modifier = Modifier.size(17.dp),
-                        )
-                    }
+                modifier = Modifier.size(32.dp),
+                shape = RoundedCornerShape(10.dp),
+                color = categoryColor.copy(alpha = 0.1f),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(
+                            transaction.category.iconResId ?: R.drawable.default_category
+                        ),
+                        contentDescription = null,
+                        tint = categoryColor,
+                        modifier = Modifier.size(17.dp),
+                    )
                 }
+            }
             Spacer(Modifier.width(8.dp))
             Column(
                 modifier = Modifier.weight(1f),

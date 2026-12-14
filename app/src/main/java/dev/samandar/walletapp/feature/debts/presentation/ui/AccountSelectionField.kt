@@ -20,7 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.helper.getSafeIconId

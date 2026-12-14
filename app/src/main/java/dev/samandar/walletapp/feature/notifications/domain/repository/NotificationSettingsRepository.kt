@@ -5,5 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface NotificationSettingsRepository {
     val dailyReminderSettings: Flow<DailyReminderSettings>
+    val autoPayNotificationsEnabled: Flow<Boolean>
     suspend fun updateDailyReminder(settings: DailyReminderSettings)
+    suspend fun setAutoPayNotificationsEnabled(enabled: Boolean)
 }

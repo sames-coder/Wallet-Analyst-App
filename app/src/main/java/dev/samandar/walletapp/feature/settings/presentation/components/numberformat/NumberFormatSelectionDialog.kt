@@ -1,144 +1,70 @@
 package dev.samandar.walletapp.feature.settings.presentation.components.numberformat
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.feature.settings.presentation.components.SettingBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.buttons.PrimaryButton
 import dev.samandar.walletapp.feature.settings.data.preferences.numberformat.NumberFormatManager
 import dev.samandar.walletapp.feature.settings.data.preferences.numberformat.NumberFormatManager.FormatStyle
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
+import dev.samandar.walletapp.feature.settings.presentation.components.selection.SettingsSelectionRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NumberFormatBottomSheet(
     onDismiss: () -> Unit,
-    accentColor: Color = MaterialTheme.colorScheme.primary
+    accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val context = LocalContext.current
     val currentStyle by NumberFormatManager.currentStyle
     var tempSelectedStyle by remember { mutableStateOf(currentStyle) }
 
-    SettingBottomSheet(
-        onDismiss = onDismiss,
+    BaseBottomSheet(
+        onDismissRequest = onDismiss,
         title = stringResource(Strings.setting_numFormat_title),
-        accentColor = accentColor
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         ) {
             FormatStyle.entries.forEach { style ->
-                val isSelected = tempSelectedStyle == style
-
-                // Ranglar animatsiyasi
-                val animatedBg by animateColorAsState(
-                    if (isSelected) accentColor.copy(alpha = 0.08f) else Color.Transparent,
-                    label = "bg"
-                )
-                val animatedBorder by animateColorAsState(
-                    if (isSelected) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onTertiary.copy(0.05f),
-                    label = "border"
-                )
-
-                Surface(
+                SettingsSelectionRow(
+                    title = stringResource(style.titleResId),
+                    subtitle = "${stringResource(Strings.setting_numFormat_example)}: ${style.example}",
+                    selected = tempSelectedStyle == style,
+                    accentColor = accentColor,
                     onClick = { tempSelectedStyle = style },
-                    shape = RoundedCornerShape(20.dp),
-                    color = animatedBg,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, animatedBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(id = style.titleResId),
-                                style = if (isSelected) {
-                                    MaterialTheme.walletTypography.title
-                                } else {
-                                    MaterialTheme.walletTypography.body
-                                },
-                                color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(0.8f),
-                            )
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            // Namuna (Example) qismi
-                            Text(
-                                text = "${stringResource(Strings.setting_numFormat_example)}: ${style.example}",
-                                style = MaterialTheme.walletTypography.label,
-                                color = MaterialTheme.colorScheme.onTertiary.copy(0.4f),
-                            )
-                        }
-
-                        // Premium Radio Indicator
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .background(if (isSelected) accentColor else Color.Transparent)
-                                .border(
-                                    width = 2.dp,
-                                    color = if (isSelected) accentColor else MaterialTheme.colorScheme.onTertiary.copy(0.15f),
-                                    shape = CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-                }
+                )
             }
-        }
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Save Button
-        Button(
-            enabled = tempSelectedStyle != currentStyle,
-            onClick = {
-                NumberFormatManager.saveStyle(context, tempSelectedStyle)
-                onDismiss()
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(
+            PrimaryButton(
+                text = stringResource(R.string.btn_save),
+                enabled = tempSelectedStyle != currentStyle,
                 containerColor = accentColor,
-                disabledContainerColor = MaterialTheme.colorScheme.onTertiary.copy(0.08f),
-                disabledContentColor = MaterialTheme.colorScheme.onTertiary.copy(0.3f)
-            ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.btn_save).uppercase(),
-                style = MaterialTheme.walletTypography.title,
+                onClick = {
+                    NumberFormatManager.saveStyle(context, tempSelectedStyle)
+                    onDismiss()
+                },
             )
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }

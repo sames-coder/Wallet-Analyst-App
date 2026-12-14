@@ -16,11 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.PremiumButton
+import dev.samandar.walletapp.core.designsystem.components.topbar.PremiumButton
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.splitbill.domain.model.SplitBill
 import java.text.DateFormat
@@ -101,7 +97,7 @@ internal fun SplitBillListItem(
                     onClick = onDelete,
                     icon = R.drawable.ic_delete,
                     color = Color.Red,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier,
                 )
                 Text(
                     text = formatSplitBillAmount(bill.totalAmount, bill.currency),

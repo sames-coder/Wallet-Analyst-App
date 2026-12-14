@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.core.walletapp_about.domain.model.WalletAboutFeature
 import dev.samandar.walletapp.core.walletapp_about.presentation.model.presentation
 

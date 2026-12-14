@@ -57,8 +57,7 @@ fun InputFieldsSection(
                     modifier = Modifier
                         .size(44.dp)
                         .background(
-                            if (isCategorySelected) Color(selectedCategory!!.colorArgb).copy(0.12f)
-                            else accentColor.copy(0.10f),
+                            accentColor.copy(if (isCategorySelected) 0.12f else 0.10f),
                             RoundedCornerShape(14.dp)
                         ),
                     contentAlignment = Alignment.Center
@@ -66,7 +65,7 @@ fun InputFieldsSection(
                     Icon(
                         painter = painterResource(selectedCategory?.iconResId ?: R.drawable.ic_add),
                         contentDescription = null,
-                        tint = if (isCategorySelected) Color(selectedCategory!!.colorArgb) else accentColor,
+                        tint = accentColor,
                         modifier = Modifier.size(26.dp)
                     )
                 }

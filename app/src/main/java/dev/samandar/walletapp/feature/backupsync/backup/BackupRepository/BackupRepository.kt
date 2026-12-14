@@ -18,6 +18,7 @@ import dev.samandar.walletapp.core.database.AppDatabase
 import dev.samandar.walletapp.feature.transactions.data.local.dao.CategoryDao
 import dev.samandar.walletapp.feature.transactions.data.local.dao.TransactionDao
 import dev.samandar.walletapp.feature.accounts.data.local.dao.AccountDao
+import dev.samandar.walletapp.feature.autopay.data.local.dao.AutoPayDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -30,6 +31,7 @@ class BackupRepository @Inject constructor(
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
     private val accountDao: AccountDao,
+    private val autoPayDao: AutoPayDao,
     private val driveHelper: GoogleDriveServiceHelper,
     private val gson: Gson,
     private val sharedPreferences: SharedPreferences
@@ -90,10 +92,11 @@ class BackupRepository @Inject constructor(
                 transactions = transactionDao.getAllTransactionsSync(),
                 categories = categoryDao.getAllCategoriesSync(),
                 accounts = accountDao.getAllAccountsSync(),
+                autoPays = autoPayDao.getAllForBackup(),
                 metadata = BackupMetadata()
             )
 
-            if (payload.transactions.isEmpty() && payload.categories.isEmpty()) {
+            if (payload.transactions.isEmpty() && payload.categories.isEmpty() && payload.autoPays.isEmpty()) {
                 return@withContext Result.failure(Exception("Ma'lumot topilmadi"))
             }
 
@@ -130,6 +133,7 @@ class BackupRepository @Inject constructor(
             database.withTransaction {
                 // Tozalash
                 transactionDao.deleteAll()
+                autoPayDao.deleteAllForRestore()
                 categoryDao.deleteAll()
                 accountDao.deleteAll()
 
@@ -137,6 +141,7 @@ class BackupRepository @Inject constructor(
                 categoryDao.insertAll(payload.categories)
                 accountDao.insertAll(payload.accounts)
                 transactionDao.insertAll(payload.transactions)
+                autoPayDao.insertAllForRestore(payload.autoPays)
             }
             Result.success(Unit)
         } catch (e: Exception) {

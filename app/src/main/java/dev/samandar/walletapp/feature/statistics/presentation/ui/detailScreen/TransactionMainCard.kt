@@ -22,10 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,7 +38,7 @@ import dev.samandar.walletapp.feature.transactions.domain.model.Transaction
 import dev.samandar.walletapp.feature.transactions.domain.model.TransactionType
 import dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit.AmountEditContent
 import dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit.EditType
-import dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit.EditWrapperDialog
+import dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit.TransactionEditBottomSheet
 import dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit.NoteEditContent
 import dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit.SelectionList
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
@@ -49,7 +46,6 @@ import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.d
 import dev.samandar.walletapp.core.common.FormatAmount
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 
@@ -59,8 +55,8 @@ fun TransactionMainCard(
     categories: List<Category>,
     accounts: List<Account>,
     onEdit: (Transaction) -> Unit,
-    accentColor: Color = MaterialTheme.colorScheme.primary
-    ) {
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+) {
 
     val categoryName = getTranslatedName(transaction.category.name)
     val accountName = getTranslatedName(transaction.account.name)
@@ -82,57 +78,12 @@ fun TransactionMainCard(
     }
     val isExpense = transaction.type == TransactionType.EXPENSE
 
-    var activeEditType by remember { mutableStateOf(EditType.NONE) }
+    var activeEditType by remember(transaction.id) { mutableStateOf(EditType.NONE) }
 
     Surface(
-        modifier = Modifier.fillMaxWidth()
-            .drawBehind {
-                val shadowBlur = 8.dp.toPx() // Soya kengligi
-                val shadowOffset = 4.dp.toPx() // Pastga siljishi (Y-offset)
-                val cornerRadius = 16.dp.toPx() // Surface burchagi bilan bir xil bo'lishi shart
-
-                drawIntoCanvas { canvas ->
-                    val paint = Paint().apply {
-                        color = accentColor.copy(alpha = 0.08f) // Bir oz yorqinroq, chunki yarmi qirqiladi
-                        asFrameworkPaint().maskFilter = android.graphics.BlurMaskFilter(
-                            shadowBlur,
-                            android.graphics.BlurMaskFilter.Blur.NORMAL
-                        )
-                    }
-                    val outerPath = androidx.compose.ui.graphics.Path().apply {
-                        addRoundRect(
-                            androidx.compose.ui.geometry.RoundRect(
-                                rect = androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius)
-                            )
-                        )
-                    }
-                    canvas.save()
-
-                    canvas.clipPath(outerPath, androidx.compose.ui.graphics.ClipOp.Difference)
-
-                    // 3. Soyani chizamiz
-                    canvas.drawRoundRect(
-                        left = -2.dp.toPx(), // Yonlarga biroz kengaytiramiz (ixtiyoriy)
-                        top = shadowOffset,
-                        right = size.width + 2.dp.toPx(),
-                        bottom = size.height + shadowOffset,
-                        radiusX = cornerRadius,
-                        radiusY = cornerRadius,
-                        paint = paint
-                    )
-
-                    canvas.restore()
-                }
-            }
-            .border(
-                width = 0.5.dp,
-                color = accentColor.copy(0.25f),
-                shape = RoundedCornerShape(16.dp)
-            ),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.8f),
-        tonalElevation = 2.dp
+        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.5f),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -151,7 +102,7 @@ fun TransactionMainCard(
                 ) {
                     IconBox(
                         iconRes = transaction.category.iconResId,
-                        color = Color(transaction.category.colorArgb),
+                        color = accentColor,
 
                     )
 
@@ -216,7 +167,7 @@ fun TransactionMainCard(
 
             DetailRowItem(
                 label = stringResource(R.string.detail_date_time),
-                value = formattedDate.format(Date(transaction.date)),
+                value = formattedDate,
                 showArrow = true,
                 onClick = { activeEditType = EditType.DATE }
             )
@@ -231,10 +182,11 @@ fun TransactionMainCard(
                         activeEditType = EditType.NONE
                     },
                     onDismiss = { activeEditType = EditType.NONE },
-                    accentColor = accentColor
+                    accentColor = accentColor,
+                    title = stringResource(R.string.detail_date_time),
                 )
-            }else{
-                EditWrapperDialog(
+            } else {
+                TransactionEditBottomSheet(
                     title = when (activeEditType) {
                         EditType.CATEGORY -> stringResource(R.string.title_edit_category)
                         EditType.ACCOUNT -> stringResource(R.string.title_edit_account)
@@ -255,7 +207,7 @@ fun TransactionMainCard(
                                 onEdit(transaction.copy(category = newCategory))
                                 activeEditType = EditType.NONE
                             },
-                            accentColor = accentColor
+                            accentColor = accentColor,
 
                         )
 
@@ -269,7 +221,8 @@ fun TransactionMainCard(
                             onSave = { newAccount ->
                                 onEdit(transaction.copy(account = newAccount))
                                 activeEditType = EditType.NONE
-                            }
+                            },
+                            isColorAccent = true
                         )
 
                         EditType.AMOUNT -> AmountEditContent(

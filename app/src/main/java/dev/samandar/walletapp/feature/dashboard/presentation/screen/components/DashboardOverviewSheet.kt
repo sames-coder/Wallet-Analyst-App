@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp as lerpColor
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 
@@ -24,17 +25,18 @@ internal fun DashboardOverviewSheet(
     selectedTabIndex: Int,
     shape: Shape,
     onTabSelected: (Int) -> Unit,
+    onHeightMeasured: (Int) -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
     val accentColor = LocalPremiumColors.current.accent
-    val baseSurface = MaterialTheme.colorScheme.onPrimaryContainer
-    val topSurface = lerpColor(baseSurface, accentColor, 0.05f)
+    val baseSurface = MaterialTheme.colorScheme.background
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(topSurface, baseSurface)))
+            .background(baseSurface)
+            .onSizeChanged { size -> onHeightMeasured(size.height) }
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.10f),
@@ -48,7 +50,7 @@ internal fun DashboardOverviewSheet(
             onTabSelected = onTabSelected,
             accentColor = accentColor,
         )
-        Box(modifier = Modifier.weight(1f).padding(top = 8.dp)) {
+        Box(modifier = Modifier.weight(1f).padding(top = 6.dp)) {
             content(Modifier.fillMaxSize())
         }
     }

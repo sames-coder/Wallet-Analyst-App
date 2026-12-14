@@ -54,13 +54,13 @@ private fun CategoryStatisticsPreviewRow(
         Box(
             modifier = Modifier
                 .size(30.dp)
-                .background(category.color.copy(alpha = 0.14f), CircleShape),
+                .background(accentColor.copy(alpha = 0.14f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(category.iconResId!!),
                 contentDescription = null,
-                tint = category.color,
+                tint = accentColor,
                 modifier = Modifier.size(15.dp),
             )
         }

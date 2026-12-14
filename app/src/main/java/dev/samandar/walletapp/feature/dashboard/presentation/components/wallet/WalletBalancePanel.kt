@@ -1,7 +1,6 @@
 package dev.samandar.walletapp.feature.dashboard.presentation.components.wallet
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,7 +8,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,16 +28,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,49 +44,21 @@ import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.core.common.money.MoneyAmount
 import dev.samandar.walletapp.core.designsystem.components.AmountText
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
+import dev.samandar.walletapp.feature.dashboard.presentation.motion.DashboardMotion
 
-internal val WalletPanelColor = Color(0xFF090909)
 
 @Composable
 internal fun WalletBalancePanel(
     balance: MoneyAmount,
-    accentColor: Color,
+    palette: WalletPalette,
     isBalanceHidden: Boolean,
-    waveShape: Shape,
+    waveShape: WalletWaveShape,
     onToggleVisibility: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val reflectionEndY = with(LocalDensity.current) { 88.dp.toPx() }
     Box(
-        modifier = modifier
-            .clip(waveShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF111111), WalletPanelColor, Color(0xFF030303)),
-                ),
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.12f),
-                        Color.White.copy(alpha = 0.04f),
-                        Color.Transparent,
-                    ),
-                ),
-                shape = waveShape,
-            ),
+        modifier = modifier.walletFace(palette, waveShape),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(accentColor.copy(alpha = 0.06f), Color.Transparent),
-                        endY = reflectionEndY,
-                    ),
-                ),
-        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -106,7 +72,7 @@ internal fun WalletBalancePanel(
                 Text(
                     text = stringResource(Strings.total_balance),
                     style = MaterialTheme.walletTypography.body,
-                    color = Color.White.copy(alpha = 0.58f),
+                    color = Color.White.copy(alpha = 0.74f),
                 )
                 WalletVisibilityButton(
                     isBalanceHidden = isBalanceHidden,
@@ -127,9 +93,24 @@ private fun WalletTotalAmount(
     AnimatedContent(
         targetState = isBalanceHidden,
         transitionSpec = {
-            (fadeIn(tween(150, delayMillis = 20)) +
-                slideInVertically(tween(180, easing = FastOutSlowInEasing)) { it / 4 }) togetherWith
-                (fadeOut(tween(90)) + slideOutVertically(tween(110)) { -it / 5 })
+            (fadeIn(
+                tween(
+                    durationMillis = DashboardMotion.WalletBalanceEnterDurationMillis,
+                    delayMillis = DashboardMotion.WalletBalanceEnterDelayMillis,
+                    easing = DashboardMotion.layoutEasing,
+                ),
+            ) + slideInVertically(
+                tween(
+                    durationMillis = DashboardMotion.WalletBalanceEnterDurationMillis,
+                    easing = DashboardMotion.layoutEasing,
+                ),
+            ) { it / 4 }) togetherWith
+                    (fadeOut(tween(DashboardMotion.WalletBalanceFadeOutDurationMillis)) + slideOutVertically(
+                        tween(
+                            durationMillis = DashboardMotion.WalletBalanceExitDurationMillis,
+                            easing = DashboardMotion.layoutEasing,
+                        ),
+                    ) { -it / 5 })
         },
         label = "wallet_total_visibility",
     ) { hidden ->
@@ -162,7 +143,7 @@ private fun WalletVisibilityButton(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(48.dp)
             .walletPressScale(interactionSource, pressedScale = 0.92f)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.07f))

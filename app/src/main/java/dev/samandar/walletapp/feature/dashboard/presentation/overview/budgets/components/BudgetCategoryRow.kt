@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.core.designsystem.components.AmountText
+import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.feature.budgets.domain.model.BudgetStatus
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.helper.getSafeIconId
 
@@ -55,9 +56,7 @@ internal fun BudgetCategoryRow(
         0f
     }
     val progress = rawProgress.coerceIn(0f, 1f)
-    val categoryColor = remember(status.budget.category.colorArgb) {
-        Color(status.budget.category.colorArgb)
-    }
+    val categoryColor = LocalPremiumColors.current.accent
     val stateColor = when {
         status.isOverBudget || rawProgress >= 1f -> MaterialTheme.colorScheme.error
         rawProgress >= 0.85f -> Color(0xFFF59E0B)

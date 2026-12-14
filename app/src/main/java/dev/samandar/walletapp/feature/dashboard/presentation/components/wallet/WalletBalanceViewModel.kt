@@ -170,7 +170,6 @@ class WalletBalanceViewModel @Inject constructor(
                     name = category.name,
                     amount = convertToDisplay(categoryTransactions.sumOf(Transaction::amount)),
                     iconResId = category.iconResId,
-                    colorArgb = category.colorArgb,
                 )
             }
             .sortedByDescending(CategoryExpenseUi::amount)

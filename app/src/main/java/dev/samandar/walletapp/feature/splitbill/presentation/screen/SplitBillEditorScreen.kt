@@ -21,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.feature.splitbill.presentation.actions.shareSplitBill
 import dev.samandar.walletapp.feature.splitbill.presentation.view.components.bottomsheets.AddItemBottomSheet
 import dev.samandar.walletapp.feature.splitbill.presentation.view.components.bottomsheets.AddParticipantBottomSheet

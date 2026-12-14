@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.core.designsystem.theme.expenseColor
 import dev.samandar.walletapp.feature.debts.domain.model.Debt
 import dev.samandar.walletapp.feature.debts.domain.model.DebtTransaction

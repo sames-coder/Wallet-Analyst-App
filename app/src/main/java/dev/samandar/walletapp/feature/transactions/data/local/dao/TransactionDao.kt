@@ -26,6 +26,9 @@ interface TransactionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTransaction(transaction: TransactionEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTransactionStrict(transaction: TransactionEntity)
+
     @Update
     suspend fun updateTransaction(transaction: TransactionEntity)
 
@@ -124,6 +127,35 @@ interface TransactionDao {
             return false
         }
         insertTransaction(transaction)
+        return true
+    }
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM transactions " +
+            "WHERE autoPayId = :autoPayId AND autoPayOccurrenceKey = :occurrenceKey)",
+    )
+    suspend fun hasAutoPayOccurrence(autoPayId: String, occurrenceKey: String): Boolean
+
+    /** Creates an AutoPay entry once while applying its balance delta atomically. */
+    @Transaction
+    suspend fun recordAutoPayTransaction(
+        transaction: TransactionEntity,
+        baseAmountDelta: Long,
+        accountAmountDelta: Long,
+        updatedAt: Long,
+    ): Boolean {
+        val autoPayId = requireNotNull(transaction.autoPayId)
+        val occurrenceKey = requireNotNull(transaction.autoPayOccurrenceKey)
+        if (hasAutoPayOccurrence(autoPayId, occurrenceKey)) return false
+        check(
+            applyAccountDelta(
+                accountId = transaction.accountId,
+                baseAmountDelta = baseAmountDelta,
+                accountAmountDelta = accountAmountDelta,
+                updatedAt = updatedAt,
+            ) == 1,
+        ) { "Insufficient account balance or the selected account no longer exists." }
+        insertTransactionStrict(transaction)
         return true
     }
 

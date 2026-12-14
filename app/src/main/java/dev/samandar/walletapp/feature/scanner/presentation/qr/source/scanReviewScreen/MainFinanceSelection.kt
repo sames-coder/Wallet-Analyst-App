@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
@@ -45,6 +46,7 @@ fun MainFinanceSelection(
     onCategorySelected: (Category) -> Unit,
 ) {
     val context = LocalContext.current
+    val accentColor = LocalPremiumColors.current.accent
     var showCategoryDialog by remember { mutableStateOf(false) }
     var showAccountDialog by remember { mutableStateOf(false) }
 
@@ -87,7 +89,7 @@ fun MainFinanceSelection(
                 label = stringResource(Strings.category_label_title),
                 value = getTranslatedName(category.name).toString(),
                 onClick = { showCategoryDialog = true },
-                color = Color(category.colorArgb)
+                color = accentColor,
             )
         }
     }
@@ -136,7 +138,7 @@ fun MainFinanceSelection(
                     name = getTranslatedName(category.name).toString(),
                     isSelected = isSelected,
                     icon = safeItemIcon,
-                    color = Color(category.colorArgb),
+                    color = accentColor,
                 )
             }
         )

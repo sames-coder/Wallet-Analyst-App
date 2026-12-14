@@ -10,6 +10,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import java.util.concurrent.atomic.AtomicBoolean
 
 class ReceiptAnalyzer(
     private val onTextDetected: (String) -> Unit,
@@ -23,34 +24,37 @@ class ReceiptAnalyzer(
     )
     private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
-    private var isProcessing = false
+    private val isProcessing = AtomicBoolean(false)
+    private val isClosed = AtomicBoolean(false)
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         val mediaImage = imageProxy.image
 
-        if (isProcessing || mediaImage == null) {
+        if (isClosed.get() || mediaImage == null || !isProcessing.compareAndSet(false, true)) {
             imageProxy.close()
             return
         }
 
-        isProcessing = true
-        val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+        val image = runCatching {
+            InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+        }.getOrElse {
+            finishFrame(imageProxy)
+            return
+        }
 
         barcodeScanner.process(image)
             .addOnSuccessListener { barcodes ->
                 val qrCode = barcodes.firstOrNull()?.rawValue
                 if (!qrCode.isNullOrBlank()) {
                     onQrDetected(qrCode)
-                    imageProxy.close()
-                    isProcessing = false
+                    finishFrame(imageProxy)
                 } else {
                     analyzeText(image, imageProxy)
                 }
             }
             .addOnFailureListener {
-                imageProxy.close()
-                isProcessing = false
+                finishFrame(imageProxy)
             }
     }
 
@@ -63,8 +67,18 @@ class ReceiptAnalyzer(
                 }
             }
             .addOnCompleteListener {
-                imageProxy.close()
-                isProcessing = false
+                finishFrame(imageProxy)
             }
+    }
+
+    fun close() {
+        isClosed.set(true)
+        barcodeScanner.close()
+        textRecognizer.close()
+    }
+
+    private fun finishFrame(imageProxy: ImageProxy) {
+        imageProxy.close()
+        isProcessing.set(false)
     }
 }

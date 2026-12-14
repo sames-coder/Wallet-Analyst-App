@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -16,7 +17,6 @@ android {
 
     ndkVersion = "28.0.12433566"
 
-
     val localProperties = Properties()
     val localPropertiesFile = project.rootProject.file("local.properties")
     if (localPropertiesFile.exists()) {
@@ -32,12 +32,12 @@ android {
         targetSdk = 36
         // Production-dagi 44 (1.34) draft AAB qayta yuklanmaydi; yangi bundle
         // uchun version code doimo kattaroq bo'lishi shart.
-        versionCode = 47
-        versionName = "1.37"
+        versionCode = 52
+        versionName = "1.42"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        resourceConfigurations +=listOf("uz","en","ru")
+        resourceConfigurations += listOf("uz", "en", "ru")
 
         // ENDI BU YERDA rcKey O'ZGARUVCHISINI ISHLATAMIZ
         buildConfigField("String", "REVENUECAT_API_KEY", "\"$rcKey\"")
@@ -79,9 +79,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -107,6 +105,12 @@ android {
             pickFirsts += "META-INF/LICENSE*"
             pickFirsts += "META-INF/NOTICE*"
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
     }
 }
 
@@ -166,27 +170,24 @@ dependencies {
     implementation(libs.lottie.compose)
     implementation(libs.coil.compose)
     implementation(libs.accompanist.systemuicontroller)
-    implementation(libs.accompanist.navigation.animation)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.constraintlayout.compose)
 
-
     val camerax_version = "1.4.1"
-    implementation ("androidx.camera:camera-core:${camerax_version}")
-    implementation ("androidx.camera:camera-camera2:${camerax_version}")
-    implementation ("androidx.camera:camera-lifecycle:${camerax_version}")
-    implementation ("androidx.camera:camera-video:${camerax_version}")
-    implementation ("androidx.camera:camera-view:${camerax_version}")
-    implementation ("androidx.camera:camera-extensions:${camerax_version}")
+    implementation("androidx.camera:camera-core:${camerax_version}")
+    implementation("androidx.camera:camera-camera2:${camerax_version}")
+    implementation("androidx.camera:camera-lifecycle:${camerax_version}")
+    implementation("androidx.camera:camera-video:${camerax_version}")
+    implementation("androidx.camera:camera-view:${camerax_version}")
+    implementation("androidx.camera:camera-extensions:${camerax_version}")
 
     // Guava (CameraX ishlashi uchun ba'zida kerak bo'ladi)
-    implementation ("com.google.guava:guava:32.1.3-android")
+    implementation("com.google.guava:guava:32.1.3-android")
     implementation("com.google.accompanist:accompanist-permissions:0.32.0")
 
     implementation("org.jsoup:jsoup:1.17.2")
     implementation("com.google.mlkit:text-recognition:16.0.1")
-    implementation("com.google.mlkit:barcode-scanning:17.3.0") // Bu yaxshi, lekin toml-dan kelsa yaxshiroq
-
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
     // --- Google Services ---
     implementation(libs.play.services.location)
@@ -208,26 +209,12 @@ dependencies {
 
     implementation("net.sourceforge.jexcelapi:jxl:2.6.12")
 
-    implementation("androidx.compose.foundation:foundation:1.7.0")
-
-
-
-
-
-
-    // RevenueCat Purchases SDK - Eng oxirgi stabil versiyani tekshirib ko'ring
+    // RevenueCat Purchases SDK
     implementation("com.revenuecat.purchases:purchases:8.1.0")
-
-    // Agar Google Paywall (UI) tayyor komponentlaridan foydalanmoqchi bo'lsangiz (ixtiyoriy)
     implementation("com.revenuecat.purchases:purchases-ui:8.1.0")
-
-
 
     implementation("com.android.billingclient:billing-ktx:8.0.0")
 
-
-
-
-
+    implementation(libs.mediapipe.tasks.genai)
 
 }

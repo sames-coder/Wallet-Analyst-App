@@ -1,6 +1,7 @@
 @file:Suppress("IMPLICIT_CAST_TO_ANY")
 package dev.samandar.walletapp.feature.statistics.presentation.ui.detailScreen.edit
 
+import androidx.compose.foundation.background
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 
 import androidx.compose.foundation.border
@@ -35,7 +36,8 @@ fun <T> SelectionList(
     getName: (T) -> String,
     getIcon: ((T) -> Int?)? = null,
     accentColor: Color,
-    onSave: (T) -> Unit
+    onSave: (T) -> Unit,
+    isColorAccent: Boolean = false
 ) {
     val sortedItems = remember(items, initialSelected) {
         items.sortedWith(compareByDescending { it == initialSelected })
@@ -68,12 +70,19 @@ fun <T> SelectionList(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         getIcon?.invoke(item)?.let { iconRes ->
-                            Icon(
-                                painter = painterResource(id = iconRes),
-                                contentDescription = null,
-                                modifier = Modifier.size(40.dp).clip(CircleShape),
-                                tint = Color.Unspecified
-                            )
+                            Box(
+                                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.onTertiary.copy(0.05f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = iconRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp).clip(RoundedCornerShape(4.dp)),
+                                    tint = if (isColorAccent) Color.Unspecified else accentColor
+                                )
+
+                            }
                             Spacer(modifier = Modifier.width(16.dp))
                         }
 

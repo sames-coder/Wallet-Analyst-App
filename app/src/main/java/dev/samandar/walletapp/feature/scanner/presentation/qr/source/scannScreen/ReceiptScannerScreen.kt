@@ -23,9 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.feature.scanner.presentation.qr.ReceiptAnalyzer
-import dev.samandar.walletapp.feature.scanner.presentation.qr.ReviewViewModel
 import dev.samandar.walletapp.feature.scanner.presentation.qr.ScannerViewModel
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -33,30 +33,13 @@ import java.util.concurrent.Executors
 @Composable
 fun ReceiptScannerScreen(
     viewModel: ScannerViewModel,
-    reviewViewModel: ReviewViewModel,
     onClose: () -> Unit,
-    onNavigateToReview: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
 
     // Flash boshqaruvi uchun state
     var cameraControl by remember { mutableStateOf<CameraControl?>(null) }
-
-
-
-    // 🔥 MUHIM QISM: Skanerlash natijasini kuzatish
-    LaunchedEffect(uiState.scanResult) {
-        uiState.scanResult?.let { receipt ->
-            // 1. Ma'lumotni ReviewViewModelga beramiz
-            reviewViewModel.setScannedReceipt(receipt)
-            // 2. Navigatsiyani chaqiramiz (masalan: NavController.navigate("review"))
-            onNavigateToReview()
-        }
-    }
-
-
-
     // Ekran yopilganda flashni o'chirish va executorni tozalash
     DisposableEffect(Unit) {
         onDispose {
@@ -118,37 +101,55 @@ fun CameraPreviewContainer(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember { PreviewView(context) }
+    val cameraProviderFuture = remember(context) {
+        ProcessCameraProvider.getInstance(context)
+    }
 
-    LaunchedEffect(Unit) {
-        val cameraProvider = ProcessCameraProvider.getInstance(context).get()
+    DisposableEffect(lifecycleOwner, cameraExecutor, cameraProviderFuture) {
+        var isDisposed = false
         val preview = Preview.Builder()
             .setTargetAspectRatio(AspectRatio.RATIO_16_9)
             .build()
             .also { it.setSurfaceProvider(previewView.surfaceProvider) }
-
         val imageAnalyzer = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setTargetAspectRatio(AspectRatio.RATIO_16_9)
             .build()
-            .also {
-                it.setAnalyzer(cameraExecutor, ReceiptAnalyzer(
-                    onTextDetected = { /* OCR handled by Image picker */ },
-                    onQrDetected = { qr -> viewModel.onQrDetected(qr) }
-                ))
-            }
+        val receiptAnalyzer = ReceiptAnalyzer(
+            onTextDetected = { /* OCR image picker orqali ishlaydi. */ },
+            onQrDetected = viewModel::onQrDetected,
+        )
+        imageAnalyzer.setAnalyzer(cameraExecutor, receiptAnalyzer)
 
-        try {
-            cameraProvider.unbindAll()
-            val camera = cameraProvider.bindToLifecycle(
-                lifecycleOwner,
-                CameraSelector.DEFAULT_BACK_CAMERA,
-                preview,
-                imageAnalyzer
-            )
-            // Flashni boshqarish pultini uzatamiz
-            onCameraControlReady(camera.cameraControl)
-        } catch (e: Exception) {
-            Log.e("Scanner", "Camera Binding Error", e)
+        cameraProviderFuture.addListener(
+            {
+                if (isDisposed) return@addListener
+
+                runCatching {
+                    cameraProviderFuture.get().also { provider ->
+                        provider.unbindAll()
+                        val camera = provider.bindToLifecycle(
+                            lifecycleOwner,
+                            CameraSelector.DEFAULT_BACK_CAMERA,
+                            preview,
+                            imageAnalyzer,
+                        )
+                        onCameraControlReady(camera.cameraControl)
+                    }
+                }.onFailure { error ->
+                    Log.e("ReceiptScanner", "Camera binding failed", error)
+                }
+            },
+            ContextCompat.getMainExecutor(context),
+        )
+
+        onDispose {
+            isDisposed = true
+            receiptAnalyzer.close()
+            imageAnalyzer.clearAnalyzer()
+            if (cameraProviderFuture.isDone) {
+                runCatching { cameraProviderFuture.get().unbindAll() }
+            }
         }
     }
 

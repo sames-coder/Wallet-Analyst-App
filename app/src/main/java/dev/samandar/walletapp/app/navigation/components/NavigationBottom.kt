@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,15 +34,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.feature.dashboard.presentation.screen.DashboardScreen
-import dev.samandar.walletapp.core.designsystem.components.drawer.drawableMenu.DrawerBody
+import dev.samandar.walletapp.core.designsystem.components.drawer.DrawerBody
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.snackbar.ModernSnackbar
 import dev.samandar.walletapp.feature.dashboard.presentation.components.topbar.HomeTopBar
+import dev.samandar.walletapp.feature.dashboard.presentation.components.winter.SnowfallConfig
+import dev.samandar.walletapp.feature.dashboard.presentation.components.winter.SnowfallLayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -52,10 +56,14 @@ fun Navigation(
     navController: NavController,
     accentColor: Color,
     onTabChanged: (Int) -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val configuration = LocalConfiguration.current
+    val drawerWidth = (configuration.screenWidthDp.dp * 0.84f)
+        .coerceIn(minimumValue = 280.dp, maximumValue = 360.dp)
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
 
@@ -107,10 +115,11 @@ fun Navigation(
         gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.width(300.dp),
-                drawerContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.width(drawerWidth),
+                drawerContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 drawerTonalElevation = 0.dp,
-                drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
+                drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
+                windowInsets = WindowInsets(0, 0, 0, 0),
             ) {
                 DrawerBody(
                     currentRoute = currentRoute,
@@ -139,11 +148,11 @@ fun Navigation(
                 ) {
                     DashboardScreen(
                         navController = navController,
-                        onTabChanged = onTabChanged
+                        onTabChanged = onTabChanged,
+                        onOpenSettings = onOpenSettings
                     )
                 }
             }
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.theme.defaultColor
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.helper.getSafeIconId
 
@@ -56,7 +55,6 @@ fun CategoryItem(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val primaryColor = Color(cat.colorArgb)
     val displayName = getTranslatedName(cat.name)
 
     val animatedScale by animateFloatAsState(
@@ -146,7 +144,7 @@ fun CategoryItem(
                     Icon(
                         painter = painterResource(id = safeIconId),
                         contentDescription = null,
-                        tint = if (isSelected) accentColor else defaultColor,
+                        tint = if (isSelected) accentColor else accentColor.copy(alpha = 0.62f),
                         modifier = Modifier
                             .size(28.dp)
                             .graphicsLayer {

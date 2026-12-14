@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -21,9 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,7 +47,6 @@ import dev.samandar.walletapp.core.designsystem.components.AmountText
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -83,7 +80,6 @@ fun TransactionFormInputs(
         TransactionAmountField(
             amount = amount,
             currencyCode = localCurrency,
-            accentColor = accentColor,
             onAmountClick = onAmountClick,
             onCurrencyClick = onCurrencyClick,
         )
@@ -93,7 +89,7 @@ fun TransactionFormInputs(
             title = selectedCategory?.let { getTranslatedName(it.name).toString() }
                 ?: stringResource(Strings.dialog_label_select_category),
             iconRes = selectedCategory?.iconResId ?: R.drawable.ic_category,
-            iconTint = selectedCategory?.let { Color(it.colorArgb) } ?: accentColor,
+            iconTint = accentColor,
             isFilled = selectedCategory != null,
             onClick = onCategoryClick,
         )
@@ -136,58 +132,54 @@ fun TransactionFormInputs(
 private fun TransactionAmountField(
     amount: String,
     currencyCode: String,
-    accentColor: Color,
     onAmountClick: () -> Unit,
     onCurrencyClick: () -> Unit,
 ) {
-    val hasAmount = amount.toDoubleOrNull()?.let { it > 0.0 } == true
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = FormFieldShape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Row(modifier = Modifier.height(68.dp)) {
+        Row(modifier = Modifier.height(56.dp)) {
             PressableArea(
                 modifier = Modifier.weight(1f),
                 onClick = onAmountClick,
             ) {
                 Column(
-                    modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 9.dp),
+                    modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = stringResource(Strings.transaction_amount),
                         style = MaterialTheme.walletTypography.label,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
                     )
                     AmountText(
                         amount = amount.toDoubleOrNull() ?: 0.0,
                         currencyCode = currencyCode,
                         showFraction = false,
                         showCurrency = false,
-                        style = MaterialTheme.walletTypography.display,
-                        color = if (hasAmount) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.walletTypography.heading,
+                        color = MaterialTheme.colorScheme.onTertiary.copy(0.8f)
                     )
                 }
             }
             Surface(
                 modifier = Modifier
-                    .padding(start = 0.dp, top = 10.dp, end = 10.dp, bottom = 10.dp)
-                    .width(80.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.background,
+                    .padding(start = 2.dp, top = 10.dp, end = 10.dp, bottom = 10.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.background.copy(0.5f),
+                border = BorderStroke(
+                    width = 0.5.dp,
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.1f)
+                )
             ) {
                 PressableArea(onClick = onCurrencyClick) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
                     ) {
-                        Text(
-                            text = getFlagEmoji(currencyCode),
-                            style = MaterialTheme.walletTypography.title,
-                        )
-                        Spacer(Modifier.width(7.dp))
                         Text(
                             text = currencyCode,
                             style = MaterialTheme.walletTypography.title,
@@ -221,7 +213,7 @@ internal fun TransactionFormSelector(
         PressableArea(onClick = onClick) {
             Row(
                 modifier = Modifier
-                    .height(60.dp)
+                    .height(56.dp)
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -259,25 +251,23 @@ internal fun TransactionFormSelector(
                     Text(
                         text = label,
                         style = MaterialTheme.walletTypography.label,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = title,
-                            // RowScope.weight must always be strictly positive. Keeping the
-                            // title flexible also preserves the currency subtitle at the end.
                             modifier = Modifier.weight(1f, fill = false),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.walletTypography.title,
-                            color = if (isFilled) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                         )
                         if (subtitle != null || subtitleContent != null) {
                             Spacer(Modifier.width(7.dp))
                             subtitleContent?.invoke() ?: Text(
                                 text = subtitle.orEmpty(),
                                 style = MaterialTheme.walletTypography.label,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onTertiary.copy(0.5f),
                             )
                         }
                     }
@@ -285,7 +275,7 @@ internal fun TransactionFormSelector(
                 Icon(
                     imageVector = Icons.Outlined.ChevronRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 )
             }
         }

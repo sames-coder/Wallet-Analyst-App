@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,62 +26,98 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
+import dev.samandar.walletapp.core.common.money.MoneyAmount
+import dev.samandar.walletapp.core.designsystem.components.AmountText
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountType
 
 @Composable
 internal fun WalletCollapsedCardContent(
     account: WalletAccountUi,
-    alpha: Float,
     textColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Text(
+        text = account.name,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-    ) {
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd),
-            horizontalAlignment = Alignment.End,
-        ) {
-            Text(
-                text = account.name,
-                style = MaterialTheme.walletTypography.title,
-                color = textColor.copy(alpha = alpha),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+            .padding(start = 20.dp, top = 11.dp, end = 20.dp),
+        style = MaterialTheme.walletTypography.title,
+        textAlign = TextAlign.End,
+        color = textColor,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
 internal fun WalletExpandedCardContent(
     account: WalletAccountUi,
     textColor: Color,
-    expansionProgress: Float,
+    isBalanceHidden: Boolean,
+    expansionProgress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val headerProgress = walletRevealProgress(
-        visible = expansionProgress > 0.12f,
-        delayMillis = 24,
-        label = "wallet_header_reveal",
-    )
-
     Column(modifier = modifier) {
         WalletExpandedHeader(
             account = account,
             textColor = textColor,
             modifier = Modifier.walletRevealFromBottom(
-                progress = headerProgress,
+                progress = { walletRevealProgress(expansionProgress(), start = 0.28f, end = 0.83f) },
                 distancePx = with(density) { 8.dp.toPx() },
             ),
         )
+        Spacer(modifier = Modifier.height(22.dp))
+        WalletSelectedAccountBalance(
+            balance = account.balance,
+            isBalanceHidden = isBalanceHidden,
+            textColor = textColor,
+            modifier = Modifier.walletRevealFromBottom(
+                progress = { walletRevealProgress(expansionProgress(), start = 0.51f, end = 1f) },
+                distancePx = with(density) { 10.dp.toPx() },
+            ),
+        )
+    }
+}
+
+@Composable
+private fun WalletSelectedAccountBalance(
+    balance: MoneyAmount,
+    isBalanceHidden: Boolean,
+    textColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.wallet_stack_balance_label),
+            style = MaterialTheme.walletTypography.label,
+            color = textColor.copy(alpha = 0.66f),
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        if (isBalanceHidden) {
+            Text(
+                text = "••••••••",
+                style = MaterialTheme.walletTypography.heading,
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            AmountText(
+                amount = balance,
+                showFraction = true,
+                showCurrency = true,
+                style = MaterialTheme.walletTypography.heading,
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -94,7 +129,7 @@ private fun WalletExpandedHeader(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (account.isCard) {
@@ -103,12 +138,16 @@ private fun WalletExpandedHeader(
                 logoRes = account.bankLogoRes,
                 fallbackIcon = Icons.Filled.AccountBalance,
                 textColor = textColor,
+                modifier = Modifier.weight(1f),
             )
         } else {
             WalletAccountIcon(account = account, tint = textColor)
         }
 
-        Column(horizontalAlignment = Alignment.End) {
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.End,
+        ) {
             Text(
                 text = account.name,
                 style = MaterialTheme.walletTypography.title,

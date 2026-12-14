@@ -16,8 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
-import com.airbnb.lottie.compose.* // Lottie animatsiyasi uchun (tavsiya etiladi)
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

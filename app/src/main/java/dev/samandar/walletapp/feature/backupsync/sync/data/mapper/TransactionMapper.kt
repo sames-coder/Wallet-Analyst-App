@@ -19,6 +19,8 @@ fun TransactionEntity.toDto(): TransactionDto {
         note = note,
         date = date,
         originalUrl = originalUrl,
+        autoPayId = autoPayId,
+        autoPayOccurrenceKey = autoPayOccurrenceKey,
         lastUpdatedAt = lastUpdatedAt
     )
 }
@@ -37,6 +39,8 @@ fun TransactionDto.toEntity(isSynced: Boolean = true): TransactionEntity {
         note = note,
         date = date,
         originalUrl = originalUrl,
+        autoPayId = autoPayId,
+        autoPayOccurrenceKey = autoPayOccurrenceKey,
         isSynced = isSynced, // Bulutdan kelgan ma'lumot doim synced hisoblanadi
         lastUpdatedAt = lastUpdatedAt,
         isDeleted = false // Bulutda bor narsa o'chirilmagan hisoblanadi

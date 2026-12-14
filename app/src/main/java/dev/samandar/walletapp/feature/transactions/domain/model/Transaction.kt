@@ -22,6 +22,9 @@ data class Transaction(
     val note: String? = null,
     val date: Long,
     val originalUrl: String? = null,
+    /** Non-null only for ledger entries generated from an AutoPay template. */
+    val autoPayId: String? = null,
+    val autoPayOccurrenceKey: String? = null,
 
     val isSynced: Boolean = false
 ) {

@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="autopay_title">Avto-to‘lovlar</string>
+    <string name="autopay_add">Avto-to‘lov qo‘shish</string>
+    <string name="autopay_edit">Avto-to‘lovni tahrirlash</string>
+    <string name="autopay_settings_subtitle">Takrorlanuvchi xarajatlarni rejalash</string>
+    <string name="autopay_intro_title">Takrorlanuvchi xarajatlar nazoratda</string>
+    <string name="autopay_intro_body">Muddati kelgan to‘lovlar tranzaksiyalar tarixiga avtomatik qo‘shiladi.</string>
+    <string name="autopay_editor_description">Summa, hisob va kategoriyani tanlang. To‘lov belgilangan vaqtda avtomatik qo‘shiladi.</string>
+    <string name="autopay_empty_title">Hali avto-to‘lov yo‘q</string>
+    <string name="autopay_empty_body">Ijara, obuna yoki muntazam xarajat uchun takrorlanishni yarating.</string>
+    <string name="autopay_name_label">To‘lov nomi</string>
+    <string name="autopay_amount_label">Summa</string>
+    <string name="autopay_account_label">Qaysi hisobdan</string>
+    <string name="autopay_category_label">Xarajat kategoriyasi</string>
+    <string name="autopay_repeat_label">Takrorlanish</string>
+    <string name="autopay_note_label">Izoh (ixtiyoriy)</string>
+    <string name="autopay_execution_time">Birinchi to‘lov vaqti</string>
+    <string name="autopay_change_time">O‘zgartirish</string>
+    <string name="autopay_create_from_transaction">Bu xarajatni takrorlash</string>
+    <string name="autopay_create_from_transaction_hint">Tranzaksiyani hozir saqlang va keyingilarini rejalang.</string>
+    <string name="autopay_schedule_daily">Har kuni</string>
+    <string name="autopay_schedule_weekdays">Ish kunlari</string>
+    <string name="autopay_schedule_weekly">Har hafta</string>
+    <string name="autopay_schedule_monthly">Har oy</string>
+    <string name="autopay_next_run">Keyingisi: %1$s</string>
+    <string name="autopay_unavailable_account">Hisob mavjud emas</string>
+    <string name="autopay_unavailable_category">Kategoriya mavjud emas</string>
+    <string name="autopay_delete_title">Avto-to‘lov o‘chirilsinmi?</string>
+    <string name="autopay_delete_body">%1$s bajarilishi to‘xtaydi. Avvalgi tranzaksiyalar tarixda saqlanadi.</string>
+    <string name="autopay_more_actions">Boshqa amallar</string>
+    <string name="autopay_delete_action">O‘chirish</string>
+    <string name="notifications_autopay">Avto-to‘lovlar</string>
+    <string name="autopay_notification_completed_title">Avto-to‘lov bajarildi</string>
+    <string name="autopay_notification_completed_body">%1$s tranzaksiyalarga qo‘shildi.</string>
+    <string name="autopay_notification_skipped_title">Avto-to‘lov o‘tkazib yuborildi</string>
+    <string name="autopay_notification_skipped_body">Hisobda mablag‘ yetarli bo‘lmagani uchun %1$s bajarilmadi.</string>
+    <string name="autopay_notification_disabled_title">Avto-to‘lov to‘xtatildi</string>
+    <string name="autopay_notification_disabled_body">Hisob yoki kategoriya mavjud emasligi sababli %1$s to‘xtatildi.</string>
     // title (topbar title)
     <string name="title_home">Bosh sahifa</string>
     <string name="title_account" translatable="false">Hamyonlarim</string>
@@ -230,7 +267,7 @@
     <string name="action_sort">Saralash</string>
     <string name="unknown_category">Noma\'lum</string>
     <string name="action_back">Orqaga</string>
-    <string name="statistics">STATISTIKA</string>
+    <string name="statistics">Statistika</string>
     <string name="total_income">Jami daromad</string>
     <string name="total_expense">Jami xarajat</string>
     <string name="max_expense">Eng katta xarajat</string>
@@ -907,8 +944,15 @@
     <string name="notifications_debts">Qarzlar</string>
     <string name="notifications_mark_all_read">Barchasini o\'qilgan qilish</string>
     <string name="notifications_archive_read">O\'qilganlarni arxivlash</string>
-    <string name="notifications_empty_title">Hammasi o\'qilgan</string>
-    <string name="notifications_empty_description">Budjet, qarz va ilova yangiliklari shu yerda ko\'rinadi.</string>
+    <string name="notifications_empty_title">Bildirishnomalar yo‘q</string>
+    <string name="notifications_empty_description">Ilova yangiliklari va hamyoningizga oid xabarlar shu yerda ko‘rinadi.</string>
+    <string name="notifications_filter_empty_title">Bu toifada bildirishnoma yo‘q</string>
+    <string name="notifications_filter_empty_description">Shu toifadagi yangi xabarlar bu yerda ko‘rinadi.</string>
+    <string name="notifications_archive_empty_title">Arxiv hozircha bo‘sh</string>
+    <string name="notifications_archive_empty_description">O‘qilgan xabarlarni bildirishnomalar menyusidan arxivlashingiz mumkin.</string>
+    <string name="notifications_actions">Bildirishnoma amallari</string>
+    <string name="notifications_unread_status">O‘qilmagan</string>
+    <string name="notifications_mark_read">O‘qilgan deb belgilash</string>
     <string name="daily_reminder_title">Kunlik transaction eslatmasi</string>
     <string name="daily_reminder_body">Hamyoningizni yangilang. Bugungi transactionlarni qo\'shing.</string>
     <string name="daily_reminder_description">Bugun transaction bo\'lmasa, 18:00 da eslatadi.</string>
@@ -921,6 +965,7 @@
     <string name="notifications_unread_count">%1$d ta o\'qilmagan bildirishnoma</string>
     <string name="notifications_archive_title">Arxiv</string>
     <string name="notifications_delete_archived">Arxivdagi bildirishnomani o\'chirish</string>
+    <string name="notifications_delete_archived_description">Bu bildirishnoma arxivdan butunlay o‘chiriladi.</string>
     <string name="notification_app_update_available_title">Wallet Analyst uchun yangilanish tayyor</string>
     <string name="notification_app_update_available_body">So\'nggi yaxshilanishlar va tuzatishlar uchun ilovani hozir yangilang.</string>
     <string name="notification_budget_warning_title">Budjet limiti yaqinlashdi</string>
@@ -1070,4 +1115,36 @@
     <string name="about_overview_capabilities_title">Ilovadagi barcha imkoniyatlar</string>
     <string name="about_overview_show_description">Tavsifni ko\'rsatish</string>
     <string name="about_overview_hide_description">Tavsifni yashirish</string>
+
+    <string name="filter_custom">Sana oralig/‘i</string>
+    <string name="voice_speech_idle">Tinglashga tayyor</string>
+    <string name="voice_speech_starting">Ovoz tanish ishga tushmoqda…</string>
+    <string name="voice_speech_listening">Tinglanmoqda</string>
+    <string name="voice_speech_hearing">Ovoz eshitildi</string>
+    <string name="voice_speech_processing">Ovoz matnga aylantirilmoqda…</string>
+    <string name="voice_speech_ready">Matn tayyor</string>
+    <string name="voice_speech_not_recognized">Ovoz aniqlanmadi. Qayta urinib ko‘ring.</string>
+    <string name="voice_speech_unavailable">Bu qurilmada ovoz tanish xizmati mavjud emas.</string>
+    <string name="voice_speech_error">Ovoz tanishni ishga tushirib bo‘lmadi.</string>
+    <string name="voice_speech_permission">Mikrofon ruxsati kerak.</string>
+    <string name="voice_speech_network_error">Ovoz tanish tarmog‘ida xatolik yuz berdi.</string>
+    <string name="voice_speech_busy">Ovoz tanish band. Birozdan keyin urinib ko‘ring.</string>
+    <string name="voice_speech_stopped">Tinglash to‘xtatildi</string>
+    <string name="voice_ai_not_checked">AI modeli hali tekshirilmagan.</string>
+    <string name="voice_ai_loading">AI modeli tekshirilmoqda va ishga tushmoqda…</string>
+    <string name="voice_ai_ready">AI modeli tayyor.</string>
+    <string name="voice_ai_model_missing">AI modeli qurilmaga o‘rnatilmagan.</string>
+    <string name="voice_ai_model_error">AI modelini ishga tushirib bo‘lmadi.</string>
+    <string name="voice_ai_processing">Buyruq tushunilmoqda…</string>
+    <string name="voice_ai_command_done">Buyruq tushunildi.</string>
+    <string name="voice_ai_not_understood">Buyruq aniq tushunilmadi. Boshqacha aytib ko‘ring.</string>
+    <string name="voice_command_settings">Sozlamalar ochilmoqda</string>
+    <string name="voice_command_dark">Qorong‘i mavzu yoqildi</string>
+    <string name="voice_command_light">Yorug‘ mavzu yoqildi</string>
+    <string name="voice_command_system">Tizim mavzusi yoqildi</string>
+    <string name="voice_transcript_live">Jonli matn</string>
+    <string name="voice_transcript_final">Tanilgan matn</string>
+    <string name="voice_transcript_empty">Gapirganingiz shu yerda ko‘rinadi</string>
+    <string name="voice_start">Gapirishni boshlash</string>
+    <string name="voice_stop">Tinglashni to‘xtatish</string>
 </resources>

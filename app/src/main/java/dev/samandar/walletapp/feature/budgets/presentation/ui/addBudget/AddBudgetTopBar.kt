@@ -18,8 +18,7 @@ import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.feature.budgets.domain.model.BudgetPeriod
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
 import dev.samandar.walletapp.feature.budgets.presentation.ui.BudgetViewModel
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.PremiumButton
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
+import dev.samandar.walletapp.core.designsystem.components.topbar.PremiumButton
 import kotlinx.coroutines.CoroutineScope
 
 

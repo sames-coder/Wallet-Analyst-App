@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.zIndex
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.actions.tabrow.SlidingSelectionTabRow
 import dev.samandar.walletapp.feature.debts.domain.model.Debt
 import dev.samandar.walletapp.feature.debts.domain.model.DebtType
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.snackbar.ModernSnackbar
@@ -35,9 +34,9 @@ import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.s
 import dev.samandar.walletapp.feature.debts.presentation.ui.DebtEvent
 import dev.samandar.walletapp.feature.debts.presentation.ui.DebtsViewModel
 import dev.samandar.walletapp.feature.settings.data.preferences.currency.CurrencyManager
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.addTopbar.AddTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.AddTopBar
 import dev.samandar.walletapp.core.designsystem.components.formatForDisplay
-import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.currency.CurrencySelectionBottomSheet
+import dev.samandar.walletapp.feature.settings.presentation.components.currency.CurrencySelectionBottomSheet
 
 
 @SuppressLint("LocalContextGetResourceValueCall")

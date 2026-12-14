@@ -29,8 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.drawer.drawableMenu.FollowUsBottomSheet
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.drawer.FollowUsBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.feature.backupsync.auth.presentation.AuthViewModel
 import dev.samandar.walletapp.feature.export.shareFile.shareFile
 import dev.samandar.walletapp.feature.export.viewmodel.ExportResult
@@ -82,7 +82,7 @@ fun SettingsScreen(
 
             ExportResult.Idle,
             ExportResult.Loading,
-            -> Unit
+                -> Unit
         }
     }
 
@@ -98,7 +98,7 @@ fun SettingsScreen(
     ) { paddingValues ->
         CompositionLocalProvider(
             LocalOverscrollConfiguration provides null
-        ){
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -153,7 +153,6 @@ fun SettingsScreen(
 
                 Spacer(Modifier.height(28.dp))
             }
-
         }
     }
 
@@ -190,4 +189,3 @@ fun SettingsScreen(
 private fun SettingsSpacer() {
     Spacer(Modifier.height(22.dp))
 }
-

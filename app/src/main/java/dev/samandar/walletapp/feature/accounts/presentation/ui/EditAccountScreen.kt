@@ -33,7 +33,7 @@ import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.Balanc
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.CardNumberVisualTransformation
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.ColorSelector
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.TypeSelectorRow
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.addTopbar.AddTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.AddTopBar
 
 @Composable
 fun EditAccountScreen(

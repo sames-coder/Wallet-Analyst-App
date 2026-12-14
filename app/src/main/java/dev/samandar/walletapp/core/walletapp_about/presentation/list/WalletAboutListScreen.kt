@@ -22,7 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.app.navigation.Screen
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.core.walletapp_about.domain.model.WalletAboutArea
 import dev.samandar.walletapp.core.walletapp_about.domain.model.WalletAboutFeature
 import dev.samandar.walletapp.core.walletapp_about.presentation.list.components.CatalogHero
@@ -54,9 +54,11 @@ fun WalletAboutListScreen(
     ) { padding ->
         CompositionLocalProvider(
             LocalOverscrollConfiguration provides null
-        ){
+        ) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -80,7 +82,6 @@ fun WalletAboutListScreen(
                     }
                 }
             }
-
         }
     }
 }

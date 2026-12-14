@@ -40,7 +40,7 @@ import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.c
 
 @Composable
 fun MainBudgetCard(status: BudgetStatus, accentColor: Color) {
-    val categoryColor = remember(status.budget.category.colorArgb) { Color(status.budget.category.colorArgb) }
+    val categoryColor = accentColor
     val progress = (status.percentageUsed / 100).toFloat().coerceIn(0f, 1f)
     val animatedProgress by animateFloatAsState(
         targetValue = progress,

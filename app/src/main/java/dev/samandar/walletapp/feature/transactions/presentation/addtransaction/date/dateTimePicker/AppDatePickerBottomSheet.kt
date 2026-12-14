@@ -47,7 +47,7 @@ import dev.samandar.walletapp.core.designsystem.components.actions.tabrow.Slidin
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.components.TransactionModalBottomSheet
 import java.util.Calendar
 
-private const val DATE_STEP = 0
+const val DATE_STEP = 0
 private const val TIME_STEP = 1
 
 @OptIn(ExperimentalMaterial3Api::class)

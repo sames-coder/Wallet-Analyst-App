@@ -4,13 +4,15 @@ import android.os.Build
 import dev.samandar.walletapp.feature.transactions.data.local.entity.CategoryEntity
 import dev.samandar.walletapp.feature.transactions.data.local.entity.TransactionEntity
 import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountEntity
+import dev.samandar.walletapp.feature.autopay.data.local.entity.AutoPayEntity
 import java.util.UUID
 
 data class BackupPayload(
     val transactions: List<TransactionEntity>, // Sening Entity-laring nomi bilan bir xil bo'lsin
     val categories: List<CategoryEntity>,
     val accounts: List<AccountEntity>,
-    val metadata: BackupMetadata
+    val metadata: BackupMetadata,
+    val autoPays: List<AutoPayEntity> = emptyList(),
 )
 
 data class BackupMetadata(

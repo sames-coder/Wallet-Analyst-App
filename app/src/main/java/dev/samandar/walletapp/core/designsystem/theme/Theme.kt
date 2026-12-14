@@ -99,9 +99,13 @@ fun WalletAppTheme(
     content: @Composable () -> Unit,
 ) {
     val darkTheme = isNightModeActive()
+    val selectedAccent = if (accentColor == Color.Unspecified) {
+        PremiumPalettes.Indigo
+    } else {
+        accentColor
+    }
 
-    // Standart Material3 ranglari (Tizim elementlari uchun)
-    val colorScheme = when {
+    val baseColorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -109,9 +113,11 @@ fun WalletAppTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
+    // Material komponentlari ham foydalanuvchi tanlagan accent bilan ishlashi shart.
+    val colorScheme = baseColorScheme.copy(primary = selectedAccent)
 
     WalletTheme(
-        selectedAccent = accentColor,
+        selectedAccent = selectedAccent,
         isDark = darkTheme
     ) {
         val systemUiController = rememberSystemUiController()

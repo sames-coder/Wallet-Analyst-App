@@ -7,6 +7,9 @@
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="text/plain" />
         </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.camera.any" />
@@ -14,8 +17,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
     <uses-permission android:name="com.android.vending.BILLING" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:name=".app.WalletApplication"
@@ -29,7 +33,7 @@
         android:roundIcon="@drawable/ic_wallet_2"
         android:supportsRtl="true"
         android:theme="@style/Theme.WalletApp"
-        tools:targetApi="31">
+        tools:targetApi="33">
 
         <activity
             android:name=".app.MainActivity"
@@ -44,6 +48,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".feature.autopay.data.worker.AutoPayAlarmReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -65,6 +73,7 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+
 
     </application>
 

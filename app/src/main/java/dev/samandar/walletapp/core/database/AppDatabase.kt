@@ -33,6 +33,8 @@ import dev.samandar.walletapp.feature.splitbill.data.local.entity.ItemAssignment
 import dev.samandar.walletapp.feature.splitbill.data.local.entity.ParticipantEntity
 import dev.samandar.walletapp.feature.notifications.data.local.dao.NotificationDao
 import dev.samandar.walletapp.feature.notifications.data.local.entity.AppNotificationEntity
+import dev.samandar.walletapp.feature.autopay.data.local.dao.AutoPayDao
+import dev.samandar.walletapp.feature.autopay.data.local.entity.AutoPayEntity
 
 
 @Database(
@@ -56,8 +58,9 @@ import dev.samandar.walletapp.feature.notifications.data.local.entity.AppNotific
         ItemAssignmentEntity::class,
         AppNotificationEntity::class,
         TransferEntity::class,
+        AutoPayEntity::class,
     ],
-    version = 21,
+    version = 22,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -81,6 +84,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
     abstract fun accountSyncDao(): AccountSyncDao
     abstract fun notificationDao(): NotificationDao
+    abstract fun autoPayDao(): AutoPayDao
 
     companion object {
         const val DATABASE_NAME = "wallet_app_db"

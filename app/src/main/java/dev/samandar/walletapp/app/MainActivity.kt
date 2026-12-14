@@ -38,8 +38,6 @@ class MainActivity : AppCompatActivity() {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
-//        WindowCompat.setDecorFitsSystemWindows(window, false)
-//        window.navigationBarColor = android.graphics.Color.TRANSPARENT
 
         SoundManager.init(this)
         super.onCreate(savedInstanceState)
@@ -101,14 +99,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-
     }
 
     override fun onDestroy() {
         super.onDestroy()
         SoundManager.release()
     }
-
 
     fun changeLanguage(code: String) {
         val currentLocales = AppCompatDelegate.getApplicationLocales()
@@ -117,5 +113,4 @@ class MainActivity : AppCompatActivity() {
             AppCompatDelegate.setApplicationLocales(appLocale)
         }
     }
-
 }

@@ -29,7 +29,7 @@ import dev.samandar.walletapp.feature.budgets.presentation.ui.BudgetViewModel
 import dev.samandar.walletapp.feature.budgets.presentation.ui.editBudget.EditBudgetSheet
 import dev.samandar.walletapp.feature.statistics.presentation.ui.expenseListComponents.DeleteConfirmationDialog
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.snackbar.ModernSnackbar
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 
 
 @SuppressLint("LocalContextGetResourceValueCall")

@@ -48,6 +48,7 @@ fun StatisticsPreview(accentColor: Color) {
         PremiumPieChart(
             data = data,
             totalAmount = totalAmount,
+            accentColor = accentColor,
             chartHeight = 150.dp,
         )
         CategoryStatisticsPreviewRows(

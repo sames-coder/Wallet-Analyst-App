@@ -65,6 +65,8 @@ sealed class Screen(val route: String) {
     object BackUpScreen : Screen("backup")
     object PayWallScreen : Screen("paywall_screen")
     object ExportDataScreen : Screen("export_data_screen")
+    object AutoPay : Screen("auto_pay")
+    object AutoPayEditor : Screen("auto_pay_editor")
     object WalletAbout : Screen("wallet_about")
     object WalletAboutDetail : Screen("wallet_about_detail/{topic}") {
         fun createRoute(topic: String) = "wallet_about_detail/$topic"

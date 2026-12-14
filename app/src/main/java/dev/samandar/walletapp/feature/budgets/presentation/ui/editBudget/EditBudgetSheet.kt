@@ -4,16 +4,13 @@ import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -32,7 +29,7 @@ import dev.samandar.walletapp.feature.budgets.presentation.ui.BudgetViewModel
 import dev.samandar.walletapp.feature.budgets.presentation.ui.addBudget.BudgetFormContent
 import dev.samandar.walletapp.feature.budgets.presentation.ui.addBudget.CategorySelectionBottomSheet
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)

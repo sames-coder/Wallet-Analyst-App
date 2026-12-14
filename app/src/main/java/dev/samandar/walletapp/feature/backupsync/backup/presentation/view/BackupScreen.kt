@@ -42,7 +42,7 @@ import dev.samandar.walletapp.feature.backupsync.backup.presentation.viewmodel.B
 import dev.samandar.walletapp.feature.subscription.data.isPremium
 import dev.samandar.walletapp.feature.subscription.presentation.PaywallViewModel
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.CustomTopBar
+import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 
 @Composable
 fun BackupScreen(

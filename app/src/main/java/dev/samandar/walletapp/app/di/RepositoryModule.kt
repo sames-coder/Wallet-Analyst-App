@@ -26,6 +26,10 @@ import dev.samandar.walletapp.feature.notifications.data.platform.WorkManagerDai
 import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationRepository
 import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationSettingsRepository
 import dev.samandar.walletapp.feature.notifications.domain.scheduler.DailyReminderScheduler
+import dev.samandar.walletapp.feature.autopay.data.repository.AutoPayRepositoryImpl
+import dev.samandar.walletapp.feature.autopay.data.worker.AutoPayWorkScheduler
+import dev.samandar.walletapp.feature.autopay.domain.repository.AutoPayRepository
+import dev.samandar.walletapp.feature.autopay.domain.scheduler.AutoPayScheduler
 import javax.inject.Singleton
 
 @Module
@@ -88,5 +92,13 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindDailyReminderScheduler(impl: WorkManagerDailyReminderScheduler): DailyReminderScheduler
+
+    @Binds
+    @Singleton
+    abstract fun bindAutoPayRepository(impl: AutoPayRepositoryImpl): AutoPayRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAutoPayScheduler(impl: AutoPayWorkScheduler): AutoPayScheduler
 
 }

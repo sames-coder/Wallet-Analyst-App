@@ -14,6 +14,7 @@ import dev.samandar.walletapp.feature.dashboard.presentation.overview.statistics
 import dev.samandar.walletapp.feature.dashboard.presentation.overview.statistics.components.StatisticsChartCard
 import dev.samandar.walletapp.feature.dashboard.presentation.overview.statistics.components.StatisticsSummaryCards
 import dev.samandar.walletapp.feature.dashboard.presentation.overview.statistics.model.StatisticsPeriod
+import dev.samandar.walletapp.voice.ui.VoiceTestCard
 
 /** Dashboard statistics tab. It only composes pre-calculated state and delegates rendering. */
 @Composable
@@ -22,10 +23,11 @@ fun StatisticsTabContent(
     accentColor: Color,
     isBalanceHidden: Boolean,
     onFilterChange: (StatisticsPeriod) -> Unit,
+    onOpenSettings: () -> Unit = {},
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "statistics_chart") {
@@ -62,6 +64,11 @@ fun StatisticsTabContent(
                         isBalanceHidden = isBalanceHidden,
                     )
                 }
+            }
+        }
+        item(key = "voice_test_card") {
+            DashboardStaggeredIn(index = 3) {
+                VoiceTestCard(onOpenSettings = onOpenSettings)
             }
         }
     }

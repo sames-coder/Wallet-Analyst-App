@@ -43,7 +43,6 @@ import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountType
 import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.currency.AddAccountCurrencyManager
-import dev.samandar.walletapp.feature.settings.presentation.components.currency.CurrencyFlagBox
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

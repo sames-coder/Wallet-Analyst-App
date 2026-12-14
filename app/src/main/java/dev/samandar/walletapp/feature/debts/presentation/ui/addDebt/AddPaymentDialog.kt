@@ -2,6 +2,7 @@ package dev.samandar.walletapp.feature.debts.presentation.ui.addDebt
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.debts.domain.model.Debt
@@ -114,7 +115,7 @@ fun AddPaymentDialog(
                 color = MaterialTheme.colorScheme.surface,
                 shape = MaterialTheme.shapes.large,
             ) {
-                androidx.compose.foundation.layout.Row(modifier = Modifier.padding(16.dp)) {
+                Row(modifier = Modifier.padding(16.dp)) {
                     Icon(Icons.Default.Event, null, tint = typeColor)
                     Spacer(Modifier.width(12.dp))
                     Text(selectedDate.toFormattedDate(), style = MaterialTheme.walletTypography.body)

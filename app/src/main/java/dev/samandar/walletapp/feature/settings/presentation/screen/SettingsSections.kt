@@ -61,6 +61,13 @@ internal fun ApplicationSettingsSection(
         SettingsItemCard(
             items = listOf(
                 SettingsItemModel(
+                    title = stringResource(R.string.autopay_title),
+                    iconRes = R.drawable.ic_calendar,
+                    iconTint = accentColor,
+                    subtitle = stringResource(R.string.autopay_settings_subtitle),
+                    onClick = { navController.navigate(Screen.AutoPay.route) },
+                ),
+                SettingsItemModel(
                     title = stringResource(Strings.setting_choose_theme_title),
                     iconRes = R.drawable.setting_theme,
                     iconTint = accentColor,

@@ -27,5 +27,4 @@ data class CategoryExpenseUi(
     val name: String,
     val amount: Double,
     val iconResId: Int?,
-    val colorArgb: Long,
 )

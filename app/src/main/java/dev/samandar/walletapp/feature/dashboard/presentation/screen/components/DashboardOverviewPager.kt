@@ -26,6 +26,7 @@ internal fun DashboardOverviewPager(
     navController: NavController,
     onStatisticsPeriodChange: (StatisticsPeriod) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {},
 ) {
     HorizontalPager(
         state = pagerState,
@@ -38,6 +39,7 @@ internal fun DashboardOverviewPager(
                 accentColor = accentColor,
                 onFilterChange = onStatisticsPeriodChange,
                 isBalanceHidden = isBalanceHidden,
+                onOpenSettings = onOpenSettings
             )
 
             1 -> BudgetsTabContent(

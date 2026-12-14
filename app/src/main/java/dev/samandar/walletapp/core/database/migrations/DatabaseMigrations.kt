@@ -627,7 +627,54 @@ object DatabaseMigrations {
         }
     }
 
+    /** Adds AutoPay templates and the idempotency link on generated ledger entries. */
+    val MIGRATION_21_22 = object : Migration(21, 22) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS auto_payments (
+                    id TEXT NOT NULL PRIMARY KEY,
+                    userId TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    amount_minor_units INTEGER NOT NULL,
+                    amount_scale INTEGER NOT NULL,
+                    amount_currency_code TEXT NOT NULL,
+                    categoryId TEXT NOT NULL,
+                    accountId TEXT NOT NULL,
+                    note TEXT,
+                    schedule TEXT NOT NULL,
+                    dayOfWeek INTEGER,
+                    dayOfMonth INTEGER,
+                    hourOfDay INTEGER NOT NULL,
+                    minute INTEGER NOT NULL,
+                    timeZoneId TEXT NOT NULL,
+                    startAt INTEGER NOT NULL,
+                    nextRunAt INTEGER NOT NULL,
+                    isEnabled INTEGER NOT NULL,
+                    createdAt INTEGER NOT NULL,
+                    lastUpdatedAt INTEGER NOT NULL,
+                    isSynced INTEGER NOT NULL,
+                    isDeleted INTEGER NOT NULL,
+                    FOREIGN KEY(accountId) REFERENCES accounts(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_auto_payments_accountId ON auto_payments(accountId)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_auto_payments_categoryId ON auto_payments(categoryId)")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_auto_payments_isEnabled_isDeleted_nextRunAt " +
+                    "ON auto_payments(isEnabled, isDeleted, nextRunAt)",
+            )
+            db.execSQL("ALTER TABLE transactions ADD COLUMN autoPayId TEXT")
+            db.execSQL("ALTER TABLE transactions ADD COLUMN autoPayOccurrenceKey TEXT")
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS index_transactions_autoPayId_autoPayOccurrenceKey " +
+                    "ON transactions(autoPayId, autoPayOccurrenceKey)",
+            )
+        }
+    }
+
     fun getAllMigrations(): Array<Migration> {
-        return arrayOf(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6,MIGRATION_6_7,MIGRATION_7_8,MIGRATION_8_9,MIGRATION_10_11,MIGRATION_11_12,MIGRATION_12_13,MIGRATION_13_14,MIGRATION_14_15,MIGRATION_15_16,MIGRATION_16_17,MIGRATION_17_18,MIGRATION_18_19,MIGRATION_19_20,MIGRATION_20_21)
+        return arrayOf(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5,MIGRATION_5_6,MIGRATION_6_7,MIGRATION_7_8,MIGRATION_8_9,MIGRATION_10_11,MIGRATION_11_12,MIGRATION_12_13,MIGRATION_13_14,MIGRATION_14_15,MIGRATION_15_16,MIGRATION_16_17,MIGRATION_17_18,MIGRATION_18_19,MIGRATION_19_20,MIGRATION_20_21,MIGRATION_21_22)
     }
 }

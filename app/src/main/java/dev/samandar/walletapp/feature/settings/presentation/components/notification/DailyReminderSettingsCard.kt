@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.samandar.walletapp.R
+import dev.samandar.walletapp.core.designsystem.components.CompactSwitch
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.notifications.domain.model.DailyReminderSettings
 import java.util.Locale
@@ -96,17 +97,17 @@ fun DailyReminderSettingsCard(
                     Text(
                         text = stringResource(R.string.daily_reminder_title),
                         style = MaterialTheme.walletTypography.title,
-                        color = MaterialTheme.colorScheme.onTertiary,
+                        color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     )
                     Text(
                         text = stringResource(R.string.daily_reminder_body),
-                        style = MaterialTheme.walletTypography.body,
-                        color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.58f),
+                        style = MaterialTheme.walletTypography.label,
+                        color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.5f),
                         maxLines = 2,
-                        lineHeight = 16.sp
+                        lineHeight = 12.sp
                     )
                 }
-                Switch(
+                CompactSwitch(
                     checked = settings.enabled,
                     onCheckedChange = { enabled ->
                         if (enabled && !context.hasNotificationPermission()) {
@@ -115,13 +116,7 @@ fun DailyReminderSettingsCard(
                             onSettingsChange(settings.copy(enabled = enabled))
                         }
                     },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = accentColor,
-                        uncheckedThumbColor = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.52f),
-                        uncheckedTrackColor = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.12f),
-                        uncheckedBorderColor = Color.Transparent,
-                    ),
+                    accentColor = accentColor
                 )
             }
 

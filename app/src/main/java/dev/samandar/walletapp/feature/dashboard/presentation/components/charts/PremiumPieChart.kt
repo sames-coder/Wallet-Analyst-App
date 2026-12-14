@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -38,24 +40,36 @@ import dev.samandar.walletapp.feature.statistics.presentation.viewmodel.Category
 fun PremiumPieChart(
     data: List<CategoryData>,
     totalAmount: Double,
+    accentColor: Color,
     modifier: Modifier = Modifier,
     chartHeight: Dp = 200.dp,
 ) {
     if (data.isEmpty() || totalAmount <= 0.0) return
 
-    val sortedList = remember(data) { data.sortedByDescending { it.amount } }
+    val slices = remember(data, accentColor) {
+        data.sortedByDescending { it.amount }
+            .mapIndexed { index, category ->
+                PieCategorySlice(
+                    category = category,
+                    color = accentColor.pieSliceColor(
+                        rank = index,
+                        totalCount = data.size,
+                    ),
+                )
+            }
+    }
 
-    var selectedCategory by remember { mutableStateOf<CategoryData?>(null) }
+    var selectedSlice by remember { mutableStateOf<PieCategorySlice?>(null) }
 
-    LaunchedEffect(data) { selectedCategory = null }
+    LaunchedEffect(data, accentColor) { selectedSlice = null }
 
-    val processedEntries = sortedList.map { item ->
-        val percentage = (item.amount / totalAmount) * 100
-        val translatedName = getTranslatedName(item.categoryName).toString()
+    val processedEntries = slices.map { slice ->
+        val percentage = (slice.category.amount / totalAmount) * 100
+        val translatedName = getTranslatedName(slice.category.categoryName).toString()
         val label = if (percentage > 1.0) "$translatedName\n%.1f%%".format(percentage) else ""
 
-        PieEntry(item.amount.toFloat(), label).apply {
-            this.data = item
+        PieEntry(slice.category.amount.toFloat(), label).apply {
+            this.data = slice
         }
     }
 
@@ -89,11 +103,11 @@ fun PremiumPieChart(
                                     h: com.github.mikephil.charting.highlight.Highlight?,
                                 ) {
                                     // Entry ichidagi ma'lumotni darhol olyapmiz
-                                    selectedCategory = e?.data as? CategoryData
+                                    selectedSlice = e?.data as? PieCategorySlice
                                 }
 
                                 override fun onNothingSelected() {
-                                    selectedCategory = null
+                                    selectedSlice = null
                                 }
                             }
                         )
@@ -108,7 +122,7 @@ fun PremiumPieChart(
                 },
                 update = { chart ->
                     val ds = PieDataSet(processedEntries, "").apply {
-                        colors = sortedList.map { it.color.toArgb() }
+                        colors = slices.map { it.color.toArgb() }
                         sliceSpace = 2f
 
                         // Kattalashish effekti (Selection Shift)
@@ -125,11 +139,12 @@ fun PremiumPieChart(
                     chart.legend.isEnabled = false
                     chart.setExtraOffsets(45f, 0f, 45f, 0f)
 
-                    if (chart.data?.dataSetCount != 1 || chart.data?.entryCount != processedEntries.size) {
+                    if (chart.tag != slices) {
                         chart.data = PieData(ds)
                         chart.highlightValues(null)
-                        chart.invalidate()
+                        chart.tag = slices
                     }
+                    chart.invalidate()
                 }
             )
 
@@ -138,18 +153,28 @@ fun PremiumPieChart(
                 contentAlignment = Alignment.TopEnd
             ) {
                 this@Column.AnimatedVisibility(
-                    visible = selectedCategory != null,
+                    visible = selectedSlice != null,
                     enter = fadeIn() + scaleIn(initialScale = 0.8f),
                     exit = fadeOut() + scaleOut(targetScale = 0.8f)
                 ) {
-                    selectedCategory?.let { CompactSelectionCard(it, totalAmount) }
+                    selectedSlice?.let { slice ->
+                        CompactSelectionCard(
+                            category = slice.category,
+                            categoryColor = slice.color,
+                            total = totalAmount,
+                        )
+                    }
                 }
             }
         }
     }
 }
 @Composable
-fun CompactSelectionCard(category: CategoryData, total: Double) {
+fun CompactSelectionCard(
+    category: CategoryData,
+    categoryColor: Color,
+    total: Double,
+) {
     val context = LocalContext.current
     val safeIconResId = remember(context, category.iconResId) {
         getSafeIconId(context, category.iconResId ?: R.drawable.default_category)
@@ -160,7 +185,7 @@ fun CompactSelectionCard(category: CategoryData, total: Double) {
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
         tonalElevation = 6.dp,
-        border = BorderStroke(1.dp, category.color.copy(alpha = 0.4f)),
+        border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.4f)),
         modifier = Modifier.wrapContentWidth()
     ) {
         Row(
@@ -171,13 +196,13 @@ fun CompactSelectionCard(category: CategoryData, total: Double) {
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .background(category.color.copy(alpha = 0.15f), CircleShape),
+                    .background(categoryColor.copy(alpha = 0.15f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = safeIconResId),
                     contentDescription = null,
-                    tint = category.color,
+                    tint = categoryColor,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -198,8 +223,28 @@ fun CompactSelectionCard(category: CategoryData, total: Double) {
             Text(
                 text = "%.0f%%".format(percentage),
                 style = MaterialTheme.walletTypography.label.copy(fontWeight = FontWeight.Black),
-                color = category.color
+                color = categoryColor
             )
         }
     }
+}
+
+private data class PieCategorySlice(
+    val category: CategoryData,
+    val color: Color,
+)
+
+/**
+ * Pie ichida hamma kategoriya bitta accent oilasidan bo'ladi.
+ * Eng katta ulush sof accent, qolganlari esa tartib bo'yicha ochroq tus oladi.
+ */
+private fun Color.pieSliceColor(
+    rank: Int,
+    totalCount: Int,
+): Color {
+    if (rank == 0 || totalCount <= 1) return this
+
+    val rankProgress = rank.toFloat() / (totalCount - 1).toFloat()
+    val lightness = 0.12f + (rankProgress * 0.42f)
+    return lerp(this, Color.White, lightness)
 }

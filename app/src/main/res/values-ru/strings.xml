@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="autopay_title">Автоплатежи</string>
+    <string name="autopay_add">Добавить автоплатеж</string>
+    <string name="autopay_edit">Изменить автоплатеж</string>
+    <string name="autopay_settings_subtitle">Планирование регулярных расходов</string>
+    <string name="autopay_intro_title">Регулярные расходы под контролем</string>
+    <string name="autopay_intro_body">Платежи в срок автоматически добавляются в историю операций.</string>
+    <string name="autopay_editor_description">Выберите сумму, счет и категорию. Платеж будет автоматически добавлен в выбранное время.</string>
+    <string name="autopay_empty_title">Автоплатежей пока нет</string>
+    <string name="autopay_empty_body">Создайте повтор для аренды, подписки или другого регулярного расхода.</string>
+    <string name="autopay_name_label">Название платежа</string>
+    <string name="autopay_amount_label">Сумма</string>
+    <string name="autopay_account_label">С какого счета</string>
+    <string name="autopay_category_label">Категория расхода</string>
+    <string name="autopay_repeat_label">Повтор</string>
+    <string name="autopay_note_label">Комментарий (необязательно)</string>
+    <string name="autopay_execution_time">Время первого платежа</string>
+    <string name="autopay_change_time">Изменить</string>
+    <string name="autopay_create_from_transaction">Повторять этот расход</string>
+    <string name="autopay_create_from_transaction_hint">Сохраните операцию сейчас и запланируйте следующие.</string>
+    <string name="autopay_schedule_daily">Ежедневно</string>
+    <string name="autopay_schedule_weekdays">По будням</string>
+    <string name="autopay_schedule_weekly">Еженедельно</string>
+    <string name="autopay_schedule_monthly">Ежемесячно</string>
+    <string name="autopay_next_run">Следующий: %1$s</string>
+    <string name="autopay_unavailable_account">Счет недоступен</string>
+    <string name="autopay_unavailable_category">Категория недоступна</string>
+    <string name="autopay_delete_title">Удалить автоплатеж?</string>
+    <string name="autopay_delete_body">%1$s больше не будет выполняться. Прошлые операции сохранятся в истории.</string>
+    <string name="autopay_more_actions">Другие действия</string>
+    <string name="autopay_delete_action">Удалить</string>
+    <string name="notifications_autopay">Автоплатежи</string>
+    <string name="autopay_notification_completed_title">Автоплатеж выполнен</string>
+    <string name="autopay_notification_completed_body">%1$s добавлен в операции.</string>
+    <string name="autopay_notification_skipped_title">Автоплатеж пропущен</string>
+    <string name="autopay_notification_skipped_body">%1$s пропущен: недостаточно средств на счете.</string>
+    <string name="autopay_notification_disabled_title">Автоплатеж приостановлен</string>
+    <string name="autopay_notification_disabled_body">%1$s приостановлен: счет или категория недоступны.</string>
     // title (topbar title)
     <string name="title_home">Главная</string>
     <string name="title_account" translatable="false">Мои Счета</string>
@@ -228,7 +265,7 @@
     <string name="action_sort">Сортировка</string>
     <string name="unknown_category">Неизвестно</string>
     <string name="action_back">Назад</string>
-    <string name="statistics">СТАТИСТИКА</string>
+    <string name="statistics">Статистика</string>
     <string name="total_income">Общий доход</string>
     <string name="total_expense">Общий расход</string>
     <string name="max_expense">Самый большой расход</string>
@@ -892,8 +929,15 @@
     <string name="notifications_debts">Долги</string>
     <string name="notifications_mark_all_read">Прочитать все</string>
     <string name="notifications_archive_read">Архивировать прочитанные</string>
-    <string name="notifications_empty_title">Новых уведомлений нет</string>
-    <string name="notifications_empty_description">Здесь появятся обновления бюджета, долгов и приложения.</string>
+    <string name="notifications_empty_title">Уведомлений пока нет</string>
+    <string name="notifications_empty_description">Здесь появятся новости приложения и уведомления о кошельке.</string>
+    <string name="notifications_filter_empty_title">В этой категории нет уведомлений</string>
+    <string name="notifications_filter_empty_description">Здесь появятся новые уведомления этой категории.</string>
+    <string name="notifications_archive_empty_title">Архив пока пуст</string>
+    <string name="notifications_archive_empty_description">Прочитанные уведомления можно архивировать через меню уведомлений.</string>
+    <string name="notifications_actions">Действия с уведомлениями</string>
+    <string name="notifications_unread_status">Не прочитано</string>
+    <string name="notifications_mark_read">Отметить как прочитанное</string>
     <string name="daily_reminder_title">Ежедневное напоминание</string>
     <string name="daily_reminder_body">Обновите кошелек и добавьте сегодняшние операции.</string>
     <string name="daily_reminder_description">Напомнит в 18:00, если сегодня нет операций.</string>
@@ -906,6 +950,7 @@
     <string name="notifications_unread_count">Непрочитанных уведомлений: %1$d</string>
     <string name="notifications_archive_title">Архив</string>
     <string name="notifications_delete_archived">Удалить уведомление из архива</string>
+    <string name="notifications_delete_archived_description">Это уведомление будет удалено из архива без возможности восстановления.</string>
     <string name="notification_app_update_available_title">Доступно обновление Wallet Analyst</string>
     <string name="notification_app_update_available_body">Обновите приложение, чтобы получить последние улучшения и исправления.</string>
     <string name="notification_budget_warning_title">Лимит бюджета близок</string>
@@ -1055,4 +1100,36 @@
     <string name="about_overview_capabilities_title">Все возможности приложения</string>
     <string name="about_overview_show_description">Показать описание</string>
     <string name="about_overview_hide_description">Скрыть описание</string>
+
+    <string name="filter_custom">Диапазон дат</string>
+    <string name="voice_speech_idle">Готово к прослушиванию</string>
+    <string name="voice_speech_starting">Запуск распознавания речи…</string>
+    <string name="voice_speech_listening">Слушаю</string>
+    <string name="voice_speech_hearing">Речь обнаружена</string>
+    <string name="voice_speech_processing">Преобразование речи в текст…</string>
+    <string name="voice_speech_ready">Текст готов</string>
+    <string name="voice_speech_not_recognized">Речь не распознана. Попробуйте ещё раз.</string>
+    <string name="voice_speech_unavailable">На этом устройстве распознавание речи недоступно.</string>
+    <string name="voice_speech_error">Не удалось запустить распознавание речи.</string>
+    <string name="voice_speech_permission">Требуется разрешение на использование микрофона.</string>
+    <string name="voice_speech_network_error">Ошибка сети распознавания речи.</string>
+    <string name="voice_speech_busy">Распознавание речи занято. Попробуйте чуть позже.</string>
+    <string name="voice_speech_stopped">Прослушивание остановлено</string>
+    <string name="voice_ai_not_checked">Модель ИИ ещё не проверена.</string>
+    <string name="voice_ai_loading">Проверка и запуск модели ИИ…</string>
+    <string name="voice_ai_ready">Модель ИИ готова.</string>
+    <string name="voice_ai_model_missing">Модель ИИ не установлена на этом устройстве.</string>
+    <string name="voice_ai_model_error">Не удалось запустить модель ИИ.</string>
+    <string name="voice_ai_processing">Распознаю команду…</string>
+    <string name="voice_ai_command_done">Команда распознана.</string>
+    <string name="voice_ai_not_understood">Команда неясна. Попробуйте сказать иначе.</string>
+    <string name="voice_command_settings">Открываю настройки</string>
+    <string name="voice_command_dark">Тёмная тема включена</string>
+    <string name="voice_command_light">Светлая тема включена</string>
+    <string name="voice_command_system">Включена системная тема</string>
+    <string name="voice_transcript_live">Текущий текст</string>
+    <string name="voice_transcript_final">Распознанный текст</string>
+    <string name="voice_transcript_empty">Распознанная речь появится здесь</string>
+    <string name="voice_start">Начать говорить</string>
+    <string name="voice_stop">Остановить прослушивание</string>
 </resources>

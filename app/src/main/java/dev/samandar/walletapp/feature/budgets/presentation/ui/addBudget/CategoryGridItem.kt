@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
+import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.helper.getSafeIconId
 
@@ -43,7 +44,7 @@ fun OptimalCategoryGridItem(
     onCategoryClick: () -> Unit
 ) {
     val categoryName = getTranslatedName(category.name)
-    val customCategoryColor: Color = Color(category.colorArgb)
+    val customCategoryColor = LocalPremiumColors.current.accent
 
     val selectedContainerColor = customCategoryColor.copy(0.1f)
 

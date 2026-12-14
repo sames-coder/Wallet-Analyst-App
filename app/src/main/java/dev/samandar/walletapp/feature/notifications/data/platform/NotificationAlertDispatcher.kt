@@ -25,6 +25,7 @@ class NotificationAlertDispatcher @Inject constructor(
         title: String,
         body: String,
         deduplicationKey: String,
+        publishToDevice: Boolean = true,
     ) {
         if (notificationRepository.existsWithDeduplicationKey(deduplicationKey)) return
 
@@ -39,7 +40,7 @@ class NotificationAlertDispatcher @Inject constructor(
                 deduplicationKey = deduplicationKey,
             )
         )
-        if (canPostNotifications()) {
+        if (publishToDevice && canPostNotifications()) {
             notificationPublisher.publishAlert(
                 notificationId = deduplicationKey.hashCode().and(0x7fffffff),
                 title = title,

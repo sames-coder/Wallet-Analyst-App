@@ -1,29 +1,32 @@
 package dev.samandar.walletapp.feature.dashboard.presentation.components.topbar
 
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -36,11 +39,13 @@ import coil.compose.AsyncImage
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.topbar.topbars.topbarScreen.PremiumButton
+import dev.samandar.walletapp.core.designsystem.components.rememberWinterSeasonState
+import dev.samandar.walletapp.core.designsystem.components.topbar.PremiumButton
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.backupsync.auth.presentation.AuthViewModel
 import dev.samandar.walletapp.feature.notifications.presentation.viewmodel.NotificationViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeTopBar(
@@ -51,7 +56,9 @@ fun HomeTopBar(
     notificationViewModel: NotificationViewModel = hiltViewModel(),
 ) {
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
-    val unreadNotificationCount by notificationViewModel.unreadCount.collectAsStateWithLifecycle(initialValue = 0)
+    val unreadNotificationCount by notificationViewModel.unreadCount.collectAsStateWithLifecycle(
+        initialValue = 0
+    )
 
     TopAppBar(
         title = {
@@ -74,6 +81,7 @@ fun HomeTopBar(
             UnreadNotificationAction(
                 unreadCount = unreadNotificationCount,
                 onClick = { navController.navigate(Screen.Notifications.route) },
+                accentColor = accentColor
             )
             PremiumButton(
                 onClick = { navController.navigate(Screen.ExpenseList.route) },
@@ -98,6 +106,7 @@ fun HomeTopBar(
 private fun UnreadNotificationAction(
     unreadCount: Int,
     onClick: () -> Unit,
+    accentColor: Color, // Topbar fon rangini badge chegarasi uchun qabul qilamiz
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -107,29 +116,46 @@ private fun UnreadNotificationAction(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
+        // Notification ikonchasi
         Icon(
             painter = painterResource(R.drawable.ic_notification),
             contentDescription = stringResource(R.string.notifications_title),
             tint = Color.White,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(27.dp),
         )
+
+        // Unread Count Badge (Ixcham va to'g'ri joylashgan)
         if (unreadCount > 0) {
-            Text(
-                text = if (unreadCount > 9) "9+" else unreadCount.toString(),
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 1.dp, y = (-1).dp)
+                    .offset(
+                        x = (-3).dp,
+                        y = 3.dp
+                    ) // Ikonkaning aynan o'ng yuqori qismiga joylashadi
                     .background(Color(0xFFDC2626), CircleShape)
-                    .border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
-                color = Color.White,
-                style = MaterialTheme.walletTypography.label,
-                maxLines = 1,
-            )
+                    .border(
+                        1.dp,
+                        accentColor,
+                        CircleShape
+                    ) // Badge atrofidagi hoshiya topbar foniga moslashadi
+                    .defaultMinSize(minWidth = 16.dp, minHeight = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (unreadCount > 99) "99+" else unreadCount.toString(),
+                    modifier = Modifier.padding(horizontal = 3.dp, vertical = 0.5.dp),
+                    color = Color.White,
+                    style = MaterialTheme.walletTypography.label,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
 
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun AccountAvatarAction(
     onClick: () -> Unit,
@@ -138,29 +164,52 @@ private fun AccountAvatarAction(
     modifier: Modifier = Modifier,
 ) {
     val resolvedPhotoUrl = photoUrl?.takeIf { it.isNotBlank() }
+    val isWinterSeason by rememberWinterSeasonState()
 
+    // 1. Touch target doim 40.dp va markazlashgan — avatar hech qachon siljimaydi
     Box(
         modifier = modifier
-            .size(32.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = if (isSignedIn) 0.18f else 0.14f))
-            .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+            .size(40.dp)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (isSignedIn && resolvedPhotoUrl != null) {
-            AsyncImage(
-                model = resolvedPhotoUrl,
-                contentDescription = stringResource(Strings.title_settings),
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Filled.Person,
-                contentDescription = stringResource(Strings.title_settings),
-                tint = Color.White,
-                modifier = Modifier.size(22.dp),
+        // 2. Asosiy 32.dp dumaloq avatar (qat'iy markazda)
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (isSignedIn) 0.18f else 0.14f))
+                .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isSignedIn && resolvedPhotoUrl != null) {
+                AsyncImage(
+                    model = resolvedPhotoUrl,
+                    contentDescription = stringResource(Strings.title_settings),
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.Person,
+                    contentDescription = stringResource(Strings.title_settings),
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+
+        // 3. Santa shapkasi: faqat 1-dekabr 00:00 dan 1-fevral 00:00 gacha ko'rinadi
+        if (isWinterSeason) {
+            Image(
+                painter = painterResource(R.drawable.santa_hat2),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .requiredSize(40.dp)
+                    .offset(x = (-4).dp, y = (-11).dp)
+                    .rotate(-2f),
+                contentScale = ContentScale.Fit,
             )
         }
     }

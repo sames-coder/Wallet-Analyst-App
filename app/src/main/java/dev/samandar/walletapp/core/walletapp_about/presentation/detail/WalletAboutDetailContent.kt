@@ -31,7 +31,7 @@ fun WalletAboutDetailContent(
 ) {
     CompositionLocalProvider(
         LocalOverscrollConfiguration provides null
-    ){
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,6 +78,5 @@ fun WalletAboutDetailContent(
                 }
             }
         }
-
     }
 }

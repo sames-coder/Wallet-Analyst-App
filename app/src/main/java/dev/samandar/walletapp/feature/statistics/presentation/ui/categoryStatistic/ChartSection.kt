@@ -18,16 +18,24 @@ import dev.samandar.walletapp.R
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.helper.getSafeIconId
 import dev.samandar.walletapp.core.common.formatAmountWithCurrency
 import dev.samandar.walletapp.feature.statistics.presentation.viewmodel.CategoryData
+import dev.samandar.walletapp.feature.transactions.domain.model.TransactionType
+import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
+import kotlin.math.abs
 
+import kotlin.math.abs
 
 @Composable
 fun CategoryStatItem(
     category: CategoryData,
     total: Double,
+    selectedTab: TransactionType,
     showDivider: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-    val percent = if (total > 0) (category.amount / total * 100).toInt() else 0
+    val percent = if (total > 0.0) (category.amount / total * 100).toInt() else 0
+    val isExpense = selectedTab == TransactionType.EXPENSE
+    val sign = if (isExpense) "-" else "+"
+    val formattedCategoryAmount = formatAmountWithCurrency(abs(category.amount))
 
     Column(
         modifier = Modifier
@@ -56,7 +64,7 @@ fun CategoryStatItem(
                     if (id > 0) {
                         getSafeIconId(context, id)
                     } else {
-                        R.drawable.card_default_icon // Default ikonka
+                        R.drawable.card_default_icon
                     }
                 }
                 Icon(
@@ -74,7 +82,7 @@ fun CategoryStatItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = category.categoryName,
+                    text = getTranslatedName(category.categoryName).toString(),
                     color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
@@ -98,8 +106,9 @@ fun CategoryStatItem(
                     )
                 }
             }
+
             Text(
-                text = formatAmountWithCurrency(category.amount),
+                text = "$sign$formattedCategoryAmount",
                 color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,

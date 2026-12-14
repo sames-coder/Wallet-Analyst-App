@@ -23,6 +23,8 @@ import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountEntity
         // Budget aggregation filters by these three values on every dashboard refresh.
         Index(value = ["categoryId", "type", "date"]),
         Index(value = ["type", "original_amount_currency_code", "date", "original_amount_minor_units"]),
+        // Startup processing and WorkManager can reach the same scheduled occurrence.
+        Index(value = ["autoPayId", "autoPayOccurrenceKey"], unique = true),
     ]
 )
 data class TransactionEntity(
@@ -42,6 +44,8 @@ data class TransactionEntity(
     val note: String? = null,
     val date: Long,
     val originalUrl: String? = null,
+    val autoPayId: String? = null,
+    val autoPayOccurrenceKey: String? = null,
 
     // 🔥 Sinxronizatsiya uchun yangi flaglar
     val isSynced: Boolean = false,                 // Bulutga yuklandimi?

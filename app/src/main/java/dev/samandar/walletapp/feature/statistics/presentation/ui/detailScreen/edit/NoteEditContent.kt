@@ -23,7 +23,7 @@ fun NoteEditContent(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
-    var text by remember { mutableStateOf(initialNote ?: "") }
+    var text by remember(initialNote) { mutableStateOf(initialNote.orEmpty()) }
     val isChanged = text.trim() != (initialNote ?: "").trim()
     val maxLength = 200
 

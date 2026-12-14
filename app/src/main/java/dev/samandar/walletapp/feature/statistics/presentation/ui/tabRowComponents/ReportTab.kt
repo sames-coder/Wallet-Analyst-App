@@ -35,6 +35,7 @@ import dev.samandar.walletapp.feature.transactions.domain.model.TransactionType
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.categories.getTranslatedName
 import dev.samandar.walletapp.feature.settings.data.preferences.currency.CurrencyManager
 import dev.samandar.walletapp.core.common.formatAmountWithCurrency
+import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import java.text.SimpleDateFormat
 import java.util.*
 val activeCurrency by CurrencyManager.currentCurrency
@@ -134,6 +135,7 @@ fun DetailedCategorySection(
     val totalBalance = remember { transactions.sumOf { it.amount } }
     var expanded by remember { mutableStateOf(false) }
     val categoryName = getTranslatedName(category.name)
+    val accentColor = LocalPremiumColors.current.accent
 
 
     Column(
@@ -153,13 +155,13 @@ fun DetailedCategorySection(
                 modifier = Modifier
                     .size(35.dp)
                     .clip(shape = CircleShape)
-                    .background(Color(category.colorArgb).copy(0.1f)),
+                    .background(accentColor.copy(0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = category.iconResId ?: 0),
                     contentDescription = category.name,
-                    tint = Color(category.colorArgb),
+                    tint = accentColor,
                     modifier = Modifier.size(20.dp)
                 )
             }

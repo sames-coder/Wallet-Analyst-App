@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
-import dev.samandar.walletapp.core.designsystem.components.BaseBottomSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.feature.scanner.presentation.qr.ScannerViewModel
 import java.io.File
 

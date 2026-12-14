@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.settings.presentation.model.SettingsItemModel
 import dev.samandar.walletapp.feature.subscription.uicomponents.PremiumProBadge
@@ -87,7 +88,7 @@ fun SettingsItem(
                 Text(
                     text = item.title,
                     style = MaterialTheme.walletTypography.title,
-                    color = MaterialTheme.colorScheme.onTertiary,
+                    color = MaterialTheme.colorScheme.onTertiary.copy(0.8f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -100,10 +101,11 @@ fun SettingsItem(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.walletTypography.body,
-                    color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.56f),
+                    style = MaterialTheme.walletTypography.label,
+                    color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.5f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    lineHeight = 12.sp
                 )
             }
         }

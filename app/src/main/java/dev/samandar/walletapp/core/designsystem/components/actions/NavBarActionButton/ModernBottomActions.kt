@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -57,12 +56,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.samandar.walletapp.R
+import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.AliveFab
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.common.Strings
 
@@ -75,7 +73,7 @@ fun ModernBottomActions(
     listState: LazyListState? = null,
     onNavigate: (String) -> Unit,
     onFabClick: () -> Unit,
-    onHistoryClick: () -> Unit
+    showContextAction: Boolean,
 ) {
     var isEntered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { isEntered = true }
@@ -150,9 +148,9 @@ fun ModernBottomActions(
             .background(
                 brush = Brush.verticalGradient(
                     0.1f to Color.Transparent,
-                    0.3f to MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                    0.6f to MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.98f),
-                    1.0f to MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.99f)
+                    0.3f to MaterialTheme.colorScheme.background.copy(alpha = 0.8f),
+                    0.6f to MaterialTheme.colorScheme.background.copy(alpha = 0.98f),
+                    1.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.99f)
                 )
             )
             .navigationBarsPadding()
@@ -160,41 +158,29 @@ fun ModernBottomActions(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            /*Box(modifier = Modifier.size(56.dp)) {
-                AliveFab(
-                    painter = painterResource(id = R.drawable.history_ic),
-                    onClick = {
-                        triggerVibration()
-                        onHistoryClick()
-                    },
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    effect = false,
-                    glass = true,
-                    iconColor = MaterialTheme.colorScheme.onTertiary
-                )
-            }*/
-
-            // DYNAMIC TAB ACTION BUTTON
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp)
-            ) {
-                GlassActionButton(
-                    title = buttonTitle,
-                    shape = glassShape,
-                    onClick = {
-                        triggerVibration()
-                        onNavigate(targetRoute)
-                    }
-                )
+            if (showContextAction) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                ) {
+                    GlassActionButton(
+                        title = buttonTitle,
+                        shape = glassShape,
+                        onClick = {
+                            triggerVibration()
+                            onNavigate(targetRoute)
+                        },
+                    )
+                }
+                Spacer(modifier = Modifier.width(14.dp))
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
-
-            // FAB BLOCK
             Box(modifier = Modifier.size(56.dp)) {
                 AliveFab(
                     icon = Icons.Default.Add,
