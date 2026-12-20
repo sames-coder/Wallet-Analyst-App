@@ -36,10 +36,10 @@ import androidx.navigation.NavController
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.FabActionButton
 import dev.samandar.walletapp.core.designsystem.components.emptystate.EmptyStateScreen
-import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.AliveFab
+import dev.samandar.walletapp.core.designsystem.components.buttons.PremiumButton
 import dev.samandar.walletapp.core.designsystem.components.topbar.HistoryCustomTopBar
-import dev.samandar.walletapp.core.designsystem.components.topbar.PremiumButton
 import dev.samandar.walletapp.feature.statistics.presentation.ui.historyTransactions.components.HistoryDateHeader
 import dev.samandar.walletapp.feature.statistics.presentation.ui.historyTransactions.components.HistoryPeriodMenu
 import dev.samandar.walletapp.feature.statistics.presentation.ui.historyTransactions.components.HistorySummaryCard
@@ -103,9 +103,8 @@ fun HistoryTransactionsScreen(
         },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         floatingActionButton = {
-            AliveFab(
+            FabActionButton(
                 icon = Icons.Filled.Add,
-                color = accentColor,
                 onClick = { navController.navigate(Screen.addTransaction.route) },
             )
         },

@@ -3,9 +3,12 @@ package dev.samandar.walletapp.core.designsystem.theme
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -16,9 +19,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
-import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
-import dev.samandar.walletapp.core.designsystem.theme.WalletTheme
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF4759C1),
@@ -72,7 +74,6 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE2E6EA),
 )
 
-
 @SuppressLint("LocalContextConfigurationRead")
 @Composable
 fun isNightModeActive(): Boolean {
@@ -87,10 +88,6 @@ fun isNightModeActive(): Boolean {
         else -> isSystemDark
     }
 }
-
-
-
-
 
 @Composable
 fun WalletAppTheme(
@@ -113,28 +110,16 @@ fun WalletAppTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-    // Material komponentlari ham foydalanuvchi tanlagan accent bilan ishlashi shart.
     val colorScheme = baseColorScheme.copy(primary = selectedAccent)
 
     WalletTheme(
         selectedAccent = selectedAccent,
-        isDark = darkTheme
+        isDark = darkTheme,
     ) {
-        val systemUiController = rememberSystemUiController()
-
-        SideEffect {
-            systemUiController.setStatusBarColor(
-                color = colorScheme.background,
-                darkIcons = !darkTheme
-            )
-        }
-
         MaterialTheme(
             colorScheme = colorScheme,
             typography = WalletMaterialTypography,
         ) {
-            // Any plain Text that does not need hierarchy explicitly inherits the only sensible
-            // application default instead of Compose's library default.
             CompositionLocalProvider(LocalTextStyle provides DefaultWalletTypography.body) {
                 content()
             }

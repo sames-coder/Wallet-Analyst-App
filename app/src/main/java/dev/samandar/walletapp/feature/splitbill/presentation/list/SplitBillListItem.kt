@@ -31,7 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.topbar.PremiumButton
+import dev.samandar.walletapp.core.designsystem.components.buttons.PremiumButton
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.splitbill.domain.model.SplitBill
 import java.text.DateFormat

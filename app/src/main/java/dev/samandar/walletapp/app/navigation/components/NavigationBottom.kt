@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,16 +40,17 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.samandar.walletapp.app.navigation.Screen
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.DashboardScreen
 import dev.samandar.walletapp.core.designsystem.components.drawer.DrawerBody
-import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.snackbar.ModernSnackbar
+import dev.samandar.walletapp.core.designsystem.liquid_glass.component.LocalTopBarBackdrop
 import dev.samandar.walletapp.feature.dashboard.presentation.components.topbar.HomeTopBar
-import dev.samandar.walletapp.feature.dashboard.presentation.components.winter.SnowfallConfig
-import dev.samandar.walletapp.feature.dashboard.presentation.components.winter.SnowfallLayer
+import dev.samandar.walletapp.feature.dashboard.presentation.screen.DashboardScreen
+import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.snackbar.ModernSnackbar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -83,7 +85,7 @@ fun Navigation(
                     snackbarHostState.currentSnackbarData?.dismiss()
                     snackbarHostState.showSnackbar(
                         message = message,
-                        duration = SnackbarDuration.Short
+                        duration = SnackbarDuration.Short,
                     )
                 }
             } catch (e: Exception) {
@@ -110,6 +112,10 @@ fun Navigation(
         }
     }
 
+    val localLayerBackdrop = rememberLayerBackdrop()
+    val providedBackdrop = LocalTopBarBackdrop.current as? LayerBackdrop
+    val targetBackdrop = providedBackdrop ?: localLayerBackdrop
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = drawerState.isOpen,
@@ -125,50 +131,53 @@ fun Navigation(
                     currentRoute = currentRoute,
                     onDrawerClose = { scope.launch { drawerState.close() } },
                     onNavigate = onNavigate,
-                    accentColor = accentColor
+                    accentColor = accentColor,
                 )
             }
-        }
+        },
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Scaffold(
-                containerColor = Color.Transparent,
-                topBar = {
-                    HomeTopBar(
-                        onMenuClick = { scope.launch { drawerState.open() } },
-                        navController = navController,
-                        accentColor = accentColor
-                    )
-                },
-            ) { paddingValues ->
+        CompositionLocalProvider(LocalTopBarBackdrop provides targetBackdrop) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    topBar = {
+                        HomeTopBar(
+                            onMenuClick = { scope.launch { drawerState.open() } },
+                            navController = navController,
+                            accentColor = accentColor,
+                        )
+                    },
+                ) { paddingValues ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .layerBackdrop(targetBackdrop)
+                            .padding(paddingValues),
+                    ) {
+                        DashboardScreen(
+                            navController = navController,
+                            onTabChanged = onTabChanged,
+                            onOpenSettings = onOpenSettings,
+                        )
+                    }
+                }
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
+                        .fillMaxWidth()
+                        .statusBarsPadding(),
+                    contentAlignment = Alignment.TopCenter,
                 ) {
-                    DashboardScreen(
-                        navController = navController,
-                        onTabChanged = onTabChanged,
-                        onOpenSettings = onOpenSettings
-                    )
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding(),
-                contentAlignment = Alignment.TopCenter
-            ) {
-                SnackbarHost(hostState = snackbarHostState) { data ->
-                    AnimatedContent(
-                        targetState = data,
-                        transitionSpec = {
-                            (slideInVertically(initialOffsetY = { -it }) + fadeIn())
-                                .togetherWith(slideOutVertically(targetOffsetY = { -it }) + fadeOut())
-                        },
-                        label = "ModernSnackbarAnim"
-                    ) { targetData ->
-                        ModernSnackbar(targetData, accentColor = accentColor)
+                    SnackbarHost(hostState = snackbarHostState) { data ->
+                        AnimatedContent(
+                            targetState = data,
+                            transitionSpec = {
+                                (slideInVertically(initialOffsetY = { -it }) + fadeIn())
+                                    .togetherWith(slideOutVertically(targetOffsetY = { -it }) + fadeOut())
+                            },
+                            label = "ModernSnackbarAnim",
+                        ) { targetData ->
+                            ModernSnackbar(targetData, accentColor = accentColor)
+                        }
                     }
                 }
             }

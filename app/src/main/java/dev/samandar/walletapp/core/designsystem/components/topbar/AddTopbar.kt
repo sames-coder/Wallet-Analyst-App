@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import dev.samandar.walletapp.core.designsystem.components.buttons.PremiumButton
 
 
 @OptIn(ExperimentalMaterial3Api::class)

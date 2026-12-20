@@ -39,8 +39,8 @@ import coil.compose.AsyncImage
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.components.buttons.PremiumButton
 import dev.samandar.walletapp.core.designsystem.components.rememberWinterSeasonState
-import dev.samandar.walletapp.core.designsystem.components.topbar.PremiumButton
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.backupsync.auth.presentation.AuthViewModel
 import dev.samandar.walletapp.feature.notifications.presentation.viewmodel.NotificationViewModel

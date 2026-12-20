@@ -1,19 +1,10 @@
-// Project-level build.gradle fayli
-
 plugins {
-    // Android Application & Library pluginlari
     alias(libs.plugins.android.application) apply false
-
-    // Kotlin pluginlari (Android va Compose uchun)
-    alias(libs.plugins.kotlin.android) apply false
-    alias(libs.plugins.kotlin.compose) apply false
-
-    // Dependency Injection (Hilt)
-    alias(libs.plugins.hilt) apply false
-
-    // Google Services (Firebase uchun)
-    id("com.google.gms.google-services") version "4.4.2" apply false
-
-    alias(libs.plugins.google.firebase.crashlytics) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.hilt) apply false
+    id("com.google.gms.google-services") version "4.4.2" apply false
+    alias(libs.plugins.google.firebase.crashlytics) apply false
+    alias(libs.plugins.kotlin.android) apply false
 }

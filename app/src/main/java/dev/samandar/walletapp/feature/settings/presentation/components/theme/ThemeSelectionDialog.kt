@@ -52,27 +52,50 @@ import dev.samandar.walletapp.feature.settings.presentation.components.selection
 import dev.samandar.walletapp.feature.settings.presentation.viewmodel.SettingsViewModel
 import dev.samandar.walletapp.core.designsystem.components.buttons.PrimaryButton
 
-private val ThemeAccentColors = listOf(
-    // Cool / trustworthy
-    PremiumPalettes.Indigo,
-    PremiumPalettes.Cobalt,
-    PremiumPalettes.Azure,
-    PremiumPalettes.Pacific,
-    PremiumPalettes.Teal,
-
-    // Growth / finance
+// Agar aynan shu tartib va ranglar kerak bo'lsa:
+private val ThemeAccentColors: List<Color> = listOf(
+    // --- FinTech & payment (Payme + banking) ---
+    PremiumPalettes.PaymeTeal,
+    PremiumPalettes.PaymeCyan,
+    PremiumPalettes.MintPulse,
+    PremiumPalettes.AquaMarine,
     PremiumPalettes.Emerald,
-    PremiumPalettes.Forest,
-    PremiumPalettes.RoyalGold,
-    PremiumPalettes.Champagne,
+    PremiumPalettes.Teal,
+    PremiumPalettes.Pacific,
+    PremiumPalettes.Cobalt,
+    PremiumPalettes.RevolutElectric,
+    PremiumPalettes.DeepNavy,
+    PremiumPalettes.WiseLime,
+    PremiumPalettes.Azure,
 
-    // Expressive, still professional
+    // --- Growth & luxury ---
+    PremiumPalettes.Indigo,
+    PremiumPalettes.MidnightIndigo,
+    PremiumPalettes.RoyalGold,
+    PremiumPalettes.ChampagneGold,
+    PremiumPalettes.Champagne,
+    PremiumPalettes.EspressoBronze,
+    PremiumPalettes.Amethyst,
+    PremiumPalettes.VelvetPlum,
+
+    // --- Expressive & vibrant ---
     PremiumPalettes.SunsetOrange,
+    PremiumPalettes.SolarAmber,
+    PremiumPalettes.CoralFlare,
     PremiumPalettes.Rose,
     PremiumPalettes.Crimson,
-    PremiumPalettes.Amethyst,
+    PremiumPalettes.MagentaPulse,
     PremiumPalettes.Violet,
+    PremiumPalettes.NeonIris,
+    PremiumPalettes.HyperBlue,
+    PremiumPalettes.LimeVolt,
+
+    // --- Minimal & monochrome ---
     PremiumPalettes.Silver,
+    PremiumPalettes.Frost,
+    PremiumPalettes.GlacierCyan,
+    PremiumPalettes.GraphiteSlate,
+    PremiumPalettes.SlateInk,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

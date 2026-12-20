@@ -128,9 +128,9 @@ fun DashboardScreen(
             sheetShape = sheetShape,
             sheetContainerColor = MaterialTheme.colorScheme.background,
             sheetContentColor = MaterialTheme.colorScheme.onTertiary,
+            sheetShadowElevation = 0.dp,
+            sheetTonalElevation = 0.dp,
             sheetDragHandle = null,
-            // Entrance lift tugaguncha gesture yoqilmaydi. Bu anchor yangilanayotgan birinchi
-            // freymda drag bilan to'qnashuv va seziladigan sakrashni oldini oladi.
             sheetSwipeEnabled = dashboardEntrance.isSettled,
             sheetContent = {
                 DashboardOverviewSheet(

@@ -1,133 +1,98 @@
 [versions]
-# --- Core ---
-agp = "8.6.0"
-kotlin = "2.0.21"
-# --- AndroidX ---
+agp = "9.0.0"
+kotlin = "2.2.10"
+ksp = "2.3.4"
 coreKtx = "1.15.0"
 appcompat = "1.7.1"
 lifecycle = "2.8.7"
-activityCompose = "1.9.3"
-composeBom = "2024.12.01"
-constraintlayout = "2.2.0"
-constraintlayoutCompose = "1.1.0"
-navigation = "2.8.5"
-work = "2.10.0"
-
-# --- Data & DB ---
-room = "2.6.1"
-hilt = "2.52"
+activityCompose = "1.10.1"
+composeBom = "2025.05.00"
+constraintlayout = "2.2.1"
+constraintlayoutCompose = "1.1.1"
+navigation = "2.8.9"
+work = "2.10.1"
+room = "2.7.1"
+hilt = "2.60.1"
 hiltCommon = "1.2.0"
-datastore = "1.1.1"
-
-# --- Network ---
+datastore = "1.1.4"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
-
-# --- Firebase & Google ---
-firebaseBom = "33.7.0"
+firebaseBom = "33.12.0"
 playServicesLocation = "21.3.0"
 playServicesAuth = "21.3.0"
-
-# --- Utils ---
-lottie = "6.6.0"
+lottie = "6.6.2"
 coil = "2.7.0"
 accompanist = "0.36.0"
-coroutines = "1.9.0"
-
-# --- Test ---
+coroutines = "1.10.1"
 junit = "4.13.2"
 junitExt = "1.2.1"
 espresso = "3.6.1"
-playServicesMlkitBarcodeScanning = "18.3.1"
-
-googleFirebaseCrashlyticsPlugin = "3.0.2"
-firebaseCrashlyticsSdk = "19.3.0"
-uiText = "1.10.3"
-composeMaterial = "1.6.0" # Oxirgi barqaror versiya
-
-# --- Google Drive API ---
+googleFirebaseCrashlyticsPlugin = "3.0.3"
+firebaseCrashlyticsSdk = "19.4.3"
 googleApiClient = "2.2.0"
 googleApiServicesDrive = "v3-rev20230822-2.0.0"
 material = "1.14.0"
-
-# ai model uchun kutubxona
+backdrop = "1.0.4"
 mediapipeTasksGenai = "0.10.35"
+coreKtxVersion = "1.20.0"
 
 [libraries]
-# Kotlin Coroutines
+backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
-
-# AndroidX Core & UI
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayoutCompose" }
-
-# Compose
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-foundation = { group = "androidx.compose.foundation", name = "foundation" }
-
-# Lifecycle & Navigation
+androidx-compose-ui-text = { group = "androidx.compose.ui", name = "ui-text" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 androidx-navigation-common = { group = "androidx.navigation", name = "navigation-common", version.ref = "navigation" }
-
-# Hilt
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
-androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.2.0" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltCommon" }
 androidx-hilt-common = { group = "androidx.hilt", name = "hilt-common", version.ref = "hiltCommon" }
 androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltCommon" }
-
-# Room
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-
-# Firebase & Network
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
 okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
-
-# Google Drive
 google-api-client-android = { module = "com.google.api-client:google-api-client-android", version.ref = "googleApiClient" }
 google-api-services-drive = { module = "com.google.apis:google-api-services-drive", version.ref = "googleApiServicesDrive" }
-google-http-client-gson = { module = "com.google.http-client:google-http-client-gson", version = "1.43.3" }
-
-# WorkManager
+google-http-client-gson = { module = "com.google.http-client:google-http-client-gson", version = "1.45.0" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
-
-# Others
 datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 accompanist-systemuicontroller = { group = "com.google.accompanist", name = "accompanist-systemuicontroller", version.ref = "accompanist" }
-
-# Test
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitExt" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics", version.ref = "firebaseCrashlyticsSdk" }
-androidx-compose-ui-text = { group = "androidx.compose.ui", name = "ui-text", version.ref = "uiText" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
-
 mediapipe-tasks-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeTasksGenai" }
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtxVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 google-firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "googleFirebaseCrashlyticsPlugin" }
-android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
