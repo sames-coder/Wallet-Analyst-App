@@ -7,22 +7,14 @@ import dev.samandar.walletapp.feature.accounts.data.local.entity.AccountType
 sealed class Account(
     open val id: String,
     open val name: String,
-    /** Base-currency (UZS) balance used by cross-account analytics. */
     open val balanceInBase: MoneyAmount,
-    /** Exact amount held by the account in its own currency. */
     open val accountBalance: MoneyAmount,
     open val colorHex: String,
     open val type: AccountType,
 ) {
-    /** Temporary presentation adapter. New business logic must use [balanceInBase]. */
     val balance: Double get() = balanceInBase.toDouble()
-
-    /** Temporary presentation adapter. New business logic must use [accountBalance]. */
     val amountCurrencyKonverter: Double get() = accountBalance.toDouble()
-
     val currencyCode: String get() = accountBalance.currencyCode
-
-    /** UI uchun hisob turidan hosil qilinadigan ikonka; DB'da saqlanmaydi. */
     val iconResId: Int
         get() = when (this) {
             is Cash -> R.drawable.wallet_cash

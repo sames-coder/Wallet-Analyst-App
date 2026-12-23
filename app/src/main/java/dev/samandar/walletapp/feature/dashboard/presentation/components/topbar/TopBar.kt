@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,6 +40,7 @@ import coil.compose.AsyncImage
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.common.Strings
+import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.FabActionButton
 import dev.samandar.walletapp.core.designsystem.components.buttons.PremiumButton
 import dev.samandar.walletapp.core.designsystem.components.rememberWinterSeasonState
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
@@ -70,11 +72,14 @@ fun HomeTopBar(
             )
         },
         navigationIcon = {
-            PremiumButton(
+            FabActionButton(
+                painter = painterResource(R.drawable.menu_icon2),
                 onClick = onMenuClick,
-                icon = R.drawable.menu_icon2,
-                color = Color.White,
+                size = 38.dp,
                 modifier = Modifier
+                    .padding(
+                        start = 12.dp,
+                    )
             )
         },
         actions = {

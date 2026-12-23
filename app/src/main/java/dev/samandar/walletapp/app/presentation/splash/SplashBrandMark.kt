@@ -1,5 +1,7 @@
 package dev.samandar.walletapp.app.presentation.splash
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -32,15 +34,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.samandar.walletapp.R
+import dev.samandar.walletapp.core.designsystem.components.rememberWinterSeasonState
 import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 internal fun SplashBrandMark(
     isVisible: Boolean,
     shouldLoad: Boolean,
 ) {
     val accentColor = LocalPremiumColors.current.accent
+    val isWinterSeason by rememberWinterSeasonState()
+    val logoResId = if (isWinterSeason) {
+        R.drawable.wallet_analyst_snace
+    } else {
+        R.drawable.ic_wallet_2
+    }
+
     val entranceProgress by animateFloatAsState(
         targetValue = if (isVisible) 1f else 0f,
         animationSpec = tween(1_000, easing = FastOutSlowInEasing),
@@ -80,6 +91,8 @@ internal fun SplashBrandMark(
         },
     ) {
         SplashLogo(
+            iconResId = logoResId,
+            useAccentTint = !isWinterSeason, // rangli qishki rasm bo'lsa Color.Unspecified bo'ladi
             accentColor = accentColor,
             entranceProgress = entranceProgress,
         )
@@ -102,6 +115,8 @@ internal fun SplashBrandMark(
 
 @Composable
 private fun SplashLogo(
+    iconResId: Int,
+    useAccentTint: Boolean,
     accentColor: Color,
     entranceProgress: Float,
 ) {
@@ -167,10 +182,10 @@ private fun SplashLogo(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_wallet_2),
+                painter = painterResource(iconResId),
                 contentDescription = null,
                 modifier = Modifier.size(62.dp),
-                tint = accentColor,
+                tint = if (useAccentTint) accentColor else Color.Unspecified,
             )
         }
     }

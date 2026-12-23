@@ -128,8 +128,8 @@ fun ModernBottomActions(
             .background(
                 brush = Brush.verticalGradient(
                     0.0f to Color.Transparent,
-                    0.7f to MaterialTheme.colorScheme.background.copy(alpha = 0.05f),
-                    1.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.2f),
+                    0.7f to MaterialTheme.colorScheme.background.copy(alpha = 0.1f),
+                    1.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.3f),
                 ),
             )
             .navigationBarsPadding()

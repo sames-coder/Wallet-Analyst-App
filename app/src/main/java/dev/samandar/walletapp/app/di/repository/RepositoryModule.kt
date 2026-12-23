@@ -1,35 +1,35 @@
-package dev.samandar.walletapp.app.di
+package dev.samandar.walletapp.app.di.repository
 
-import dev.samandar.walletapp.feature.accounts.data.repository.AccountRepositoryImpl
-import dev.samandar.walletapp.feature.budgets.data.repository.BudgetRepositoryImpl
-import dev.samandar.walletapp.feature.transactions.data.repository.CategoryRepositoryImpl
-import dev.samandar.walletapp.feature.debts.data.repository.DebtsRepositoryImpl
-import dev.samandar.walletapp.feature.shoppinglist.data.repository.ShoppingRepositoryImpl
-import dev.samandar.walletapp.feature.transactions.data.repository.TransactionRepositoryImpl
-import dev.samandar.walletapp.feature.transfer.data.repository.TransferRepositoryImpl
-import dev.samandar.walletapp.feature.budgets.domain.repository.BudgetRepository
-import dev.samandar.walletapp.feature.transactions.domain.repository.CategoryRepository
-import dev.samandar.walletapp.feature.debts.domain.repository.DebtsRepository
-import dev.samandar.walletapp.feature.shoppinglist.domain.repository.ShoppingRepository
-import dev.samandar.walletapp.feature.transactions.domain.repository.TransactionRepository
-import dev.samandar.walletapp.feature.transfer.domain.repository.TransferRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dev.samandar.walletapp.feature.scanner.data.repository.ReceiptRepositoryImpl
+import dev.samandar.walletapp.feature.accounts.data.repository.AccountRepositoryImpl
 import dev.samandar.walletapp.feature.accounts.domain.repository.AccountRepository
-import dev.samandar.walletapp.feature.scanner.domain.repository.ReceiptRepository
-import dev.samandar.walletapp.feature.notifications.data.repository.NotificationRepositoryImpl
-import dev.samandar.walletapp.feature.notifications.data.repository.NotificationSettingsRepositoryImpl
-import dev.samandar.walletapp.feature.notifications.data.platform.WorkManagerDailyReminderScheduler
-import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationRepository
-import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationSettingsRepository
-import dev.samandar.walletapp.feature.notifications.domain.scheduler.DailyReminderScheduler
 import dev.samandar.walletapp.feature.autopay.data.repository.AutoPayRepositoryImpl
 import dev.samandar.walletapp.feature.autopay.data.worker.AutoPayWorkScheduler
 import dev.samandar.walletapp.feature.autopay.domain.repository.AutoPayRepository
 import dev.samandar.walletapp.feature.autopay.domain.scheduler.AutoPayScheduler
+import dev.samandar.walletapp.feature.budgets.data.repository.BudgetRepositoryImpl
+import dev.samandar.walletapp.feature.budgets.domain.repository.BudgetRepository
+import dev.samandar.walletapp.feature.debts.data.repository.DebtsRepositoryImpl
+import dev.samandar.walletapp.feature.debts.domain.repository.DebtsRepository
+import dev.samandar.walletapp.feature.notifications.data.platform.WorkManagerDailyReminderScheduler
+import dev.samandar.walletapp.feature.notifications.data.repository.NotificationRepositoryImpl
+import dev.samandar.walletapp.feature.notifications.data.repository.NotificationSettingsRepositoryImpl
+import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationRepository
+import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationSettingsRepository
+import dev.samandar.walletapp.feature.notifications.domain.scheduler.DailyReminderScheduler
+import dev.samandar.walletapp.feature.scanner.data.repository.ReceiptRepositoryImpl
+import dev.samandar.walletapp.feature.scanner.domain.repository.ReceiptRepository
+import dev.samandar.walletapp.feature.shoppinglist.data.repository.ShoppingRepositoryImpl
+import dev.samandar.walletapp.feature.shoppinglist.domain.repository.ShoppingRepository
+import dev.samandar.walletapp.feature.transactions.data.repository.CategoryRepositoryImpl
+import dev.samandar.walletapp.feature.transactions.data.repository.TransactionRepositoryImpl
+import dev.samandar.walletapp.feature.transactions.domain.repository.CategoryRepository
+import dev.samandar.walletapp.feature.transactions.domain.repository.TransactionRepository
+import dev.samandar.walletapp.feature.transfer.data.repository.TransferRepositoryImpl
+import dev.samandar.walletapp.feature.transfer.domain.repository.TransferRepository
 import javax.inject.Singleton
 
 @Module
@@ -67,7 +67,7 @@ abstract class RepositoryModule {
     @Singleton
     abstract fun provideShoppingRepository(
         shoppingRepositoryImpl: ShoppingRepositoryImpl
-    ):ShoppingRepository
+    ): ShoppingRepository
 
     @Binds
     @Singleton

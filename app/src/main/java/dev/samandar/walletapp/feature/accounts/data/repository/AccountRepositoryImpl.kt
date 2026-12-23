@@ -19,8 +19,6 @@ class AccountRepositoryImpl @Inject constructor(
             entities.map { it.toAccount() }
         }
     }
-
-    // 'account: Account' endi Interface dagi 'Account' bilan bir xil paketda
     override suspend fun addAccount(account: Account): Result<Unit> = runCatching {
         val existing = accountDao.getAccountEntityById(account.id)
         val now = System.currentTimeMillis()

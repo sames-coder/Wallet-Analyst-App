@@ -11,11 +11,9 @@ data class AccountEntity(
     val userId: String = "guest",
     val name: String,
     val type: AccountType,
-    /** Base-currency (UZS) value used by total balance and analytics. */
     @Embedded(prefix = "base_balance_")
     val balanceInBase: MoneyAmountColumns,
 
-    /** Actual balance in this account's own currency. */
     @Embedded(prefix = "account_balance_")
     val accountBalance: MoneyAmountColumns,
     val colorHex: String,

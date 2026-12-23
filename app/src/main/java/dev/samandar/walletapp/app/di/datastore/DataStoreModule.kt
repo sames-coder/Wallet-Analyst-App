@@ -1,4 +1,4 @@
-package dev.samandar.walletapp.app.di
+package dev.samandar.walletapp.app.di.datastore
 
 import android.content.Context
 import androidx.datastore.core.DataStore

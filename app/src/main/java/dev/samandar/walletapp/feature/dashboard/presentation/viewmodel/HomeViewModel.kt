@@ -20,13 +20,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * Navigation graph ichida bir nechta screen ishlatadigan umumiy oqimlar.
- *
- * Accountlar bu yerda display currency uchun o'zgartirilmaydi:
- * [Account.balanceInBase] hisob-kitob uchun, [Account.accountBalance] esa accountning
- * asl valyutasidagi balansdir. Konvertatsiya faqat uni chizayotgan UI modelida qilinadi.
- */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     getAllTransactions: GetAllTransactions,
@@ -40,7 +33,6 @@ class HomeViewModel @Inject constructor(
     val transactions: StateFlow<List<Transaction>> = getAllTransactions(type = null)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
-    /** Transfer income/expense analitikasidan alohida saqlanadi. */
     val transfers: StateFlow<List<Transfer>> = getTransfers()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 

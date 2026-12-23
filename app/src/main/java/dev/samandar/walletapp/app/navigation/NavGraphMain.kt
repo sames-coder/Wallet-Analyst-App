@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -31,6 +33,7 @@ import androidx.navigation.compose.rememberNavController
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.samandar.walletapp.app.navigation.motion.NavigationMotion
 import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.ModernBottomActions
+import dev.samandar.walletapp.core.designsystem.components.icon.AppIconManager
 import dev.samandar.walletapp.core.designsystem.components.rememberWinterSeasonState
 import dev.samandar.walletapp.core.designsystem.liquid_glass.component.LocalTopBarBackdrop
 import dev.samandar.walletapp.core.designsystem.theme.isNightModeActive
@@ -64,6 +67,7 @@ fun NavGraphMain(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route?.substringBefore("?")
+    val context = LocalContext.current
     val activity = LocalView.current.context as? ComponentActivity
     val isDarkTheme = isNightModeActive()
     val listState = rememberLazyListState()
@@ -107,6 +111,14 @@ fun NavGraphMain(
     // 1-dekabr 00:00 dan 1-fevral 00:00 gacha avtomatik faol bo'ladi
     val isWinterSeason by rememberWinterSeasonState()
     val mainScreens = listOf(Screen.Home.route, Screen.Budgets.route)
+
+    // Qor mavsumi holati o'zgarganda launcher ikonkasini ham sinxronlaymiz
+    LaunchedEffect(isWinterSeason) {
+        AppIconManager.setWinterIconEnabled(
+            context = context.applicationContext,
+            enabled = isWinterSeason,
+        )
+    }
 
     CompositionLocalProvider(LocalTopBarBackdrop provides backdrop) {
         Box(modifier = Modifier.fillMaxSize()) {

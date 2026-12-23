@@ -8,6 +8,5 @@ interface AccountRepository {
     suspend fun addAccount(account: Account): Result<Unit>
     suspend fun getAccountById(accountId: String): Result<Account>
     suspend fun deleteAccount(account: Account): Result<Unit>
-
     suspend fun getAllAccountsOnce(): List<Account>
 }

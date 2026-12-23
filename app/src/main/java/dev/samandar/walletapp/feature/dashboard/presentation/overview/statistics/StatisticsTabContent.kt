@@ -66,10 +66,10 @@ fun StatisticsTabContent(
                 }
             }
         }
-        item(key = "voice_test_card") {
-            DashboardStaggeredIn(index = 3) {
-                VoiceTestCard(onOpenSettings = onOpenSettings)
-            }
-        }
+//        item(key = "voice_test_card") {
+//            DashboardStaggeredIn(index = 3) {
+//                VoiceTestCard(onOpenSettings = onOpenSettings)
+//            }
+//        }
     }
 }

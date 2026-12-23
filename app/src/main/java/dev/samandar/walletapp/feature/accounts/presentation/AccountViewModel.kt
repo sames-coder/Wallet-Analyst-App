@@ -17,8 +17,6 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
-// --- UI States ---
-
 data class AccountScreenState(
     val accounts: List<Account> = emptyList(),
     val totalBalance: Double = 0.0,
@@ -53,10 +51,7 @@ class AccountViewModel @Inject constructor(
 
     private val ratesFlow = currencyRepository.allRates
     private val currentCurrencyFlow = CurrencyManager.getCurrencyFlow()
-
     private val _formState = MutableStateFlow(AddAccountFormState())
-    val formState: StateFlow<AddAccountFormState> = _formState.asStateFlow()
-
     private val _deleteError = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val deleteError: SharedFlow<String> = _deleteError.asSharedFlow()
 
@@ -68,10 +63,8 @@ class AccountViewModel @Inject constructor(
 
         var total = 0.0
         val convertedAccounts = accounts.map { account ->
-            // UI uchun balansni konvertatsiya qilishda haqiqiy valyuta balansidan (Konverter) foydalanamiz
-            // Agar account USD bo'lsa, konverterda USD turibdi. Shuni tanlangan UI valyutasiga o'giramiz.
             val displayBalance = CurrencyEvaluator.convert(
-                amount = account.amountCurrencyKonverter, // 👈 Accountning real balansi
+                amount = account.amountCurrencyKonverter,
                 rates = rates,
                 currentCurrency = currentCurrency
             )

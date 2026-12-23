@@ -1,4 +1,4 @@
-package dev.samandar.walletapp.app.di
+package dev.samandar.walletapp.app.di.database
 
 import android.content.Context
 import androidx.room.Room
@@ -7,22 +7,19 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import dev.samandar.walletapp.feature.onboarding.data.OnboardingManager
 import dev.samandar.walletapp.core.currency.data.dao.CurrencyDao
 import dev.samandar.walletapp.core.database.AppDatabase
 import dev.samandar.walletapp.core.database.WalletDatabaseCallback
+import dev.samandar.walletapp.core.database.migrations.DatabaseMigrations
 import dev.samandar.walletapp.feature.accounts.data.local.dao.AccountDao
-import dev.samandar.walletapp.feature.transactions.data.local.dao.CategoryDao
-import dev.samandar.walletapp.feature.shoppinglist.data.local.dao.ShoppingDao
-import dev.samandar.walletapp.feature.transactions.data.local.dao.TransactionDao
-import dev.samandar.walletapp.feature.transfer.data.local.dao.TransferDao
+import dev.samandar.walletapp.feature.autopay.data.local.dao.AutoPayDao
 import dev.samandar.walletapp.feature.budgets.data.local.dao.BudgetDao
 import dev.samandar.walletapp.feature.budgets.data.local.dao.BudjetTransactionDao
 import dev.samandar.walletapp.feature.debts.data.local.dao.DebtDao
-import dev.samandar.walletapp.feature.scanner.data.local.dao.ReceiptDao
 import dev.samandar.walletapp.feature.notifications.data.local.dao.NotificationDao
-import dev.samandar.walletapp.feature.autopay.data.local.dao.AutoPayDao
-import dev.samandar.walletapp.core.database.migrations.DatabaseMigrations
+import dev.samandar.walletapp.feature.onboarding.data.OnboardingManager
+import dev.samandar.walletapp.feature.scanner.data.local.dao.ReceiptDao
+import dev.samandar.walletapp.feature.shoppinglist.data.local.dao.ShoppingDao
 import dev.samandar.walletapp.feature.shoppinglist.domain.repository.ShoppingRepository
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.AddItemUseCase
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.CreateListUseCase
@@ -34,6 +31,9 @@ import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.GetSh
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.ShoppingUseCases
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.UpdateItemUseCase
 import dev.samandar.walletapp.feature.shoppinglist.domain.usecase.shopping.UpdateListUseCase
+import dev.samandar.walletapp.feature.transactions.data.local.dao.CategoryDao
+import dev.samandar.walletapp.feature.transactions.data.local.dao.TransactionDao
+import dev.samandar.walletapp.feature.transfer.data.local.dao.TransferDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,7 +56,7 @@ object DatabaseModule {
     ): AppDatabase = Room.databaseBuilder(
         context,
         AppDatabase::class.java,
-        AppDatabase.DATABASE_NAME
+        AppDatabase.Companion.DATABASE_NAME
     )
         .addCallback(callback)
         .addMigrations(*DatabaseMigrations.getAllMigrations())
@@ -97,7 +97,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideReceiptDao(database: AppDatabase): ReceiptDao {
-        return database.receiptDao() // AppDatabase ichida 'receiptDao()' abstract funksiyasi bo'lishi shart
+        return database.receiptDao()
     }
 
 

@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
@@ -54,9 +53,9 @@ class GlassColors(
 /** Shaffof/neytral shisha (back tugma, "view statistics" tugmasi va h.k.). */
 @Composable
 fun rememberNeutralGlassColors(
-    lightFallback: Color = MaterialTheme.colorScheme.background,
+    lightFallback: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ): GlassColors {
-    val background = MaterialTheme.colorScheme.background
+    val background = MaterialTheme.colorScheme.onPrimaryContainer
     val onTertiary = MaterialTheme.colorScheme.onTertiary
     val dark = background.luminance() < 0.5f
     return remember(background, onTertiary, lightFallback) {
@@ -138,8 +137,8 @@ fun rememberPrimaryGlassColors(
                     SolidColor(onTertiary.copy(alpha = 0.08f)),
                 ),
                 sheen = SolidColor(Color.Transparent),
-                fallback = onTertiary.copy(alpha = 0.10f),
-                border = onTertiary.copy(alpha = 0.16f),
+                fallback = onTertiary.copy(alpha = 0.05f),
+                border = onTertiary.copy(alpha = 0.1f),
                 glow = Color.Transparent,
                 hue = Color.Unspecified,
             )

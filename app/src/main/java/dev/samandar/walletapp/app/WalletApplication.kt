@@ -1,6 +1,7 @@
 package dev.samandar.walletapp.app
 
 import android.app.Application
+import android.os.Build
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
@@ -10,26 +11,26 @@ import com.revenuecat.purchases.PurchasesConfiguration
 import dagger.hilt.android.HiltAndroidApp
 import dev.samandar.walletapp.BuildConfig
 import dev.samandar.walletapp.core.currency.data.worker.setupCurrencySync
-import dev.samandar.walletapp.feature.notifications.data.platform.WalletNotificationPublisher
-import dev.samandar.walletapp.feature.notifications.data.platform.AppVersionNotificationInitializer
-import dev.samandar.walletapp.feature.notifications.data.platform.FinancialHealthNotificationScheduler
-import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationSettingsRepository
-import dev.samandar.walletapp.feature.notifications.domain.scheduler.DailyReminderScheduler
-import dev.samandar.walletapp.feature.notifications.domain.usecase.EvaluateFinancialHealthNotifications
+import dev.samandar.walletapp.core.designsystem.components.icon.AppIconManager
 import dev.samandar.walletapp.feature.autopay.domain.scheduler.AutoPayScheduler
 import dev.samandar.walletapp.feature.autopay.domain.usecase.ProcessDueAutoPays
 import dev.samandar.walletapp.feature.autopay.domain.usecase.RescheduleAutoPays
-import kotlinx.coroutines.CoroutineScope
+import dev.samandar.walletapp.feature.notifications.data.platform.AppVersionNotificationInitializer
+import dev.samandar.walletapp.feature.notifications.data.platform.FinancialHealthNotificationScheduler
+import dev.samandar.walletapp.feature.notifications.data.platform.WalletNotificationPublisher
+import dev.samandar.walletapp.feature.notifications.domain.repository.NotificationSettingsRepository
+import dev.samandar.walletapp.feature.notifications.domain.scheduler.DailyReminderScheduler
+import dev.samandar.walletapp.feature.notifications.domain.usecase.EvaluateFinancialHealthNotifications
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
 class WalletApplication : Application(), Configuration.Provider {
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var applicationScope: CoroutineScope
     @Inject lateinit var notificationPublisher: WalletNotificationPublisher
     @Inject lateinit var notificationSettingsRepository: NotificationSettingsRepository
@@ -46,9 +47,13 @@ class WalletApplication : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
 
-
     override fun onCreate() {
         super.onCreate()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            runStartupAction("seasonal_icon_sync") {
+                AppIconManager.syncSeasonalIcon(this)
+            }
+        }
         initRevenueCat()
         runStartupAction("currency_sync_schedule") {
             setupCurrencySync(this)

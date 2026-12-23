@@ -29,8 +29,9 @@ android {
         applicationId = "dev.samandar.walletapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 52
-        versionName = "1.42"
+
+        versionCode = 53
+        versionName = "1.43"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("uz", "en", "ru")
@@ -131,6 +132,7 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -182,6 +184,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
 }
 configurations.configureEach {
     resolutionStrategy {

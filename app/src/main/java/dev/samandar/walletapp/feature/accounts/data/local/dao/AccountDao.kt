@@ -45,10 +45,6 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE id = :id")
     suspend fun getAccountEntityById(id: String): AccountEntity?
 
-    /**
-     * An account with active ledger entries must not be deleted: the transaction
-     * entity has a database cascade for legacy compatibility.
-     */
     @Query("SELECT COUNT(*) FROM transactions WHERE accountId = :accountId AND isDeleted = 0")
     suspend fun countActiveTransactions(accountId: String): Int
 
@@ -56,7 +52,6 @@ interface AccountDao {
         "SELECT COUNT(*) FROM transfers WHERE fromAccountId = :accountId OR toAccountId = :accountId",
     )
     suspend fun countTransfers(accountId: String): Int
-
 
     @Query("SELECT * FROM accounts")
     suspend fun getAllAccountsOnce(): List<AccountEntity>

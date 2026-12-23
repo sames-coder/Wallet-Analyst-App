@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,7 @@ fun PremiumButton(
     isNotBack: Boolean = false,
     isAction: Boolean = false,
     iconSize: Dp = 24.dp,
-    isIconBackSize: Dp = 40.dp,
+    isIconBackSize: Dp = 42.dp,
     isIconBackColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     contentDescription: String? = "Back",
     modifier: Modifier = Modifier,

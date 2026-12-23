@@ -1,4 +1,4 @@
-package dev.samandar.walletapp.app.di
+package dev.samandar.walletapp.app.di.network
 
 import dagger.Module
 import dagger.Provides

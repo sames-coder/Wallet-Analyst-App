@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,61 @@ fun FabActionButton(
     shape: Shape = CircleShape,
     contentDescription: String? = null,
     accentColor: Color = MaterialTheme.colorScheme.primary,
+    iconTint: Color = Color.White,
+    iconSize: Dp = 24.dp,
+) {
+    FabActionButtonContent(
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        shape = shape,
+        accentColor = accentColor,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = iconTint,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}
+
+@Composable
+fun FabActionButton(
+    painter: Painter,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 56.dp,
+    shape: Shape = CircleShape,
+    contentDescription: String? = null,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    iconTint: Color = Color.White,
+    iconSize: Dp = 24.dp,
+) {
+    FabActionButtonContent(
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        shape = shape,
+        accentColor = accentColor,
+    ) {
+        Icon(
+            painter = painter,
+            contentDescription = contentDescription,
+            tint = iconTint,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}
+
+@Composable
+private fun FabActionButtonContent(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    size: Dp,
+    shape: Shape,
+    accentColor: Color,
+    iconContent: @Composable () -> Unit,
 ) {
     GlassSurface(
         onClick = onClick,
@@ -32,11 +88,6 @@ fun FabActionButton(
         spec = GlassSpec.Fab,
         colors = rememberAccentGlassColors(accentColor),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier.size(24.dp),
-        )
+        iconContent()
     }
 }

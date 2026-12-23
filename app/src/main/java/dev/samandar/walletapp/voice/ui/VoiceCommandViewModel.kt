@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.samandar.walletapp.BuildConfig
 import dev.samandar.walletapp.voice.ai.GemmaEngine
 import dev.samandar.walletapp.voice.ai.VoiceCommandClassifier
 import dev.samandar.walletapp.voice.command.VoiceCommand

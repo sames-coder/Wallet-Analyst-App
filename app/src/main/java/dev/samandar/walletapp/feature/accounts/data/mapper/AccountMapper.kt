@@ -47,6 +47,5 @@ fun AccountEntity.toAccount(): Account {
             expiryMonth = this.expiryMonth,
             expiryYear = this.expiryYear,
         )
-        // Yangi tur qo'shilsa (masalan BANK), shunchaki yangi branch qo'shiladi
     }
 }

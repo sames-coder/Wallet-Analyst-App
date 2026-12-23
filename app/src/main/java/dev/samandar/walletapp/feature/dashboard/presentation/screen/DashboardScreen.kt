@@ -2,7 +2,6 @@ package dev.samandar.walletapp.feature.dashboard.presentation.screen
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,13 +18,19 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,17 +43,19 @@ import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.feature.dashboard.presentation.components.wallet.WalletBalanceViewModel
 import dev.samandar.walletapp.feature.dashboard.presentation.components.wallet.WalletEmptyHeight
 import dev.samandar.walletapp.feature.dashboard.presentation.components.wallet.WalletWaveCardStack
-import dev.samandar.walletapp.feature.dashboard.presentation.motion.DashboardMotion
-import dev.samandar.walletapp.feature.dashboard.presentation.motion.rememberDashboardEntranceState
 import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardOverviewPager
 import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardOverviewSheet
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardWalletMotion
 import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardWalletBackdrop
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardSheetCollapsedRadius
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardSheetExpandedRadius
+import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardWalletMotion
 import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.dashboardSheetPeekHeight
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.rememberDashboardSheetProgress
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val EntrancePauseMs = 240L
+private const val EntranceMaxWaitMs = 700L
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -62,88 +69,81 @@ fun DashboardScreen(
     val accentColor = LocalPremiumColors.current.accent
     val walletState by walletBalanceViewModel.uiState.collectAsStateWithLifecycle()
     var isBalanceHidden by rememberSaveable { mutableStateOf(false) }
-    var walletHeight by remember { mutableStateOf(WalletEmptyHeight) }
-    var sheetContentHeightPx by remember { mutableIntStateOf(0) }
+    // Saqlanadi: ekranga qaytganda peek balandligi sakramaydi
+    var walletHeightDp by rememberSaveable { mutableFloatStateOf(WalletEmptyHeight.value) }
+    // Faqat animatsiya tugagandan keyin true bo'ladi
+    var isEntranceDone by rememberSaveable { mutableStateOf(false) }
 
     val density = LocalDensity.current
-
-    val sheetState = rememberStandardBottomSheetState(
-        initialValue = SheetValue.PartiallyExpanded,
-        confirmValueChange = { value -> value != SheetValue.Hidden },
-    )
+    val sheetState = rememberStandardBottomSheetState(initialValue = SheetValue.Expanded)
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
-    val sheetIsExpanded = sheetState.currentValue == SheetValue.Expanded ||
-        sheetState.targetValue == SheetValue.Expanded
-    val sheetRadius by animateDpAsState(
-        targetValue = if (sheetIsExpanded) DashboardSheetExpandedRadius else DashboardSheetCollapsedRadius,
-        animationSpec = DashboardMotion.sheetRadiusSpec,
-        label = "dashboard_sheet_radius",
-    )
-    val sheetShape = androidx.compose.foundation.shape.RoundedCornerShape(
-        topStart = sheetRadius,
-        topEnd = sheetRadius,
-    )
-    val dashboardEntrance = rememberDashboardEntranceState()
 
     val tabs = dashboardTabs()
     val pagerState = rememberPagerState(pageCount = tabs::size)
     val coroutineScope = rememberCoroutineScope()
-    LaunchedEffect(pagerState.currentPage) { onTabChanged(pagerState.currentPage) }
+
+    val currentOnTabChanged by rememberUpdatedState(onTabChanged)
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { currentOnTabChanged(it) }
+    }
+
+    LaunchedEffect(Unit) {
+        if (isEntranceDone) return@LaunchedEffect
+
+        delay(EntrancePauseMs)
+        // Data kelib, wallet balandligi tinchlangach boshlaymiz,
+        // aks holda anchor animatsiya o'rtasida siljib, qaltirash beradi
+        withTimeoutOrNull(EntranceMaxWaitMs) {
+            snapshotFlow { walletState.isLoading }.first { !it }
+            awaitStableValue { walletHeightDp }
+        }
+        try {
+            sheetState.partialExpand()
+        } finally {
+            // Ekrandan chiqib ketilsa false qoladi va keyin qayta ijro etiladi
+            if (isActive) isEntranceDone = true
+        }
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val targetPeekHeight = dashboardSheetPeekHeight(
+        val sheetPeekHeight = dashboardSheetPeekHeight(
             availableHeight = maxHeight,
-            walletHeight = walletHeight,
+            walletHeight = walletHeightDp.dp,
         )
-        val animatedPeekHeight by animateDpAsState(
-            targetValue = targetPeekHeight,
-            animationSpec = DashboardMotion.sheetPeekSpec,
-            label = "dashboard_sheet_peek_height",
-        )
-        // Dastlab sheet final joyidan biroz yuqoriroqda turadi. Birinchi layoutdan keyin
-        // faqat lift qaytadi; keyingi wallet height o'zgarishlari esa odatiy peek spec bilan
-        // yumshoq boshqariladi.
-        val entranceLift by animateDpAsState(
-            targetValue = if (dashboardEntrance.hasStarted) 0.dp else DashboardMotion.entranceLift,
-            animationSpec = DashboardMotion.entrancePeekSpec,
-            label = "dashboard_sheet_entrance_lift",
-        )
-        val sheetPeekHeight = animatedPeekHeight + entranceLift
-        val availableHeightPx = with(density) { maxHeight.toPx() }
-        val collapsedSheetOffset = with(density) {
-            (maxHeight - sheetPeekHeight).toPx()
+        val collapsedOffsetPx = with(density) { (maxHeight - sheetPeekHeight).toPx() }
+
+        // 0f = sheet pastda, 1f = tepada. Lambda: faqat draw bosqichida o'qiladi
+        val sheetProgress: () -> Float = remember(sheetState, collapsedOffsetPx) {
+            {
+                val offset = runCatching { sheetState.requireOffset() }.getOrNull()
+                when {
+                    offset != null ->
+                        (1f - offset / collapsedOffsetPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
+
+                    sheetState.currentValue == SheetValue.Expanded -> 1f
+                    else -> 0f
+                }
+            }
         }
-        val expandedSheetOffset = (availableHeightPx - sheetContentHeightPx)
-            .coerceAtLeast(0f)
-        val sheetProgress = rememberDashboardSheetProgress(
-            sheetState = sheetState,
-            collapsedOffset = collapsedSheetOffset,
-            expandedOffset = expandedSheetOffset,
-            isMotionEnabled = dashboardEntrance.isSettled,
-        )
 
         BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = sheetPeekHeight,
-            sheetShape = sheetShape,
-            sheetContainerColor = MaterialTheme.colorScheme.background,
+            // Shakl va fon DashboardOverviewSheet ichida chiziladi (bitta clip)
+            sheetShape = RectangleShape,
+            sheetContainerColor = Color.Transparent,
             sheetContentColor = MaterialTheme.colorScheme.onTertiary,
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
             sheetDragHandle = null,
-            sheetSwipeEnabled = dashboardEntrance.isSettled,
+            sheetSwipeEnabled = isEntranceDone,
             sheetContent = {
                 DashboardOverviewSheet(
                     tabs = tabs,
                     selectedTabIndex = pagerState.currentPage,
-                    shape = sheetShape,
+                    sheetProgress = sheetProgress,
                     onTabSelected = { page ->
                         coroutineScope.launch { pagerState.animateScrollToPage(page) }
-                    },
-                    onHeightMeasured = { measuredHeight ->
-                        if (sheetContentHeightPx != measuredHeight) {
-                            sheetContentHeightPx = measuredHeight
-                        }
                     },
                 ) { pagerModifier ->
                     DashboardOverviewPager(
@@ -154,13 +154,13 @@ fun DashboardScreen(
                         navController = navController,
                         onStatisticsPeriodChange = walletBalanceViewModel::onFilterChange,
                         modifier = pagerModifier,
-                        onOpenSettings = onOpenSettings
+                        onOpenSettings = onOpenSettings,
                     )
                 }
             },
         ) {
             val gradientEndY = with(density) {
-                (maxHeight - sheetPeekHeight).toPx().coerceAtLeast(300.dp.toPx())
+                collapsedOffsetPx.coerceAtLeast(300.dp.toPx())
             }
             DashboardWalletBackdrop(
                 accentColor = accentColor,
@@ -170,7 +170,16 @@ fun DashboardScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .graphicsLayer {
+                                val progress = sheetProgress()
+                                val visibility = 1f - progress
+                                alpha = visibility
+                                val scale = 0.94f + 0.06f * visibility
+                                scaleX = scale
+                                scaleY = scale
+                                translationY = -28.dp.toPx() * progress
+                            },
                     ) {
                         WalletWaveCardStack(
                             cards = walletState.accountCards,
@@ -183,12 +192,28 @@ fun DashboardScreen(
                             },
                             onToggleBalanceVisibility = { isBalanceHidden = !isBalanceHidden },
                             onHeightChanged = { height ->
-                                if (walletHeight != height) walletHeight = height
+                                if (walletHeightDp != height.value) walletHeightDp = height.value
                             },
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+/** Qiymat ketma-ket [frames] kadr o'zgarmaguncha kutadi. */
+private suspend fun awaitStableValue(frames: Int = 3, value: () -> Float) {
+    var last = value()
+    var stableFrames = 0
+    while (stableFrames < frames) {
+        withFrameNanos { }
+        val now = value()
+        if (now == last) {
+            stableFrames++
+        } else {
+            stableFrames = 0
+            last = now
         }
     }
 }

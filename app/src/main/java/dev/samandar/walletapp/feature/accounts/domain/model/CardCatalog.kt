@@ -3,12 +3,6 @@ package dev.samandar.walletapp.feature.accounts.domain.model
 import androidx.compose.ui.graphics.Color
 import dev.samandar.walletapp.R
 
-/**
- * Static reference data used while creating and presenting a card account.
- *
- * IDs are persisted in the database. Never rename an existing ID; only append
- * a new catalog entry or migrate stored data deliberately.
- */
 enum class CardCatalogRegion {
     UZBEKISTAN,
     INTERNATIONAL,
