@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.CompactSwitch
+import dev.samandar.walletapp.core.designsystem.components.actions.switchs.LiquidCompactSwitch
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.autopay.domain.model.AutoPaySchedule
 import dev.samandar.walletapp.feature.transactions.presentation.addtransaction.form.FormFieldShape
@@ -75,15 +75,17 @@ fun AutoPayRepeatSection(
                         )
                     }
                 }
-                Column(modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 10.dp)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 10.dp)
+                ) {
                     Text(
                         text = stringResource(R.string.autopay_create_from_transaction),
                         style = MaterialTheme.walletTypography.title
                     )
                 }
-                CompactSwitch(
+                LiquidCompactSwitch(
                     checked = enabled,
                     onCheckedChange = onEnabledChange,
                     accentColor = accentColor

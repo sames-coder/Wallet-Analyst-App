@@ -41,11 +41,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.common.Strings
 import dev.samandar.walletapp.core.common.FormatAmount
-import dev.samandar.walletapp.core.designsystem.components.actions.DeleteSheet
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.DeleteSheet
 import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.dashboard.presentation.viewmodel.HomeViewModel
-import dev.samandar.walletapp.feature.statistics.presentation.ui.expenseListComponents.DeleteConfirmationDialog
 import dev.samandar.walletapp.feature.transactions.domain.model.Transaction
 import dev.samandar.walletapp.feature.transactions.domain.model.TransactionType
 

@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,20 +59,23 @@ import dev.samandar.walletapp.core.designsystem.liquid_glass.component.GlassSurf
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun ModernBottomActions(
-    selectedTabIndex: Int,
+    selectedTabIndex: MutableIntState,
     listState: LazyListState? = null,
     onNavigate: (String) -> Unit,
     onFabClick: () -> Unit,
     showContextAction: Boolean,
 ) {
     var isEntered by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { isEntered = true }
+    LaunchedEffect(Unit) {
+        isEntered = true
+    }
 
     val context = LocalContext.current
 
     val vibrator = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager)
+                .defaultVibrator
         } else {
             @Suppress("DEPRECATION")
             context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
@@ -80,15 +84,23 @@ fun ModernBottomActions(
 
     val triggerVibration = {
         if (vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+            vibrator.vibrate(
+                VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK),
+            )
         }
     }
 
     val isAtTheEnd by remember(listState) {
         derivedStateOf {
-            val layoutInfo = listState?.layoutInfo ?: return@derivedStateOf false
-            if (layoutInfo.totalItemsCount == 0) return@derivedStateOf false
+            val layoutInfo = listState?.layoutInfo
+                ?: return@derivedStateOf false
+
+            if (layoutInfo.totalItemsCount == 0) {
+                return@derivedStateOf false
+            }
+
             val lastItem = layoutInfo.visibleItemsInfo.lastOrNull()
+
             lastItem?.index == layoutInfo.totalItemsCount - 1 &&
                     (lastItem.offset + lastItem.size) <= layoutInfo.viewportEndOffset
         }
@@ -110,8 +122,19 @@ fun ModernBottomActions(
     val debtsString = stringResource(Strings.debts_section)
     val viewDetailsString = stringResource(Strings.view_details)
 
-    val (buttonTitle, targetRoute) = remember(selectedTabIndex) {
-        when (selectedTabIndex) {
+    // MutableIntState emas, uning Int qiymati bilan solishtiramiz.
+    val currentTabIndex = selectedTabIndex.intValue
+
+    val (buttonTitle, targetRoute) = remember(
+        currentTabIndex,
+        statString,
+        budgetString,
+        shoppingListString,
+        splitBillString,
+        debtsString,
+        viewDetailsString,
+    ) {
+        when (currentTabIndex) {
             0 -> statString to Screen.CategoryStatisticsScreen.route
             1 -> budgetString to Screen.Budgets.route
             2 -> shoppingListString to Screen.ShoppingLists.route
@@ -133,7 +156,12 @@ fun ModernBottomActions(
                 ),
             )
             .navigationBarsPadding()
-            .padding(top = 20.dp, bottom = 12.dp, start = 20.dp, end = 20.dp),
+            .padding(
+                top = 20.dp,
+                bottom = 12.dp,
+                start = 20.dp,
+                end = 20.dp,
+            ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -141,7 +169,11 @@ fun ModernBottomActions(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showContextAction) {
-                Box(modifier = Modifier.weight(1f).height(56.dp)) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                ) {
                     GlassActionButton(
                         title = buttonTitle,
                         shape = RoundedCornerShape(30.dp),
@@ -151,6 +183,7 @@ fun ModernBottomActions(
                         },
                     )
                 }
+
                 Spacer(modifier = Modifier.width(14.dp))
             } else {
                 Spacer(modifier = Modifier.weight(1f))
@@ -183,7 +216,9 @@ private fun GlassActionButton(
     ) {
         AnimatedContent(
             targetState = title,
-            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(90)) },
+            transitionSpec = {
+                fadeIn(tween(180)) togetherWith fadeOut(tween(90))
+            },
             label = "tab_button_title",
         ) { label ->
             Text(

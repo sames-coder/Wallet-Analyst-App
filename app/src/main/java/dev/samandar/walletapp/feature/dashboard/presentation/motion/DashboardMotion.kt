@@ -25,19 +25,6 @@ import kotlinx.coroutines.delay
  */
 internal object DashboardMotion {
     val layoutEasing = FastOutSlowInEasing
-
-    val sheetRadiusSpec: TweenSpec<Dp> = tween(
-        durationMillis = 180,
-        easing = layoutEasing,
-    )
-    val sheetPeekSpec: TweenSpec<Dp> = tween(
-        durationMillis = 260,
-        easing = layoutEasing,
-    )
-    val entrancePeekSpec: TweenSpec<Dp> = tween(
-        durationMillis = DashboardEntranceDurationMillis,
-        easing = layoutEasing,
-    )
     val walletExpansionSpec: SpringSpec<Float> = spring(
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = Spring.StiffnessMediumLow,
@@ -50,14 +37,6 @@ internal object DashboardMotion {
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = Spring.StiffnessMedium,
     )
-    val tabOffsetSpec: TweenSpec<Dp> = tween(
-        durationMillis = 280,
-        easing = layoutEasing,
-    )
-    val tabPressSpec: SpringSpec<Float> = spring(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessHigh,
-    )
     const val TabColorDurationMillis = 160
     const val TabAccentDurationMillis = 220
     const val WalletCardSwitchDurationMillis = 160
@@ -68,7 +47,6 @@ internal object DashboardMotion {
     const val DashboardEntranceDurationMillis = 420
     private const val WalletSheetScaleReduction = 0.52f
     private const val WalletSheetMotionStartProgress = 0.10f
-    val entranceLift = 22.dp
 
     fun walletAlphaForSheetProgress(progress: Float): Float = 1f - progress * progress
 
@@ -85,33 +63,3 @@ internal object DashboardMotion {
         return normalized * normalized * (3f - 2f * normalized)
     }
 }
-
-/**
- * First Dashboard composition uchun bitta, gesture bilan to'qnashmaydigan entrance holati.
- * Sheet dastlab biroz yuqoriroqda turadi va keyingi freymda o'z peek nuqtasiga yumshoq qaytadi.
- */
-internal data class DashboardEntranceState(
-    val hasStarted: Boolean,
-    val isSettled: Boolean,
-)
-
-@Composable
-internal fun rememberDashboardEntranceState(): DashboardEntranceState {
-    var hasStarted by remember { mutableStateOf(false) }
-    var isSettled by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        // Bir layout freymidan keyin boshlash BottomSheetScaffold anchorlari tayyor bo'lishini
-        // kutadi va birinchi renderdagi sakrashni oldini oladi.
-        withFrameNanos { }
-        hasStarted = true
-        delay(DashboardMotion.DashboardEntranceDurationMillis.toLong())
-        isSettled = true
-    }
-
-    return DashboardEntranceState(
-        hasStarted = hasStarted,
-        isSettled = isSettled,
-    )
-}
-

@@ -22,7 +22,6 @@ import dev.samandar.walletapp.feature.dashboard.presentation.overview.budgets.co
 
 private enum class BudgetTabMode { Loading, Empty, Content }
 
-/** Dashboard entry point. State collection lives here; all visual sections are stateless components. */
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun BudgetsTabContent(
