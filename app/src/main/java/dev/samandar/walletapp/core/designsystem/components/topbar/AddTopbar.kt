@@ -26,7 +26,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import dev.samandar.walletapp.core.designsystem.components.buttons.DEBOUNCE_MS
 import dev.samandar.walletapp.core.designsystem.components.buttons.PremiumButton
+import dev.samandar.walletapp.core.designsystem.liquid_glass.component.GlassSpec
+import dev.samandar.walletapp.core.designsystem.liquid_glass.component.GlassSurface
+import dev.samandar.walletapp.core.designsystem.liquid_glass.component.rememberNeutralGlassColors
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,14 +53,16 @@ fun AddTopBar(
         navigationIcon = {
             PremiumButton(
                 onClick = {navController.popBackStack()},
-                icon = R.drawable.close_ic,
+                icon = R.drawable.ic_back,
                 color = accentColor.copy(0.8f),
-                modifier = Modifier
+                modifier = Modifier,
+                isNotBack = true,
+                isNotHome = true
             )
         },
         actions = {
             ActionButton(
-                icon = R.drawable.check_icon,
+                icon = R.drawable.check2,
                 color = accentColor.copy(0.8f),
                 canSave = canSave,
                 onSave = onSave
@@ -75,46 +81,32 @@ fun ActionButton(
     icon: Int,
     color: Color,
     canSave: Boolean,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    isIconBackColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ) {
     var isPressed by remember { mutableStateOf(false) }
-    var lastClickTime by remember { mutableLongStateOf(0L) }
-
     val scale by animateFloatAsState(
         targetValue = if (isPressed && canSave) 0.85f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy),
         label = "scaleAnim"
     )
-    Box(
+    GlassSurface(
+        onClick = onSave,
         modifier = Modifier
             .padding(end = 12.dp)
-            .size(32.dp)
-            .scale(scale)
-            .pointerInput(canSave) {
-                if (canSave) {
-                    detectTapGestures(
-                        onPress = {
-                            isPressed = true
-                            tryAwaitRelease()
-                            isPressed = false
-                        },
-                        onTap = {
-                            val currentTime = System.currentTimeMillis()
-                            if (currentTime - lastClickTime > 500L) {
-                                lastClickTime = currentTime
-                                onSave()
-                            }
-                        }
-                    )
-                }
-            },
-        contentAlignment = Alignment.Center
-    ) {
+            .size(42.dp)
+            .scale(scale),
+        spec = GlassSpec.Small,
+        colors = rememberNeutralGlassColors(lightFallback = isIconBackColor),
+        debounceMs = DEBOUNCE_MS,
+        enabled = canSave
+    ){
         Icon(
             painter = painterResource(id = icon),
             contentDescription = null,
             tint = if (canSave) color else color.copy(alpha = 0.3f),
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(24.dp)
         )
+
     }
 }

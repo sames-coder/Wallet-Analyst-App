@@ -43,11 +43,11 @@ import dev.samandar.walletapp.core.designsystem.theme.LocalPremiumColors
 import dev.samandar.walletapp.feature.dashboard.presentation.components.wallet.WalletBalanceViewModel
 import dev.samandar.walletapp.feature.dashboard.presentation.components.wallet.WalletEmptyHeight
 import dev.samandar.walletapp.feature.dashboard.presentation.components.wallet.WalletWaveCardStack
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardOverviewPager
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardOverviewSheet
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardWalletBackdrop
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.DashboardWalletMotion
-import dev.samandar.walletapp.feature.dashboard.presentation.screen.components.dashboardSheetPeekHeight
+import dev.samandar.walletapp.feature.dashboard.presentation.components.dashboard.DashboardOverviewPager
+import dev.samandar.walletapp.feature.dashboard.presentation.components.dashboard.DashboardOverviewSheet
+import dev.samandar.walletapp.feature.dashboard.presentation.components.dashboard.DashboardWalletBackdrop
+import dev.samandar.walletapp.feature.dashboard.presentation.components.dashboard.DashboardWalletMotion
+import dev.samandar.walletapp.feature.dashboard.presentation.components.dashboard.dashboardSheetPeekHeight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive

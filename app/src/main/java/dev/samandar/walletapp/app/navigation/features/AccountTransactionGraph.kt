@@ -11,9 +11,9 @@ import androidx.navigation.navArgument
 import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.app.navigation.motion.NavigationMotion
 import dev.samandar.walletapp.feature.accounts.presentation.AccountViewModel
-import dev.samandar.walletapp.feature.accounts.presentation.ui.EditAccountScreen
-import dev.samandar.walletapp.feature.accounts.presentation.ui.accountScreen.WalletScreen
-import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.AddAccountScreen
+import dev.samandar.walletapp.feature.accounts.presentation.editaccount.EditAccountScreen
+import dev.samandar.walletapp.feature.accounts.presentation.accountScreen.WalletScreen
+import dev.samandar.walletapp.feature.accounts.presentation.addAccount.AddAccountScreen
 import dev.samandar.walletapp.feature.dashboard.presentation.viewmodel.HomeViewModel
 import dev.samandar.walletapp.feature.statistics.presentation.ui.categoryStatistic.CategoryDetail.CategoryDetailScreen
 import dev.samandar.walletapp.feature.statistics.presentation.ui.categoryStatistic.CategoryStatisticsScreen

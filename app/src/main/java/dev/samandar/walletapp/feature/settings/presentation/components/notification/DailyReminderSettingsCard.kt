@@ -23,14 +23,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.samandar.walletapp.R
-import dev.samandar.walletapp.core.designsystem.components.CompactSwitch
+import dev.samandar.walletapp.core.designsystem.components.actions.switchs.LiquidCompactSwitch
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
 import dev.samandar.walletapp.feature.notifications.domain.model.DailyReminderSettings
 import java.util.Locale
@@ -107,7 +103,7 @@ fun DailyReminderSettingsCard(
                         lineHeight = 12.sp
                     )
                 }
-                CompactSwitch(
+                LiquidCompactSwitch(
                     checked = settings.enabled,
                     onCheckedChange = { enabled ->
                         if (enabled && !context.hasNotificationPermission()) {
@@ -215,7 +211,7 @@ private fun ReminderIcon(
 
 private fun android.content.Context.hasNotificationPermission(): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED

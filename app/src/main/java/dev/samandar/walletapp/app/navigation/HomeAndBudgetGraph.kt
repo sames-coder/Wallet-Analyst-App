@@ -4,7 +4,9 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,6 +30,8 @@ fun NavGraphBuilder.homeAndBudgetGraph(
     navController: NavHostController,
     budgetViewModel: BudgetViewModel,
     accentColor: Color,
+    selectedTabIndex: MutableIntState,
+    listState: LazyListState,
     onTabChanged: (Int) -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
@@ -39,8 +43,10 @@ fun NavGraphBuilder.homeAndBudgetGraph(
         Navigation(
             navController = navController,
             accentColor = accentColor,
+            selectedTabIndex = selectedTabIndex,
+            listState = listState,
             onTabChanged = onTabChanged,
-            onOpenSettings = onOpenSettings
+            onOpenSettings = onOpenSettings,
         )
     }
 
@@ -67,7 +73,11 @@ fun NavGraphBuilder.homeAndBudgetGraph(
 
     composable(
         route = Screen.BudgetDetail.route,
-        arguments = listOf(navArgument("budgetId") { type = NavType.StringType }),
+        arguments = listOf(
+            navArgument("budgetId") {
+                type = NavType.StringType
+            },
+        ),
         enterTransition = { NavigationMotion.detailEnter },
         exitTransition = {
             NavigationMotion.exitFor(targetState.destination.route)
@@ -77,14 +87,20 @@ fun NavGraphBuilder.homeAndBudgetGraph(
         },
         popExitTransition = { NavigationMotion.detailPopExit },
     ) { backStackEntry ->
-        val budgetId = backStackEntry.arguments?.getString("budgetId").orEmpty()
-        val budgetStatus by budgetViewModel.getBudgetStatusById(budgetId)
+        val budgetId = backStackEntry.arguments
+            ?.getString("budgetId")
+            .orEmpty()
+
+        val budgetStatus by budgetViewModel
+            .getBudgetStatusById(budgetId)
             .collectAsState(initial = null)
 
         budgetStatus?.let { status ->
             BudgetDetailScreen(
                 budgetStatus = status,
-                onBack = { navController.popBackStack() },
+                onBack = {
+                    navController.popBackStack()
+                },
                 onDelete = {
                     budgetViewModel.deleteBudjet(status.budget)
                     navController.popBackStack()

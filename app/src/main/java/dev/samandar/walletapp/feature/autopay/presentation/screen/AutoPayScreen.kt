@@ -1,5 +1,11 @@
 package dev.samandar.walletapp.feature.autopay.presentation.screen
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,63 +17,55 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import dev.samandar.walletapp.R
 import dev.samandar.walletapp.core.designsystem.components.AmountText
+import dev.samandar.walletapp.core.designsystem.components.actions.NavBarActionButton.FabActionButton
+import dev.samandar.walletapp.core.designsystem.components.actions.switchs.LiquidCompactSwitch
+import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.DeleteSheet
 import dev.samandar.walletapp.core.designsystem.components.emptystate.EmptyStateScreen
 import dev.samandar.walletapp.core.designsystem.components.topbar.CustomTopBar
 import dev.samandar.walletapp.core.designsystem.theme.walletTypography
+import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.autopay.domain.model.AutoPay
 import dev.samandar.walletapp.feature.autopay.domain.model.AutoPaySchedule
 import dev.samandar.walletapp.feature.autopay.presentation.model.AutoPayUiState
 import dev.samandar.walletapp.feature.autopay.presentation.viewmodel.AutoPayViewModel
-import dev.samandar.walletapp.feature.accounts.domain.model.Account
 import dev.samandar.walletapp.feature.transactions.domain.model.Category
-import dev.samandar.walletapp.feature.statistics.presentation.ui.expenseListComponents.DeleteConfirmationDialog
 import java.text.DateFormat
 import java.util.Date
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.material3.*
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalHapticFeedback
-import dev.samandar.walletapp.core.designsystem.components.CompactSwitch
-import dev.samandar.walletapp.core.designsystem.components.actions.DeleteSheet
 
 @Composable
 fun AutoPayScreen(
@@ -99,16 +97,12 @@ fun AutoPayScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            FabActionButton(
+                icon = Icons.Filled.Add,
                 onClick = {
                     viewModel.openCreate()
                     onOpenEditor()
                 },
-                containerColor = accentColor,
-                contentColor = Color.White,
-                shape = CircleShape,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
-                content = { Icon(Icons.Outlined.Add, contentDescription = null) },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -128,12 +122,12 @@ fun AutoPayScreen(
 
     pendingDelete?.let { autoPay ->
         DeleteSheet(
-            onDismiss = {pendingDelete = null},
+            onDismiss = { pendingDelete = null },
             onConfirmDelete = { viewModel.delete(autoPay) },
             title = stringResource(R.string.autopay_delete_title),
             text = stringResource(R.string.autopay_delete_body, autoPay.title),
 
-        )
+            )
     }
 }
 
@@ -215,7 +209,10 @@ private fun AutoPayIntro(accentColor: Color) {
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.autopay_intro_title), style = MaterialTheme.walletTypography.title)
+                Text(
+                    stringResource(R.string.autopay_intro_title),
+                    style = MaterialTheme.walletTypography.title
+                )
                 Text(
                     stringResource(R.string.autopay_intro_body),
                     style = MaterialTheme.walletTypography.label,
@@ -251,8 +248,6 @@ private fun AutoPayItem(
         targetValue = if (isPressed) 0.97f else 1f,
         label = "AutoPayItemScale"
     )
-
-    val haptic = LocalHapticFeedback.current
 
     // Aktiv/Nofaol holatiga ko'ra silliq rang o'zgarishi
     val containerColor by animateColorAsState(
@@ -291,7 +286,9 @@ private fun AutoPayItem(
                             imageVector = Icons.Outlined.Autorenew,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
-                            tint = if (autoPay.isEnabled) accentColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                            tint = if (autoPay.isEnabled) accentColor else MaterialTheme.colorScheme.onSurface.copy(
+                                alpha = 0.38f
+                            ),
                         )
                     }
                 }
@@ -314,7 +311,7 @@ private fun AutoPayItem(
                     )
                 }
 
-                CompactSwitch(
+                LiquidCompactSwitch(
                     checked = autoPay.isEnabled,
                     onCheckedChange = onToggle,
                     accentColor = accentColor
@@ -339,10 +336,15 @@ private fun AutoPayItem(
                     AmountText(
                         amount = autoPay.amount,
                         style = MaterialTheme.walletTypography.heading,
-                        color = if (autoPay.isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        color = if (autoPay.isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = 0.5f
+                        ),
                     )
                     Text(
-                        text = stringResource(R.string.autopay_next_run, dateFormatter.format(Date(autoPay.nextRunAt))),
+                        text = stringResource(
+                            R.string.autopay_next_run,
+                            dateFormatter.format(Date(autoPay.nextRunAt))
+                        ),
                         style = MaterialTheme.walletTypography.body,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                         maxLines = 1,

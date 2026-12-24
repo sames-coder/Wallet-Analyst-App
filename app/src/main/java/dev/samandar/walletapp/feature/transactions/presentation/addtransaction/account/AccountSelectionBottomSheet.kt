@@ -39,7 +39,7 @@ import dev.samandar.walletapp.app.navigation.Screen
 import dev.samandar.walletapp.core.designsystem.components.bottom_sheets.BaseBottomSheet
 import dev.samandar.walletapp.core.designsystem.components.items.SelectionAccountItem
 import dev.samandar.walletapp.feature.accounts.domain.model.Account
-import dev.samandar.walletapp.feature.accounts.presentation.ui.addAccount.SelectAccountTypeBottomSheet
+import dev.samandar.walletapp.feature.accounts.presentation.addAccount.component.SelectAccountTypeBottomSheet
 
 
 @OptIn(ExperimentalMaterial3Api::class)
